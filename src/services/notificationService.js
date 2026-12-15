@@ -23,16 +23,27 @@ export const deleteNotification = (id) => unwrap(supabase.from('notifications').
 
 /** Realtime: calls onInsert(row) for each new notification addressed to me (and onChange for edits). */
 export function subscribeToNotifications(userId, onChange) {
-  const channel = supabase
-    .channel(`notifications:${userId}`)
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
-      (payload) => onChange(payload)
-    )
-    .subscribe();
+  // A unique topic per subscription: re-using a topic whose previous channel is still closing makes
+  // supabase-js throw when callbacks are added, which would unmount the whole app.
+  let channel = null;
+  try {
+    channel = supabase
+      .channel(`notifications:${userId}:${Math.random().toString(36).slice(2, 10)}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
+        (payload) => onChange(payload)
+      )
+      .subscribe();
+  } catch {
+    /* realtime is an enhancement; the page still works without it */
+  }
   return () => {
-    supabase.removeChannel(channel);
+    try {
+      if (channel) supabase.removeChannel(channel);
+    } catch {
+      /* ignore */
+    }
   };
 }
 

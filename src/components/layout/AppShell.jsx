@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import Sidebar from './Sidebar.jsx';
 import TopBar from './TopBar.jsx';
 import BottomNav from './BottomNav.jsx';
+import ErrorBoundary from '../common/ErrorBoundary.jsx';
 
 export default function AppShell() {
   const { pathname } = useLocation();
@@ -14,7 +15,9 @@ export default function AppShell() {
       <div className="flex-1 min-w-0 flex flex-col">
         <TopBar />
         <main className="flex-1 px-4 md:px-8 py-6 pb-28 lg:pb-10 max-w-6xl w-full mx-auto">
-          <Outlet />
+          <ErrorBoundary resetKey={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
       <BottomNav />

@@ -78,11 +78,20 @@ export async function sendMessage(userId, conversationId, { body = '', imageFile
  * Returns an unsubscribe function.
  */
 export function subscribeToMessages(userId, onChange) {
-  const channel = supabase
-    .channel(`messages:${userId}`)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, (payload) => onChange(payload))
-    .subscribe();
+  let channel = null;
+  try {
+    channel = supabase
+      .channel(`messages:${userId}:${Math.random().toString(36).slice(2, 10)}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, (payload) => onChange(payload))
+      .subscribe();
+  } catch {
+    /* realtime is an enhancement; the page still works without it */
+  }
   return () => {
-    supabase.removeChannel(channel);
+    try {
+      if (channel) supabase.removeChannel(channel);
+    } catch {
+      /* ignore */
+    }
   };
 }
