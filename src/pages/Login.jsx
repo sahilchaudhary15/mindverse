@@ -1,0 +1,156 @@
+import { useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { MailCheck } from 'lucide-react';
+import AuthLayout from '../components/layout/AuthLayout.jsx';
+import Card from '../components/ui/Card.jsx';
+import Button from '../components/ui/Button.jsx';
+import { Input } from '../components/ui/Input.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
+import { friendlyError } from '../lib/api.js';
+import { sanitize } from '../lib/utils.js';
+import { MIN_PASSWORD, USERNAME_RE, resendVerification } from '../services/authService.js';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export default function Login({ mode = 'login' }) {
+  const isSignup = mode === 'signup';
+  const { isAuthed, loading, signIn, signUp } = useAuth();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const from = useLocation().state?.from || '/';
+
+  const [form, setForm] = useState({ email: '', username: '', password: '' });
+  const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState('');
+  const [unverified, setUnverified] = useState(false);
+
+  if (!loading && isAuthed) return <Navigate to={from} replace />;
+
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const validate = () => {
+    const err = {};
+    if (!EMAIL_RE.test(sanitize(form.email, 254))) err.email = 'Enter a valid email address.';
+    if (form.password.length < MIN_PASSWORD) err.password = `Use at least ${MIN_PASSWORD} characters.`;
+    if (isSignup && !USERNAME_RE.test(form.username)) err.username = '3 to 20 letters, numbers or underscores.';
+    setErrors(err);
+    return Object.keys(err).length === 0;
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    setUnverified(false);
+    if (!validate()) return;
+    const email = sanitize(form.email, 254).toLowerCase();
+    setBusy(true);
+    try {
+      if (isSignup) {
+        const { needsVerification } = await signUp({ email, password: form.password, username: form.username });
+        if (needsVerification) {
+          setPendingEmail(email);
+        } else {
+          toast('Welcome to MINDVERSE', 'success');
+          navigate(from, { replace: true });
+        }
+      } else {
+        await signIn({ email, password: form.password });
+        toast('Signed in', 'success');
+        navigate(from, { replace: true });
+      }
+    } catch (err) {
+      setFormError(friendlyError(err));
+      if (/email not confirmed/i.test(err?.message || '')) setUnverified(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resend = async () => {
+    try {
+      await resendVerification(sanitize(form.email, 254).toLowerCase());
+      toast('Verification email sent', 'success');
+    } catch (err) {
+      toast(friendlyError(err), 'error');
+    }
+  };
+
+  if (pendingEmail) {
+    return (
+      <AuthLayout>
+        <Card className="text-center">
+          <MailCheck className="w-10 h-10 mx-auto mb-3 text-brand-purple" />
+          <h1 className="text-xl font-bold mb-2">Verify your email</h1>
+          <p className="text-sm mv-muted mb-5">
+            We sent a confirmation link to <strong className="text-[color:var(--text)]">{pendingEmail}</strong>. Open it to
+            activate your account, then sign in.
+          </p>
+          <Button
+            variant="secondary"
+            className="w-full mb-2"
+            onClick={async () => {
+              try {
+                await resendVerification(pendingEmail);
+                toast('Verification email sent again', 'success');
+              } catch (err) {
+                toast(friendlyError(err), 'error');
+              }
+            }}
+          >
+            Resend email
+          </Button>
+          <Link to="/login" onClick={() => setPendingEmail('')} className="text-sm text-brand-purple font-medium">
+            Back to sign in
+          </Link>
+        </Card>
+      </AuthLayout>
+    );
+  }
+
+  return (
+    <AuthLayout>
+      <Card>
+        <h1 className="text-xl font-bold mb-1">{isSignup ? 'Create your account' : 'Welcome back'}</h1>
+        <p className="text-sm mv-muted mb-5">
+          {isSignup ? 'Join the community of curious minds.' : 'Sign in to continue exploring.'}
+        </p>
+        <form onSubmit={submit} className="space-y-4" noValidate>
+          {isSignup && (
+            <Input label="Username" name="username" value={form.username} onChange={set('username')} error={errors.username} autoComplete="username" maxLength={20} />
+          )}
+          <Input label="Email" name="email" type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
+          <Input label="Password" name="password" type="password" value={form.password} onChange={set('password')} error={errors.password} autoComplete={isSignup ? 'new-password' : 'current-password'} />
+          {!isSignup && (
+            <div className="text-right -mt-2">
+              <Link to="/forgot-password" className="text-xs text-brand-purple font-medium">
+                Forgot password?
+              </Link>
+            </div>
+          )}
+          {formError && (
+            <p role="alert" className="text-sm text-rose-500">
+              {formError}{' '}
+              {unverified && (
+                <button type="button" onClick={resend} className="underline font-medium">
+                  Resend email
+                </button>
+              )}
+            </p>
+          )}
+          <Button type="submit" className="w-full" size="lg" disabled={busy}>
+            {busy ? 'Please wait…' : isSignup ? 'Sign up' : 'Sign in'}
+          </Button>
+        </form>
+        <p className="text-sm mv-muted text-center mt-4">
+          {isSignup ? 'Already a member? ' : 'New here? '}
+          <Link to={isSignup ? '/login' : '/signup'} className="text-brand-purple font-medium">
+            {isSignup ? 'Sign in' : 'Create an account'}
+          </Link>
+        </p>
+      </Card>
+    </AuthLayout>
+  );
+}

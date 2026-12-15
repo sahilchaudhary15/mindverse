@@ -1,0 +1,88 @@
+import { supabase } from '../lib/supabaseClient.js';
+import { AppError, unwrap } from '../lib/api.js';
+import { sanitize } from '../lib/utils.js';
+import { IMAGE_EXT, validateImage } from './storageService.js';
+
+const BUCKET = 'message-images';
+const SIGNED_SECONDS = 60 * 60;
+
+export const listConversations = () => unwrap(supabase.rpc('conversation_list'));
+
+export async function getUnreadMessageCount() {
+  const n = await unwrap(supabase.rpc('unread_message_count'));
+  return Number(n || 0);
+}
+
+/** Opens (or creates) the one conversation between me and `userId`. Returns the conversation id. */
+export const startConversation = (userId) => unwrap(supabase.rpc('start_conversation', { p_other: userId }));
+
+export const markConversationRead = (conversationId) =>
+  unwrap(supabase.rpc('mark_conversation_read', { p_conversation: conversationId }));
+
+/** Hides the conversation and clears its history for me only. The other person keeps their copy. */
+export const hideConversation = (conversationId) =>
+  unwrap(supabase.rpc('hide_conversation', { p_conversation: conversationId }));
+
+/** Message images live in a private bucket, so each one needs a short-lived signed link. */
+async function withImageUrls(rows) {
+  const paths = rows.filter((m) => m.image_path).map((m) => m.image_path);
+  if (!paths.length) return rows;
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(paths, SIGNED_SECONDS);
+  if (error) return rows;
+  const byPath = new Map(data.map((d) => [d.path, d.signedUrl]));
+  return rows.map((m) => (m.image_path ? { ...m, image_url: byPath.get(m.image_path) || null } : m));
+}
+
+export async function listMessages(conversationId, limit = 100) {
+  const rows = await unwrap(
+    supabase
+      .from('messages')
+      .select('id, conversation_id, sender_id, body, image_path, created_at, read_at')
+      .eq('conversation_id', conversationId)
+      .order('created_at', { ascending: false })
+      .limit(limit)
+  );
+  return withImageUrls(rows.reverse());
+}
+
+export async function hydrateMessage(row) {
+  const [m] = await withImageUrls([row]);
+  return m;
+}
+
+/** Uploads an image to <me>/<conversation>/<random>.<ext> in the private bucket and returns its path. */
+export async function uploadMessageImage(userId, conversationId, file) {
+  validateImage(file, BUCKET);
+  const path = `${userId}/${conversationId}/${crypto.randomUUID()}.${IMAGE_EXT[file.type]}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw error;
+  return path;
+}
+
+export async function sendMessage(userId, conversationId, { body = '', imageFile = null }) {
+  const text = sanitize(body, 2000);
+  if (!text && !imageFile) throw new AppError('Write a message or attach an image.');
+  let path = null;
+  if (imageFile) path = await uploadMessageImage(userId, conversationId, imageFile);
+  try {
+    return await unwrap(supabase.rpc('send_message', { p_conversation: conversationId, p_body: text, p_image: path }));
+  } catch (err) {
+    if (path) await supabase.storage.from(BUCKET).remove([path]).catch(() => {});
+    throw err;
+  }
+}
+
+/**
+ * Live updates. Row Level Security applies to Realtime too, so the browser only
+ * receives messages from conversations it belongs to.
+ * Returns an unsubscribe function.
+ */
+export function subscribeToMessages(userId, onChange) {
+  const channel = supabase
+    .channel(`messages:${userId}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, (payload) => onChange(payload))
+    .subscribe();
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}

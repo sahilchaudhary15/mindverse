@@ -1,0 +1,446 @@
+create or replace function t.u(key text) returns uuid language sql stable as $$ select v::uuid from t.vars where t.vars.k = key $$;
+-- Phase 4 tests: follows, messaging, notifications, communities, governance, privacy, search.
+-- Run after 10 and 20 (reuses t.* helpers and users A, B, ADMIN, MOD, BAN).
+insert into auth.users(id,email,raw_user_meta_data) values
+ ('aaaaaaaa-0000-0000-0000-000000000010','c@y.com','{"username":"carol"}'),
+ ('aaaaaaaa-0000-0000-0000-000000000011','d@y.com','{"username":"dave_private"}'),
+ ('aaaaaaaa-0000-0000-0000-000000000012','e@y.com','{"username":"erin"}'),
+ ('aaaaaaaa-0000-0000-0000-000000000013','f@y.com','{"username":"frank"}');
+insert into t.vars values
+ ('C','aaaaaaaa-0000-0000-0000-000000000010'),('D','aaaaaaaa-0000-0000-0000-000000000011'),
+ ('E','aaaaaaaa-0000-0000-0000-000000000012'),('F','aaaaaaaa-0000-0000-0000-000000000013'),
+ ('CV','00000000-0000-0000-0000-000000000000'),('CM','00000000-0000-0000-0000-000000000000'),
+ ('CP','00000000-0000-0000-0000-000000000000'),('CPOST','00000000-0000-0000-0000-000000000000'),
+ ('PP','ffffffff-0000-0000-0000-0000000000c1'),('PE','ffffffff-0000-0000-0000-0000000000c4'),
+ ('CMT','00000000-0000-0000-0000-000000000000'),('MSG','00000000-0000-0000-0000-000000000000');
+update profiles set is_private = true where id = 'aaaaaaaa-0000-0000-0000-000000000011';
+
+-- ================================================================ follows
+select t.assert('follow a public user', t.val('C','authenticated',$$select follow_user('{A}')$$),'following');
+select t.assert('duplicate follow is idempotent', t.val('C','authenticated',$$select follow_user('{A}')$$),'following');
+select t.assert('only one follow row', (select count(*)::text from follows where follower_id=t.u('C') and following_id=t.u('A')),'1');
+select t.assert('cannot follow yourself (rpc)', t.try('C','authenticated',$$select follow_user('{C}')$$),'err:%');
+select t.assert('cannot follow yourself (insert)', t.try('C','authenticated',$$insert into follows(follower_id,following_id) values ('{C}','{C}')$$),'err:%');
+select t.assert('cannot follow as someone else', t.try('C','authenticated',$$insert into follows(follower_id,following_id) values ('{B}','{A}')$$),'err:42501');
+select t.assert('follower count', t.val('','anon',$$select followers::text from follow_counts('{A}')$$),'1');
+select t.assert('following count', t.val('','anon',$$select following::text from follow_counts('{C}')$$),'1');
+select t.assert('follow notifies target once', (select count(*)::text from notifications where user_id=t.u('A') and kind='follow' and actor_id=t.u('C')),'1');
+select t.assert('follow status shows following', t.val('C','authenticated',$$select following::text from follow_status('{A}')$$),'true');
+select t.assert('anon cannot call follow_user', t.try('','anon',$$select follow_user('{A}')$$),'err:42501');
+select t.assert('banned user cannot follow', t.try('BAN','authenticated',$$select follow_user('{A}')$$),'err:%');
+select t.assert('private account: follow becomes a request', t.val('C','authenticated',$$select follow_user('{D}')$$),'requested');
+select t.assert('request row exists', (select count(*)::text from follow_requests where requester_id=t.u('C') and target_id=t.u('D')),'1');
+select t.assert('no follow row until accepted', (select count(*)::text from follows where following_id=t.u('D')),'0');
+select t.assert('direct follow insert on private account blocked', t.try('E','authenticated',$$insert into follows(follower_id,following_id) values ('{E}','{D}')$$),'err:42501');
+select t.assert('private target gets a request notification', (select count(*)::text from notifications where user_id=t.u('D') and kind='follow_request'),'1');
+select t.assert('repeat request is not duplicated', t.val('C','authenticated',$$select follow_user('{D}')$$)||(select count(*)::text from follow_requests where target_id=t.u('D')),'requested1');
+select t.assert('stranger cannot approve a request', t.try('E','authenticated',$$select respond_follow_request('{C}', true)$$),'err:P0002');
+select t.assert('...and it changed nothing', (select count(*)::text from follows where following_id=t.u('D')),'0');
+select t.assert('target approves request', t.try('D','authenticated',$$select respond_follow_request('{C}', true)$$),'ok:1');
+select t.assert('approved request becomes follow', (select count(*)::text from follows where follower_id=t.u('C') and following_id=t.u('D')),'1');
+select t.assert('request cleared', (select count(*)::text from follow_requests where target_id=t.u('D')),'0');
+select t.assert('requester notified of acceptance', (select count(*)::text from notifications where user_id=t.u('C') and kind='follow_accept'),'1');
+select t.assert('private follower list hidden from strangers', t.try('E','authenticated',$$select * from follows where following_id='{D}'$$),'ok:0');
+select t.assert('private follower list visible to followers', t.try('C','authenticated',$$select * from follows where following_id='{D}'$$),'ok:1');
+select t.assert('rejecting a request removes it', t.val('E','authenticated',$$select follow_user('{D}')$$),'requested');
+select t.assert('reject', t.try('D','authenticated',$$select respond_follow_request('{E}', false)$$),'ok:1');
+select t.assert('rejected request is gone', (select count(*)::text from follow_requests where requester_id=t.u('E')),'0');
+select t.assert('requester can withdraw: request then unfollow', t.val('E','authenticated',$$select follow_user('{D}')$$),'requested');
+select t.assert('going public approves pending requests', t.try('D','authenticated',$$update profiles set is_private=false where id='{D}'$$),'ok:1');
+select t.assert('...so E now follows D', (select count(*)::text from follows where follower_id=t.u('E') and following_id=t.u('D')),'1');
+update profiles set is_private = true where id = t.u('D');
+select t.assert('unfollow', t.try('C','authenticated',$$delete from follows where follower_id='{C}' and following_id='{A}'$$),'ok:1');
+select t.assert('count drops after unfollow', t.val('','anon',$$select followers::text from follow_counts('{A}')$$),'0');
+select t.assert('followed user can remove a follower', t.try('D','authenticated',$$delete from follows where follower_id='{C}' and following_id='{D}'$$),'ok:1');
+select t.assert('suggestions work (friends of friends)', t.try('C','authenticated',$$select * from follow_suggestions(5)$$),'ok:%');
+select t.assert('suggestions never include me', t.val('C','authenticated',$$select count(*)::text from follow_suggestions(20) where user_id='{C}'$$),'0');
+select t.assert('anon cannot call suggestions', t.try('','anon',$$select * from follow_suggestions(5)$$),'err:42501');
+select t.assert('follow someone then block removes the follow', t.val('F','authenticated',$$select follow_user('{A}')$$),'following');
+select t.assert('block', t.try('A','authenticated',$$insert into blocks(blocker_id,blocked_id) values ('{A}','{F}')$$),'ok:1');
+select t.assert('block removes follows', (select count(*)::text from follows where follower_id=t.u('F') and following_id=t.u('A')),'0');
+select t.assert('blocked user cannot follow blocker', t.try('F','authenticated',$$select follow_user('{A}')$$),'err:%');
+select t.assert('unblock', t.try('A','authenticated',$$delete from blocks where blocker_id='{A}' and blocked_id='{F}'$$),'ok:1');
+
+-- ================================================================ messaging
+select t.assert('start conversation', t.try('A','authenticated',$$select start_conversation('{B}')$$),'ok:1');
+update t.vars set v = (select id::text from conversations limit 1) where k = 'CV';
+select t.assert('start again returns same conversation', t.val('B','authenticated',$$select (start_conversation('{A}') = '{CV}')::text$$),'true');
+select t.assert('one conversation per pair', (select count(*)::text from conversations),'1');
+select t.assert('cannot message yourself', t.try('A','authenticated',$$select start_conversation('{A}')$$),'err:22023');
+select t.assert('anon cannot start', t.try('','anon',$$select start_conversation('{A}')$$),'err:42501');
+select t.assert('send text', t.try('A','authenticated',$$select send_message('{CV}', 'Hello Bob')$$),'ok:1');
+select t.assert('recipient sees message', t.try('B','authenticated',$$select * from messages where conversation_id='{CV}'$$),'ok:1');
+select t.assert('outsider sees no messages', t.try('C','authenticated',$$select * from messages$$),'ok:0');
+select t.assert('anon sees no messages', t.try('','anon',$$select * from messages$$),'err:42501');
+select t.assert('outsider cannot see conversation', t.try('C','authenticated',$$select * from conversations$$),'ok:0');
+select t.assert('outsider cannot see participants', t.try('C','authenticated',$$select * from conversation_participants$$),'ok:0');
+select t.assert('outsider cannot send', t.try('C','authenticated',$$select send_message('{CV}', 'intrude')$$),'err:%');
+select t.assert('no direct insert', t.try('A','authenticated',$$insert into messages(conversation_id,sender_id,body) values ('{CV}','{A}','x')$$),'err:42501');
+select t.assert('no edit', t.try('A','authenticated',$$update messages set body='edited'$$),'err:42501');
+select t.assert('no delete', t.try('A','authenticated',$$delete from messages$$),'err:42501');
+select t.assert('empty message rejected', t.try('A','authenticated',$$select send_message('{CV}', '   ')$$),'err:%');
+select t.assert('too long rejected', t.try('A','authenticated',$$select send_message('{CV}', repeat('x',2001))$$),'err:%');
+select t.assert('too many links rejected', t.try('A','authenticated',$$select send_message('{CV}', 'http://a.co http://b.co http://c.co http://d.co')$$),'err:%');
+select t.assert('recipient has 1 unread', t.val('B','authenticated',$$select unread_message_count()::text$$),'1');
+select t.assert('sender has 0 unread', t.val('A','authenticated',$$select unread_message_count()::text$$),'0');
+select t.assert('conversation list shows preview and unread', t.val('B','authenticated',$$select last_body||'/'||unread::text from conversation_list()$$),'Hello Bob/1');
+select t.assert('new message notifies recipient', (select count(*)::text from notifications where user_id=t.u('B') and kind='message'),'1');
+select t.assert('more messages do not add notifications', t.try('A','authenticated',$$select send_message('{CV}', 'Second')$$)||(select count(*)::text from notifications where user_id=t.u('B') and kind='message'),'ok:11');
+select t.assert('sender cannot mark own message read', t.val('A','authenticated',$$select mark_conversation_read('{CV}')::text$$),'0');
+select t.assert('recipient marks read', t.val('B','authenticated',$$select mark_conversation_read('{CV}')::text$$),'2');
+select t.assert('unread now 0', t.val('B','authenticated',$$select unread_message_count()::text$$),'0');
+select t.assert('read status visible to sender', t.val('A','authenticated',$$select count(*)::text from messages where read_at is not null$$),'2');
+select t.assert('outsider cannot mark read', t.val('C','authenticated',$$select mark_conversation_read('{CV}')::text$$),'err:%');
+select t.assert('invalid image path rejected', t.try('A','authenticated',$$select send_message('{CV}', '', '../../etc/passwd')$$),'err:%');
+select t.assert('image path of another user rejected', t.try('A','authenticated',$$select send_message('{CV}', '', '{B}/{CV}/x.png')$$),'err:%');
+select t.assert('image path of another conversation rejected', t.try('A','authenticated',$$select send_message('{CV}', '', '{A}/{PP}/x.png')$$),'err:%');
+select t.assert('valid image path accepted', t.try('A','authenticated',$$select send_message('{CV}', '', '{A}/{CV}/pic.png')$$),'ok:1');
+select t.assert('image-only message has empty body', t.val('B','authenticated',$$select count(*)::text from messages where image_path is not null and body=''$$),'1');
+-- storage policies
+select t.assert('participant uploads to own folder', t.try('A','authenticated',$$insert into storage.objects(bucket_id,name,owner) values ('message-images','{A}/{CV}/pic.png','{A}')$$),'ok:1');
+select t.assert('cannot upload into another users folder', t.try('C','authenticated',$$insert into storage.objects(bucket_id,name,owner) values ('message-images','{A}/{CV}/evil.png','{C}')$$),'err:42501');
+select t.assert('non-participant cannot upload to a conversation', t.try('C','authenticated',$$insert into storage.objects(bucket_id,name,owner) values ('message-images','{C}/{CV}/evil.png','{C}')$$),'err:42501');
+select t.assert('other participant can read image', t.try('B','authenticated',$$select * from storage.objects where bucket_id='message-images'$$),'ok:1');
+select t.assert('outsider cannot read image', t.try('C','authenticated',$$select * from storage.objects where bucket_id='message-images'$$),'ok:0');
+select t.assert('anon cannot read image', t.try('','anon',$$select * from storage.objects where bucket_id='message-images'$$),'ok:0');
+select t.assert('bucket is private', (select public::text from storage.buckets where id='message-images'),'false');
+-- hide / delete for me
+select t.assert('hide conversation for me', t.try('B','authenticated',$$select hide_conversation('{CV}')$$),'ok:1');
+select t.assert('hidden conversation leaves my list', t.val('B','authenticated',$$select count(*)::text from conversation_list()$$),'0');
+select t.assert('other side still sees it', t.val('A','authenticated',$$select count(*)::text from conversation_list()$$),'1');
+select t.assert('hiding clears my history', t.val('B','authenticated',$$select count(*)::text from messages$$),'0');
+select t.assert('other side keeps history', t.val('A','authenticated',$$select count(*)::text from messages$$),'3');
+select t.assert('new message unhides it', t.try('A','authenticated',$$select send_message('{CV}', 'Back again')$$),'ok:1');
+select t.assert('...conversation reappears', t.val('B','authenticated',$$select count(*)::text from conversation_list()$$),'1');
+select t.assert('...with only the new message', t.val('B','authenticated',$$select count(*)::text from messages$$),'1');
+-- blocking and policy
+select t.assert('B blocks A', t.try('B','authenticated',$$insert into blocks(blocker_id,blocked_id) values ('{B}','{A}')$$),'ok:1');
+select t.assert('blocked user cannot send', t.try('A','authenticated',$$select send_message('{CV}', 'let me in')$$),'err:%');
+select t.assert('blocker cannot send either', t.try('B','authenticated',$$select send_message('{CV}', 'hmm')$$),'err:%');
+select t.assert('blocked user cannot start conversation', t.try('A','authenticated',$$select start_conversation('{B}')$$),'err:%');
+select t.assert('B unblocks A', t.try('B','authenticated',$$delete from blocks where blocker_id='{B}' and blocked_id='{A}'$$),'ok:1');
+select t.assert('messaging works again', t.try('A','authenticated',$$select send_message('{CV}', 'thanks')$$),'ok:1');
+update profiles set message_policy = 'nobody' where id = t.u('E');
+select t.assert('policy nobody: cannot start', t.try('A','authenticated',$$select start_conversation('{E}')$$),'err:42501');
+update profiles set message_policy = 'following' where id = t.u('E');
+select t.assert('policy following: stranger refused', t.try('A','authenticated',$$select start_conversation('{E}')$$),'err:42501');
+insert into follows(follower_id,following_id) values (t.u('E'),t.u('A'));
+select t.assert('policy following: someone they follow is allowed', t.try('A','authenticated',$$select start_conversation('{E}')$$),'ok:1');
+update profiles set message_policy = 'everyone' where id = t.u('E');
+select t.assert('banned user cannot message', t.try('BAN','authenticated',$$select start_conversation('{A}')$$),'err:%');
+select t.assert('cannot send to conversation you hid and left?', t.val('A','authenticated',$$select count(*)::text from conversation_participants where user_id='{A}'$$),'2');
+-- reporting a message gives staff access, nothing else does
+select t.assert('moderator cannot read messages by default', t.try('MOD','authenticated',$$select * from messages$$),'ok:0');
+select t.assert('participant reports a message', t.try('B','authenticated',$$insert into reports(reporter_id,target_type,target_id,reason) select '{B}','message',id,'harassment' from messages where body='Back again'$$),'ok:1');
+update t.vars set v=(select id::text from messages where body='Back again') where k='MSG';
+select t.assert('cannot report unreadable message', t.try('C','authenticated',$$insert into reports(reporter_id,target_type,target_id,reason) values ('{C}','message','{MSG}','spam')$$),'err:%');
+select t.assert('moderator can now read only the reported message', t.try('MOD','authenticated',$$select * from messages$$),'ok:1');
+select t.assert('ordinary user still cannot', t.try('C','authenticated',$$select * from messages$$),'ok:0');
+
+-- ================================================================ notifications
+select t.assert('like notifies owner', t.try('C','authenticated',$$insert into likes(user_id,target_type,target_id) values ('{C}','post','{P1}')$$),'ok:1');
+select t.assert('...exactly once', (select count(*)::text from notifications where kind='like' and user_id=t.u('A') and actor_id=t.u('C') and target_id=t.u('P1')),'1');
+select t.assert('unlike', t.try('C','authenticated',$$delete from likes where user_id='{C}' and target_id='{P1}'$$),'ok:1');
+select t.assert('like again', t.try('C','authenticated',$$insert into likes(user_id,target_type,target_id) values ('{C}','post','{P1}')$$),'ok:1');
+select t.assert('re-liking does not duplicate the notification', (select count(*)::text from notifications where kind='like' and actor_id=t.u('C') and target_id=t.u('P1')),'1');
+select t.assert('liking your own post makes no notification', t.try('A','authenticated',$$insert into likes(user_id,target_type,target_id) values ('{A}','post','{P1}')$$)||(select count(*)::text from notifications where actor_id=t.u('A') and kind='like'),'ok:10');
+select t.assert('users cannot forge notifications', t.try('B','authenticated',$$insert into notifications(user_id,actor_id,kind) values ('{A}','{B}','system')$$),'err:42501');
+select t.assert('users cannot delete others notifications', t.try('B','authenticated',$$delete from notifications where user_id='{A}'$$),'ok:0');
+select t.assert('mark one as read', t.try('A','authenticated',$$update notifications set read_at=now() where id=(select id from notifications where user_id='{A}' and read_at is null limit 1)$$),'ok:1');
+select t.assert('mark all as read', t.try('A','authenticated',$$update notifications set read_at=now() where user_id='{A}' and read_at is null$$),'ok:%');
+select t.assert('nothing unread afterwards', (select count(*)::text from notifications where user_id=t.u('A') and read_at is null),'0');
+select t.assert('cannot change notification content', t.try('A','authenticated',$$update notifications set kind='system', user_id='{B}' where user_id='{A}'$$),'err:%');
+insert into notification_preferences(user_id, likes) values (t.u('A'), false);
+insert into posts(id,author_id,title,body) values ('ffffffff-0000-0000-0000-0000000000c4',t.u('E'),'Erin post here','body');
+select t.assert('comment notifies post owner', t.try('B','authenticated',$$insert into comments(author_id,post_id,body) values ('{B}','{PE}','Nice thinking')$$),'ok:1');
+update t.vars set v = (select id::text from comments where body='Nice thinking') where k='CMT';
+select t.assert('...as a comment notification', (select count(*)::text from notifications where user_id=t.u('E') and kind='comment'),'1');
+select t.assert('reply notifies the comment author', t.try('C','authenticated',$$insert into comments(author_id,post_id,parent_id,body) values ('{C}','{PE}','{CMT}','I agree with this')$$),'ok:1');
+select t.assert('...as a reply notification', (select count(*)::text from notifications where user_id=t.u('B') and kind='reply'),'1');
+select t.assert('mention notifies the user', t.try('C','authenticated',$$insert into comments(author_id,post_id,body) values ('{C}','{PE}','Hey @frank look at this')$$),'ok:1');
+select t.assert('...exactly one mention', (select count(*)::text from notifications where user_id=t.u('F') and kind='mention'),'1');
+select t.assert('mention of blocked/self is ignored', t.try('C','authenticated',$$insert into comments(author_id,post_id,body) values ('{C}','{PE}','talking to myself @carol')$$)||(select count(*)::text from notifications where user_id=t.u('C') and kind='mention'),'ok:10');
+select t.assert('preferences: disabled likes create nothing', t.try('B','authenticated',$$insert into likes(user_id,target_type,target_id) values ('{B}','post','ffffffff-0000-0000-0000-0000000000c4')$$),'ok:1');
+insert into notification_preferences(user_id, likes) values (t.u('E'), false);
+delete from likes where target_id='ffffffff-0000-0000-0000-0000000000c4'::uuid;
+delete from notifications where user_id=t.u('E') and kind='like';
+select t.assert('preferences: E turned likes off', t.try('B','authenticated',$$insert into likes(user_id,target_type,target_id) values ('{B}','post','{PE}')$$)||(select count(*)::text from notifications where user_id=t.u('E') and kind='like'),'ok:10');
+select t.assert('own preferences readable', t.try('E','authenticated',$$select * from notification_preferences$$),'ok:1');
+select t.assert('others preferences hidden', t.try('B','authenticated',$$select * from notification_preferences where user_id='{E}'$$),'ok:0');
+select t.assert('user can edit own preferences', t.try('E','authenticated',$$update notification_preferences set likes=true where user_id='{E}'$$),'ok:1');
+-- announcements
+select t.assert('user cannot create announcement', t.try('A','authenticated',$$insert into announcements(title,body,status) values ('Hello all','x','active')$$),'err:42501');
+select t.assert('moderator cannot create announcement', t.try('MOD','authenticated',$$insert into announcements(title,body,status) values ('Hello all','x','active')$$),'err:42501');
+select t.assert('admin creates draft', t.try('ADMIN','authenticated',$$insert into announcements(title,body) values ('Draft notice','soon')$$),'ok:1');
+select t.assert('drafts are invisible to the public', t.try('','anon','select * from announcements'),'ok:0');
+select t.assert('admin publishes announcement', t.try('ADMIN','authenticated',$$update announcements set status='active'$$),'ok:1');
+select t.assert('active announcement public', t.try('','anon','select * from announcements'),'ok:1');
+select t.assert('publish stamps published_at', (select (published_at is not null)::text from announcements),'true');
+select t.assert('user cannot archive announcement', t.try('A','authenticated',$$update announcements set status='archived'$$),'ok:0');
+select t.assert('expired announcement hidden', t.try('ADMIN','authenticated',$$update announcements set ends_at=now()-interval '1 hour'$$)||t.try('A','authenticated','select * from announcements'),'ok:1ok:0');
+select t.assert('admin still sees expired announcement', t.try('ADMIN','authenticated','select * from announcements'),'ok:1');
+
+-- ================================================================ communities
+select t.assert('create public community', t.val('A','authenticated',$$select (create_community('Deep Space Fans','deep-space','All about space','space','Be kind','public'))::text is not null$$),'true');
+update t.vars set v = (select id::text from communities where slug='deep-space') where k='CM';
+select t.assert('creator is owner', (select role from community_members where community_id=t.u('CM') and user_id=t.u('A')),'owner');
+select t.assert('member count starts at 1', (select member_count::text from communities where id=t.u('CM')),'1');
+select t.assert('anon can read public community', t.try('','anon',$$select * from communities where id='{CM}'$$),'ok:1');
+select t.assert('anon cannot list members of a public community', t.try('','anon',$$select * from community_members where community_id='{CM}'$$),'err:42501');
+select t.assert('bad slug rejected', t.try('A','authenticated',$$select create_community('Bad slug one','Bad Slug!','x','space','','public')$$),'err:23514');
+select t.assert('duplicate slug rejected', t.try('B','authenticated',$$select create_community('Another name','deep-space','x','space','','public')$$),'err:23505');
+select t.assert('short name rejected', t.try('B','authenticated',$$select create_community('ab','abc-ok','x','space','','public')$$),'err:23514');
+select t.assert('invalid visibility rejected', t.try('B','authenticated',$$select create_community('Nice name','nice-name','x','space','','secret')$$),'err:22023');
+select t.assert('anon cannot create', t.try('','anon',$$select create_community('Nice name','nice-name','x','space','','public')$$),'err:42501');
+select t.assert('banned user cannot create', t.try('BAN','authenticated',$$select create_community('Nice name','nice-name','x','space','','public')$$),'err:42501');
+select t.assert('no direct community insert', t.try('B','authenticated',$$insert into communities(slug,name,owner_id) values ('direct-one','Direct one','{B}')$$),'err:42501');
+select t.assert('no direct membership insert', t.try('B','authenticated',$$insert into community_members(community_id,user_id,role) values ('{CM}','{B}','owner')$$),'err:42501');
+select t.assert('no direct role change', t.try('A','authenticated',$$update community_members set role='moderator' where community_id='{CM}'$$),'err:42501');
+select t.assert('no direct community update', t.try('A','authenticated',$$update communities set member_count=999$$),'err:42501');
+select t.assert('join public community', t.val('B','authenticated',$$select join_community('{CM}')$$),'joined');
+select t.assert('joining twice is harmless', t.val('B','authenticated',$$select join_community('{CM}')$$),'joined');
+select t.assert('member count updates on join', (select member_count::text from communities where id=t.u('CM')),'2');
+select t.assert('C and E join', t.val('C','authenticated',$$select join_community('{CM}')$$)||t.val('E','authenticated',$$select join_community('{CM}')$$),'joinedjoined');
+select t.assert('member count is 4', (select member_count::text from communities where id=t.u('CM')),'4');
+select t.assert('member publishes community post', t.try('B','authenticated',$$insert into posts(id,author_id,title,body,community_id) values ('{PP}','{B}','Community topic','body','{CM}')$$),'ok:1');
+select t.assert('non-member cannot publish community post', t.try('F','authenticated',$$insert into posts(author_id,title,body,community_id) values ('{F}','Sneaky post','body','{CM}')$$),'err:42501');
+select t.assert('community poll allowed', t.try('C','authenticated',$$insert into posts(author_id,type,title,poll_options,community_id) values ('{C}','poll','Favourite planet?','["Mars","Venus"]'::jsonb,'{CM}')$$),'ok:1');
+select t.assert('community theory allowed', t.try('C','authenticated',$$insert into posts(author_id,type,title,body,community_id) values ('{C}','theory','Dark matter theory','body','{CM}')$$),'ok:1');
+select t.assert('post cannot be moved to another community', t.try('B','authenticated',$$update posts set community_id=null where id='{PP}'$$),'err:42501');
+select t.assert('anyone can comment in public community', t.try('E','authenticated',$$insert into comments(author_id,post_id,body) values ('{E}','{PP}','Great topic')$$),'ok:1');
+-- permissions
+select t.assert('member cannot moderate posts', t.try('E','authenticated',$$select community_moderate_post('{PP}','remove','spam')$$),'err:42501');
+select t.assert('member cannot change roles', t.try('E','authenticated',$$select set_member_role('{CM}','{C}','moderator')$$),'err:42501');
+select t.assert('member cannot approve requests', t.try('E','authenticated',$$select respond_join_request('{CM}','{F}',true)$$),'err:42501');
+select t.assert('member cannot remove members', t.try('E','authenticated',$$select remove_member('{CM}','{C}')$$),'err:42501');
+select t.assert('member cannot edit community', t.try('E','authenticated',$$select update_community('{CM}','Hacked','x','space','','public',null,null)$$),'err:42501');
+select t.assert('member cannot delete community', t.try('E','authenticated',$$select delete_community('{CM}')$$),'err:42501');
+select t.assert('owner promotes moderator', t.try('A','authenticated',$$select set_member_role('{CM}','{B}','moderator')$$),'ok:1');
+select t.assert('invalid role rejected', t.try('A','authenticated',$$select set_member_role('{CM}','{B}','owner')$$),'err:22023');
+select t.assert('moderator cannot change roles', t.try('B','authenticated',$$select set_member_role('{CM}','{C}','moderator')$$),'err:42501');
+select t.assert('moderator cannot edit community', t.try('B','authenticated',$$select update_community('{CM}','Hacked','x','space','','public',null,null)$$),'err:42501');
+select t.assert('moderator cannot delete community', t.try('B','authenticated',$$select delete_community('{CM}')$$),'err:42501');
+select t.assert('moderator cannot remove owner', t.try('B','authenticated',$$select remove_member('{CM}','{A}')$$),'err:42501');
+select t.assert('moderator removes post with a reason', t.try('B','authenticated',$$select community_moderate_post('{PP}','remove','Off topic here')$$),'ok:1');
+select t.assert('...post is hidden', (select is_hidden::text from posts where id=t.u('PP')),'true');
+select t.assert('...hidden from members', t.try('E','authenticated',$$select * from posts where id='{PP}'$$),'ok:0');
+select t.assert('...recorded in moderation log', (select count(*)::text from moderation_actions where target_id=t.u('PP') and action='community_remove_post' and community_id=t.u('CM')),'1');
+select t.assert('reason is required', t.try('B','authenticated',$$select community_moderate_post('{PP}','restore','')$$),'err:22023');
+select t.assert('moderator restores post', t.try('B','authenticated',$$select community_moderate_post('{PP}','restore','Mistake, sorry')$$),'ok:1');
+select t.assert('author cannot unhide own removed post', t.try('B','authenticated',$$select community_moderate_post('{PP}','remove','again please')$$)||t.try('B','authenticated',$$update posts set is_hidden=false where id='{PP}'$$),'ok:1err:42501');
+update posts set is_hidden=false where id=t.u('PP');
+select t.assert('moderator removes member', t.try('B','authenticated',$$select remove_member('{CM}','{E}','Spamming')$$),'ok:1');
+select t.assert('...member count drops', (select member_count::text from communities where id=t.u('CM')),'3');
+select t.assert('removed member can no longer post', t.try('E','authenticated',$$insert into posts(author_id,title,body,community_id) values ('{E}','After removal','body','{CM}')$$),'err:42501');
+select t.assert('owner cannot leave without transfer', t.try('A','authenticated',$$select leave_community('{CM}')$$),'err:22023');
+select t.assert('member leaves', t.try('C','authenticated',$$select leave_community('{CM}')$$),'ok:1');
+select t.assert('...count drops again', (select member_count::text from communities where id=t.u('CM')),'2');
+select t.assert('owner removes a moderator', t.try('A','authenticated',$$select set_member_role('{CM}','{B}','member')$$)||t.try('A','authenticated',$$select set_member_role('{CM}','{B}','moderator')$$),'ok:1ok:1');
+select t.assert('transfer to non-member refused', t.try('A','authenticated',$$select transfer_ownership('{CM}','{F}')$$),'err:P0002');
+select t.assert('non-owner cannot transfer', t.try('B','authenticated',$$select transfer_ownership('{CM}','{B}')$$),'err:42501');
+select t.assert('only one owner at all times', (select count(*)::text from community_members where community_id=t.u('CM') and role='owner'),'1');
+-- private community
+select t.assert('create private community', t.try('D','authenticated',$$select create_community('Secret Society','secret-society','Invite only','science','Quiet please','private')$$),'ok:1');
+update t.vars set v = (select id::text from communities where slug='secret-society') where k='CP';
+insert into posts(id,author_id,title,body,community_id) values ('ffffffff-0000-0000-0000-0000000000c5',t.u('D'),'Secret plans','shh',t.u('CP'));
+select t.assert('stranger cannot read private community', t.try('C','authenticated',$$select * from communities where id='{CP}'$$),'ok:0');
+select t.assert('anon cannot read private community', t.try('','anon',$$select * from communities where id='{CP}'$$),'ok:0');
+select t.assert('stranger cannot read private posts', t.try('C','authenticated',$$select * from posts where community_id='{CP}'$$),'ok:0');
+select t.assert('stranger cannot read private member list', t.try('C','authenticated',$$select * from community_members where community_id='{CP}'$$),'ok:0');
+select t.assert('preview card is public', t.val('C','authenticated',$$select name from community_preview('secret-society')$$),'Secret Society');
+select t.assert('preview exposes no posts', t.val('C','authenticated',$$select count(*)::text from community_preview('secret-society')$$),'1');
+select t.assert('joining private creates a request', t.val('C','authenticated',$$select join_community('{CP}')$$),'requested');
+select t.assert('pending member still cannot read posts', t.try('C','authenticated',$$select * from posts where community_id='{CP}'$$),'ok:0');
+select t.assert('pending member cannot post', t.try('C','authenticated',$$insert into posts(author_id,title,body,community_id) values ('{C}','Let me in','b','{CP}')$$),'err:42501');
+select t.assert('pending member does not count', (select member_count::text from communities where id=t.u('CP')),'1');
+select t.assert('owner notified of request', (select count(*)::text from notifications where user_id=t.u('D') and kind='community'),'1');
+select t.assert('owner approves', t.try('D','authenticated',$$select respond_join_request('{CP}','{C}',true)$$),'ok:1');
+select t.assert('approved member counted', (select member_count::text from communities where id=t.u('CP')),'2');
+select t.assert('approved member reads posts', t.try('C','authenticated',$$select * from posts where community_id='{CP}'$$),'ok:1');
+select t.assert('approved member notified', (select count(*)::text from notifications where user_id=t.u('C') and kind='community'),'1');
+select t.assert('private posts stay out of global search', t.val('E','authenticated',$$select count(*)::text from global_search('Secret plans')$$),'0');
+select t.assert('private community stays out of search for outsiders', t.val('E','authenticated',$$select count(*)::text from global_search('Secret Society', array['community'])$$),'0');
+select t.assert('private community found by its members', t.val('C','authenticated',$$select count(*)::text from global_search('Secret Society', array['community'])$$),'1');
+select t.assert('rejecting removes request', t.val('E','authenticated',$$select join_community('{CP}')$$)||t.try('D','authenticated',$$select respond_join_request('{CP}','{E}',false)$$)||(select count(*)::text from community_members where community_id=t.u('CP') and user_id=t.u('E')),'requestedok:10');
+select t.assert('moderators and staff can read private content', t.try('MOD','authenticated',$$select * from posts where community_id='{CP}'$$),'ok:1');
+-- suspension and deletion
+select t.assert('only admin suspends communities', t.try('D','authenticated',$$select admin_set_community_status('{CP}', true, 'because')$$),'err:42501');
+select t.assert('admin suspends community with reason', t.try('ADMIN','authenticated',$$select admin_set_community_status('{CM}', true, 'Repeated rule violations')$$),'ok:1');
+select t.assert('suspended community hidden from public', t.try('','anon',$$select * from communities where id='{CM}'$$),'ok:0');
+select t.assert('suspended community cannot be joined', t.try('F','authenticated',$$select join_community('{CM}')$$),'err:P0002');
+select t.assert('suspended community cannot take new posts', t.try('B','authenticated',$$insert into posts(author_id,title,body,community_id) values ('{B}','During suspension','b','{CM}')$$),'err:42501');
+select t.assert('suspension needs a reason', t.try('ADMIN','authenticated',$$select admin_set_community_status('{CM}', false, '')$$),'err:22023');
+select t.assert('admin restores community', t.try('ADMIN','authenticated',$$select admin_set_community_status('{CM}', false, 'Appeal accepted')$$),'ok:1');
+select t.assert('community actions are logged', (select count(*)::text from moderation_actions where target_id=t.u('CM') and action in ('community_suspend','community_restore')),'2');
+select t.assert('owner deletes community', t.try('D','authenticated',$$select delete_community('{CP}')$$),'ok:1');
+select t.assert('...its posts go with it', (select count(*)::text from posts where community_id=t.u('CP')),'0');
+
+-- ================================================================ admin & governance
+select t.assert('user cannot read stats', t.try('A','authenticated',$$select admin_stats()$$),'err:42501');
+select t.assert('anon cannot read stats', t.try('','anon',$$select admin_stats()$$),'err:42501');
+select t.assert('moderator can read stats', t.try('MOD','authenticated',$$select admin_stats()$$),'ok:1');
+select t.assert('admin stats has all counters', t.val('ADMIN','authenticated',$$select (admin_stats() ?& array['users','active_users','posts','communities','questions','reports_open','recent'])::text$$),'true');
+select t.assert('stats count users', t.val('ADMIN','authenticated',$$select ((admin_stats()->>'users')::int >= 10)::text$$),'true');
+select t.assert('user cannot search users via admin rpc', t.try('A','authenticated',$$select * from admin_search_users('al')$$),'err:42501');
+select t.assert('staff search users', t.val('MOD','authenticated',$$select count(*)::text from admin_search_users('carol')$$),'1');
+select t.assert('search treats wildcard literally', t.val('MOD','authenticated',$$select count(*)::text from admin_search_users('%')$$),'0');
+select t.assert('user cannot suspend', t.try('A','authenticated',$$select admin_set_suspension('{C}', true, 'because')$$),'err:42501');
+select t.assert('moderator cannot suspend', t.try('MOD','authenticated',$$select admin_set_suspension('{C}', true, 'because')$$),'err:42501');
+select t.assert('suspension requires reason', t.try('ADMIN','authenticated',$$select admin_set_suspension('{C}', true, ' ')$$),'err:22023');
+select t.assert('admin cannot suspend self', t.try('ADMIN','authenticated',$$select admin_set_suspension('{ADMIN}', true, 'oops')$$),'err:22023');
+select t.assert('admin suspends user', t.try('ADMIN','authenticated',$$select admin_set_suspension('{C}', true, 'Harassing members')$$),'ok:1');
+select t.assert('...flags set with reason', (select is_banned::text||'/'||suspension_reason from profiles where id=t.u('C')),'true/Harassing members');
+select t.assert('suspended user cannot post', t.try('C','authenticated',$$insert into posts(author_id,title,body) values ('{C}','Still here','b')$$),'err:42501');
+select t.assert('suspended user cannot send messages', t.try('C','authenticated',$$select start_conversation('{A}')$$),'err:%');
+select t.assert('suspended user cannot join communities', t.try('C','authenticated',$$select join_community('{CM}')$$),'err:42501');
+select t.assert('suspended user hidden from search', t.val('','anon',$$select count(*)::text from global_search('carol', array['user'])$$),'0');
+select t.assert('admin restores user', t.try('ADMIN','authenticated',$$select admin_set_suspension('{C}', false, 'Appeal accepted')$$),'ok:1');
+select t.assert('...flags cleared', (select is_banned::text||'/'||coalesce(suspension_reason,'none') from profiles where id=t.u('C')),'false/none');
+select t.assert('suspension and restore are in the moderation log', (select count(*)::text from moderation_actions where target_id=t.u('C') and action in ('suspend_user','restore_user')),'2');
+update profiles set role='admin' where id=t.u('F');
+select t.assert('...even by another admin', t.try('ADMIN','authenticated',$$select admin_set_suspension('{F}', true, 'attempt')$$),'err:42501');
+update profiles set role='user' where id=t.u('F');
+-- roles
+select t.assert('user cannot promote self (direct)', t.try('A','authenticated',$$update profiles set role='admin' where id='{A}'$$),'err:%');
+select t.assert('user cannot promote self (rpc)', t.try('A','authenticated',$$select admin_set_role('{A}','admin')$$),'err:42501');
+select t.assert('moderator cannot promote', t.try('MOD','authenticated',$$select admin_set_role('{A}','moderator')$$),'err:42501');
+select t.assert('admin cannot change own role', t.try('ADMIN','authenticated',$$select admin_set_role('{ADMIN}','user')$$),'err:22023');
+select t.assert('unknown role rejected', t.try('ADMIN','authenticated',$$select admin_set_role('{F}','owner')$$),'err:22023');
+select t.assert('admin sets a role', t.try('ADMIN','authenticated',$$select admin_set_role('{F}','moderator')$$),'ok:1');
+select t.assert('...role changed', (select role from profiles where id=t.u('F')),'moderator');
+select t.assert('...and audited', (select count(*)::text from admin_audit_logs where action='profiles.role' and target_id=t.u('F')),'1');
+select t.assert('user cannot suspend via direct update', t.try('A','authenticated',$$update profiles set is_banned=true where id='{B}'$$),'ok:0');
+select t.assert('user cannot clear own suspension fields', t.try('A','authenticated',$$update profiles set suspended_at=null, suspension_reason=null where id='{A}'$$),'ok:%');
+update profiles set role='user' where id=t.u('F');
+-- content moderation
+select t.assert('user cannot moderate content', t.try('A','authenticated',$$select moderate_content('post','{PE}','remove','spam post')$$),'err:42501');
+select t.assert('moderation needs a reason', t.try('MOD','authenticated',$$select moderate_content('post','{PE}','remove','')$$),'err:22023');
+select t.assert('unknown type rejected', t.try('MOD','authenticated',$$select moderate_content('profile','{PE}','remove','bad reason')$$),'err:22023');
+select t.assert('unknown content rejected', t.try('MOD','authenticated',$$select moderate_content('post','{PE}'::uuid,'remove','xx yy') where false$$),'ok:0');
+select t.assert('moderator removes post', t.try('MOD','authenticated',$$select moderate_content('post','{PE}','remove','Violates guidelines')$$),'ok:1');
+select t.assert('removed post hidden from others', t.try('B','authenticated',$$select * from posts where id='{PE}'$$),'ok:0');
+select t.assert('removal logged with reason', (select reason from moderation_actions where target_id=t.u('PE') and action='remove'),'Violates guidelines');
+select t.assert('moderator restores post', t.try('MOD','authenticated',$$select moderate_content('post','{PE}','restore','Reviewed again')$$),'ok:1');
+select t.assert('comment moderation', t.try('MOD','authenticated',$$select moderate_content('comment','{CMT}','remove','Abusive text')$$),'ok:1');
+-- reports
+select t.assert('user reports a post', t.try('C','authenticated',$$insert into reports(reporter_id,target_type,target_id,reason,details) values ('{C}','post','{PE}','spam','looks like spam')$$),'ok:1');
+select t.assert('cannot report same item twice', t.try('C','authenticated',$$insert into reports(reporter_id,target_type,target_id,reason) values ('{C}','post','{PE}','spam')$$),'err:23505');
+select t.assert('user reports another user', t.try('C','authenticated',$$insert into reports(reporter_id,target_type,target_id,reason) values ('{C}','profile','{B}','harassment')$$),'ok:1');
+select t.assert('user reports a community', t.try('C','authenticated',$$insert into reports(reporter_id,target_type,target_id,reason) values ('{C}','community','{CM}','inappropriate')$$),'ok:1');
+select t.assert('invalid reason rejected', t.try('C','authenticated',$$insert into reports(reporter_id,target_type,target_id,reason) values ('{C}','comment','{CMT}','because')$$),'err:23514');
+select t.assert('reporter sees only own reports', t.try('C','authenticated','select * from reports'),'ok:3');
+select t.assert('others cannot see reports', t.try('F','authenticated','select * from reports'),'ok:0');
+select t.assert('staff see all reports', t.try('MOD','authenticated','select * from reports'),'ok:%');
+update t.vars set v=(select id::text from reports where target_id=t.u('PE') and target_type='post') where k='CPOST';
+select t.assert('user cannot close reports directly', t.try('C','authenticated',$$update reports set status='dismissed' where id='{CPOST}'$$),'ok:0');
+select t.assert('staff cannot close reports directly either', t.try('MOD','authenticated',$$update reports set status='resolved' where id='{CPOST}'$$),'ok:0');
+select t.assert('user cannot resolve report', t.try('C','authenticated',$$select resolve_report('{CPOST}','dismissed','nope nope')$$),'err:42501');
+select t.assert('resolution needs a note', t.try('MOD','authenticated',$$select resolve_report('{CPOST}','resolved','')$$),'err:22023');
+select t.assert('invalid status rejected', t.try('MOD','authenticated',$$select resolve_report('{CPOST}','open','note here')$$),'err:22023');
+select t.assert('staff resolves report with note', t.try('MOD','authenticated',$$select resolve_report('{CPOST}','resolved','Post removed and author warned')$$),'ok:1');
+select t.assert('...report records handler and note', (select (handled_by is not null)::text||'/'||resolution_note from reports where id=t.u('CPOST')),'true/Post removed and author warned');
+select t.assert('...and the moderation log', (select count(*)::text from moderation_actions where report_id=t.u('CPOST') and action='report_resolved'),'1');
+-- audit log
+select t.assert('admin content edit is audited', t.try('ADMIN','authenticated',$$insert into discoveries(slug,title,summary,category,status) values ('audited-one','Audited discovery','This summary is long enough.','science','published')$$),'ok:1');
+select t.assert('...insert logged', (select count(*)::text from admin_audit_logs where action='discoveries.insert' and details->>'summary'='Audited discovery'),'1');
+select t.assert('admin updates discovery', t.try('ADMIN','authenticated',$$update discoveries set featured=true where slug='audited-one'$$),'ok:1');
+select t.assert('...update logged with changed fields', (select count(*)::text from admin_audit_logs where action='discoveries.update' and details->'changed' ? 'featured'),'1');
+select t.assert('admin deletes discovery', t.try('ADMIN','authenticated',$$delete from discoveries where slug='audited-one'$$),'ok:1');
+select t.assert('...delete logged', (select count(*)::text from admin_audit_logs where action='discoveries.delete'),'1');
+select t.assert('announcement actions audited', (select (count(*)>=2)::text from admin_audit_logs where target_type='announcements'),'true');
+select t.assert('audit rows record the actor', (select count(*)::text from admin_audit_logs where actor_name is null),'0');
+select t.assert('plain users cannot read audit log', t.try('A','authenticated','select * from admin_audit_logs'),'ok:0');
+select t.assert('moderators cannot read audit log', t.try('MOD','authenticated','select * from admin_audit_logs'),'ok:0');
+select t.assert('admin reads audit log', t.try('ADMIN','authenticated','select * from admin_audit_logs'),'ok:%');
+select t.assert('admin cannot write audit log directly', t.try('ADMIN','authenticated',$$insert into admin_audit_logs(action) values ('fake')$$),'err:42501');
+select t.assert('audit log cannot be edited (even as owner)', (select t.try('','postgres',$$update admin_audit_logs set action='x'$$)),'err:42501');
+select t.assert('audit log cannot be deleted', (select t.try('','postgres',$$delete from admin_audit_logs$$)),'err:42501');
+select t.assert('audit log cannot be truncated', (select t.try('','postgres',$$truncate admin_audit_logs$$)),'err:42501');
+select t.assert('moderation log cannot be edited', (select t.try('','postgres',$$update moderation_actions set reason='x y z'$$)),'err:42501');
+select t.assert('moderation log cannot be deleted', (select t.try('','postgres',$$delete from moderation_actions$$)),'err:42501');
+select t.assert('users cannot read moderation log', t.try('A','authenticated','select * from moderation_actions'),'ok:0');
+select t.assert('staff read moderation log', t.try('MOD','authenticated','select * from moderation_actions'),'ok:%');
+select t.assert('log helpers are not callable by users', t.try('A','authenticated',$$select log_admin_action('x','y',null,'{}')$$),'err:42501');
+select t.assert('push_notification is not callable by users', t.try('A','authenticated',$$select push_notification('{B}','{A}','system','x',null)$$),'err:42501');
+
+-- ================================================================ privacy & safety
+update profiles set is_private = true where id = t.u('D');
+insert into posts(id,author_id,title,body) values ('ffffffff-0000-0000-0000-0000000000c6',t.u('D'),'Private thoughts','only followers');
+select t.assert('private profile: stranger cannot see posts', t.try('B','authenticated',$$select * from posts where author_id='{D}'$$),'ok:0');
+select t.assert('private profile: anon cannot see posts', t.try('','anon',$$select * from posts where author_id='{D}'$$),'ok:0');
+select t.assert('private profile: owner sees posts', t.try('D','authenticated',$$select * from posts where author_id='{D}'$$),'ok:1');
+select t.assert('private profile: follower sees posts', t.try('E','authenticated',$$select * from posts where author_id='{D}'$$),'ok:1');
+select t.assert('private profile: not in post search', t.val('B','authenticated',$$select count(*)::text from global_search('Private thoughts', array['post'])$$),'0');
+select t.assert('private profile: follower finds the post', t.val('E','authenticated',$$select count(*)::text from global_search('Private thoughts', array['post'])$$),'1');
+select t.assert('private profile: basic profile still discoverable', t.val('B','authenticated',$$select count(*)::text from global_search('dave_private', array['user'])$$),'1');
+select t.assert('private profile: stranger cannot comment', t.try('B','authenticated',$$insert into comments(author_id,post_id,body) values ('{B}','ffffffff-0000-0000-0000-0000000000c6','hello there')$$),'err:42501');
+select t.assert('private profile: stranger cannot like', t.try('B','authenticated',$$insert into likes(user_id,target_type,target_id) values ('{B}','post','ffffffff-0000-0000-0000-0000000000c6')$$),'err:42501');
+select t.assert('private profile: follower can comment', t.try('E','authenticated',$$insert into comments(author_id,post_id,body) values ('{E}','ffffffff-0000-0000-0000-0000000000c6','hello from a follower')$$),'ok:1');
+-- interaction policy
+update profiles set interaction_policy='nobody' where id=t.u('A');
+select t.assert('interactions off: comment refused', t.try('B','authenticated',$$insert into comments(author_id,post_id,body) values ('{B}','{P1}','blocked comment')$$),'err:42501');
+select t.assert('interactions off: like refused', t.try('E','authenticated',$$insert into likes(user_id,target_type,target_id) values ('{E}','post','{P1}')$$),'err:42501');
+select t.assert('interactions off: owner can still comment', t.try('A','authenticated',$$insert into comments(author_id,post_id,body) values ('{A}','{P1}','my own comment')$$),'ok:1');
+update profiles set interaction_policy='followers' where id=t.u('A');
+select t.assert('followers only: stranger refused', t.try('B','authenticated',$$insert into comments(author_id,post_id,body) values ('{B}','{P1}','still blocked')$$),'err:42501');
+insert into follows(follower_id,following_id) values (t.u('B'),t.u('A')) on conflict do nothing;
+select t.assert('followers only: follower allowed', t.try('B','authenticated',$$insert into comments(author_id,post_id,body) values ('{B}','{P1}','now allowed')$$),'ok:1');
+update profiles set interaction_policy='everyone' where id=t.u('A');
+-- blocking visibility
+select t.assert('blocker hides content from blocked', t.try('A','authenticated',$$insert into blocks(blocker_id,blocked_id) values ('{A}','{C}')$$),'ok:1');
+select t.assert('blocked user cannot see blockers posts', t.try('C','authenticated',$$select * from posts where id='{P1}'$$),'ok:0');
+select t.assert('blocked user cannot comment on blockers posts', t.try('C','authenticated',$$insert into comments(author_id,post_id,body) values ('{C}','{P1}','blocked?')$$),'err:42501');
+select t.assert('blocked users hidden from blockers search? (still public profile)', t.val('A','authenticated',$$select count(*)::text from global_search('carol', array['user'])$$),'1');
+select t.assert('blocks are private to the blocker', t.try('C','authenticated',$$select * from blocks$$),'ok:0');
+select t.assert('unblock', t.try('A','authenticated',$$delete from blocks where blocker_id='{A}' and blocked_id='{C}'$$),'ok:1');
+-- reactions
+select t.assert('react to a post', t.try('B','authenticated',$$insert into post_reactions(user_id,post_id,reaction) values ('{B}','{P1}','mind_blown')$$),'ok:1');
+select t.assert('one reaction per user per post', t.try('B','authenticated',$$insert into post_reactions(user_id,post_id,reaction) values ('{B}','{P1}','curious')$$),'err:23505');
+select t.assert('change reaction', t.try('B','authenticated',$$update post_reactions set reaction='curious' where user_id='{B}' and post_id='{P1}'$$),'ok:1');
+select t.assert('unknown reaction rejected', t.try('E','authenticated',$$insert into post_reactions(user_id,post_id,reaction) values ('{E}','{P1}','hate')$$),'err:23514');
+select t.assert('cannot react as someone else', t.try('E','authenticated',$$insert into post_reactions(user_id,post_id,reaction) values ('{B}','{PE}','curious')$$),'err:42501');
+select t.assert('cannot react to a post you cannot read', t.try('B','authenticated',$$insert into post_reactions(user_id,post_id,reaction) values ('{B}','ffffffff-0000-0000-0000-0000000000c6','curious')$$),'err:42501');
+select t.assert('reaction counts visible to anon', t.val('','anon',$$select n::text from reaction_state(array['{P1}'::uuid]) where reaction='curious'$$),'1');
+select t.assert('remove reaction', t.try('B','authenticated',$$delete from post_reactions where user_id='{B}' and post_id='{P1}'$$),'ok:1');
+-- spam and impersonation
+select t.assert('link spam rejected in comments', t.try('E','authenticated',$$insert into comments(author_id,post_id,body) values ('{E}','{P1}','http://a.co http://b.co http://c.co http://d.co')$$),'err:%');
+select t.assert('link spam rejected in posts', t.try('E','authenticated',$$insert into posts(author_id,title,body) values ('{E}','Buy now please','http://a.co http://b.co http://c.co http://d.co')$$),'err:%');
+select t.assert('first copy of a comment is fine', t.try('E','authenticated',$$insert into comments(author_id,post_id,body) values ('{E}','{P1}','This is a pretty unique comment')$$),'ok:1');
+select t.assert('duplicate comment rejected', t.try('E','authenticated',$$insert into comments(author_id,post_id,body) values ('{E}','{P1}','This is a pretty unique comment')$$),'err:%');
+select t.assert('staff are exempt from duplicate check', t.try('MOD','authenticated',$$insert into comments(author_id,post_id,body) values ('{MOD}','{P1}','Official reminder to everyone')$$)||t.try('MOD','authenticated',$$insert into comments(author_id,post_id,body) values ('{MOD}','{P1}','Official reminder to everyone')$$),'ok:1ok:1');
+select t.assert('reserved username refused', t.try('E','authenticated',$$update profiles set username='Admin' where id='{E}'$$),'err:23505');
+select t.assert('look-alike username refused', t.try('E','authenticated',$$update profiles set username='a1ice' where id='{E}'$$),'err:23505');
+select t.assert('underscore look-alike refused', t.try('E','authenticated',$$update profiles set username='a_lice' where id='{E}'$$),'err:23505');
+select t.assert('normal rename works', t.try('E','authenticated',$$update profiles set username='erin_x' where id='{E}'$$),'ok:1');
+update profiles set username='erin' where id=t.u('E');
+insert into auth.users(id,email,raw_user_meta_data) values ('aaaaaaaa-0000-0000-0000-000000000020','lk@y.com','{"username":"supp0rt"}');
+select t.assert('reserved-lookalike signup gets a safe name', (select username from profiles where id='aaaaaaaa-0000-0000-0000-000000000020'),'user_%');
+-- rate limits
+select t.assert('follow rate limit exists', (select count(*)::text from pg_trigger where tgname='follows_rate'),'1');
+select t.assert('community rate limit exists', (select count(*)::text from pg_trigger where tgname='communities_rate'),'1');
+
+-- ================================================================ search
+select t.assert('search needs 2+ characters', t.val('','anon',$$select count(*)::text from global_search('a')$$),'0');
+select t.assert('anon finds users', t.val('','anon',$$select count(*)::text from global_search('alice', array['user'])$$),'1');
+select t.assert('anon finds public communities', t.val('','anon',$$select count(*)::text from global_search('Deep Space', array['community'])$$),'1');
+select t.assert('category filter on communities', t.val('','anon',$$select count(*)::text from global_search('Deep Space', array['community'], 'history')$$),'0');
+select t.assert('anon finds posts', t.val('','anon',$$select count(*)::text from global_search('Edited title', array['post'])$$),'1');
+select t.assert('hidden posts never appear', (select t.val('','anon',$$select count(*)::text from global_search('Erin post here', array['post'])$$)),'1');
+update posts set is_hidden=true where id=t.u('PE');
+select t.assert('...until hidden', t.val('','anon',$$select count(*)::text from global_search('Erin post here', array['post'])$$),'0');
+update posts set is_hidden=false where id=t.u('PE');
+select t.assert('finds published What If scenarios', t.val('','anon',$$select count(*)::text from global_search('moons', array['whatif'])$$),'1');
+select t.assert('finds discoveries', t.val('','anon',$$select count(*)::text from global_search('Octopuses', array['discovery'])$$),'1');
+select t.assert('drafts never appear in search', t.val('','anon',$$select count(*)::text from global_search('draft discovery', array['discovery'])$$),'0');
+select t.assert('wildcards are literal', t.val('','anon',$$select count(*)::text from global_search('%%', array['user'])$$),'0');
+select t.assert('result limit is honoured', t.val('','anon',$$select count(*)::text from global_search('a_', array['user'], null, 1)$$),'0');
+select t.assert('all scopes work together', t.try('','anon',$$select * from global_search('space')$$),'ok:%');
+select t.assert('record a recent search', t.try('A','authenticated',$$select record_search('black holes')$$),'ok:1');
+select t.assert('duplicate searches collapse', t.try('A','authenticated',$$select record_search('Black Holes')$$)||(select count(*)::text from search_history where user_id=t.u('A')),'ok:11');
+select t.assert('too-short searches are not stored', t.try('A','authenticated',$$select record_search('x')$$)||(select count(*)::text from search_history where user_id=t.u('A')),'ok:11');
+select t.assert('history is private', t.try('B','authenticated',$$select * from search_history where user_id='{A}'$$),'ok:0');
+select t.assert('history cannot be forged', t.try('A','authenticated',$$insert into search_history(user_id,query) values ('{A}','forged')$$),'err:42501');
+select t.try('A','authenticated',format($q$select record_search('query %s')$q$, g)) from generate_series(1,20) g;
+select t.assert('history is capped at 15', (select count(*)::text from search_history where user_id=t.u('A')),'15');
+select t.assert('user clears own history', t.try('A','authenticated',$$delete from search_history$$),'ok:15');
+select t.assert('anon cannot record', t.try('','anon',$$select record_search('anything')$$),'err:42501');

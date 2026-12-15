@@ -1,0 +1,90 @@
+import { Link } from 'react-router-dom';
+import { MessageCircle, Pencil, Trash2, Users } from 'lucide-react';
+import Card from '../ui/Card.jsx';
+import Avatar from '../ui/Avatar.jsx';
+import Badge from '../ui/Badge.jsx';
+import BookmarkButton from '../common/BookmarkButton.jsx';
+import LikeButton from '../common/LikeButton.jsx';
+import ShareButton from '../common/ShareButton.jsx';
+import PollView from './PollView.jsx';
+import ReactionBar from './ReactionBar.jsx';
+import ReportButton from '../common/ReportButton.jsx';
+import RichText from '../common/RichText.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { timeAgo } from '../../lib/utils.js';
+
+const TONE = { discovery: 'blue', poll: 'amber', theory: 'fuchsia', post: 'purple' };
+
+/**
+ * A community post. `preview` renders it exactly as it will look but with no live actions.
+ * `detail` shows the full body and skips the link to the detail page.
+ */
+export default function PostCard({ post, canDelete = false, canEdit = false, onDelete, onEdit, preview = false, detail = false }) {
+  const { user } = useAuth();
+  const author = post.author;
+  const titleEl = <h3 className="font-semibold mb-1">{post.title}</h3>;
+  return (
+    <Card className="animate-fade-up">
+      <div className="flex items-center gap-3 mb-3">
+        <Avatar name={author?.username || '?'} src={author?.avatar_url} size="sm" />
+        <div className="min-w-0 flex-1">
+          {preview ? (
+            <span className="text-sm font-semibold">@{author?.username}</span>
+          ) : (
+            <Link to={`/u/${author?.username}`} className="text-sm font-semibold hover:text-brand-purple">
+              @{author?.username}
+            </Link>
+          )}
+          <p className="text-xs mv-muted">{preview ? 'Preview' : timeAgo(post.created_at)}</p>
+        </div>
+        {post.community_id && !preview && (
+          <Link to={`/communities/id/${post.community_id}`} aria-label="Community post">
+            <Badge tone="sky" icon={Users}>community</Badge>
+          </Link>
+        )}
+        <Badge tone={TONE[post.type] || 'purple'}>{post.type}</Badge>
+        {canEdit && !preview && (
+          <button onClick={() => onEdit?.(post)} aria-label="Edit post" className="mv-muted hover:text-brand-purple">
+            <Pencil className="w-4 h-4" />
+          </button>
+        )}
+        {canDelete && !preview && (
+          <button onClick={() => onDelete(post)} aria-label="Delete post" className="mv-muted hover:text-rose-500">
+            <Trash2 className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+      {preview || detail ? titleEl : <Link to={`/post/${post.id}`}>{titleEl}</Link>}
+      {post.body && (
+        <p className={`text-sm mv-muted whitespace-pre-wrap break-words ${detail || preview ? '' : 'line-clamp-6'}`}>
+          <RichText text={post.body} />
+        </p>
+      )}
+      {post.image_url && <img src={post.image_url} alt="" loading="lazy" className="mt-3 rounded-xl max-h-96 w-full object-cover" />}
+      {post.type === 'poll' && (preview ? <PollView previewOptions={post.poll_options || []} /> : <PollView postId={post.id} />)}
+      {post.category && <p className="text-xs mv-muted mt-3">#{post.category}</p>}
+      {!preview && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <LikeButton type="post" id={post.id} />
+          {!detail && (
+            <Link
+              to={`/post/${post.id}`}
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm mv-surface mv-muted hover:border-brand-purple"
+              aria-label="Open comments"
+            >
+              <MessageCircle className="w-4 h-4" /> Comments
+            </Link>
+          )}
+          <BookmarkButton type="post" id={post.id} />
+          <ShareButton title={post.title} path={`/post/${post.id}`} />
+          {user?.id !== post.author_id && <ReportButton targetType="post" targetId={post.id} className="ml-auto" />}
+        </div>
+      )}
+      {!preview && (
+        <div className="mt-3">
+          <ReactionBar postId={post.id} />
+        </div>
+      )}
+    </Card>
+  );
+}

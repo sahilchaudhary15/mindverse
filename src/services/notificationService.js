@@ -1,0 +1,123 @@
+import { supabase } from '../lib/supabaseClient.js';
+import { unwrap, unwrapCount } from '../lib/api.js';
+import { resolveNotificationLink as legacyLink } from './socialService.js';
+
+const SELECT = '*, actor:profiles!notifications_actor_id_fkey(id, username, avatar_url)';
+
+export const listNotifications = (userId, { unreadOnly = false, limit = 60 } = {}) => {
+  let q = supabase.from('notifications').select(SELECT).eq('user_id', userId).order('created_at', { ascending: false }).limit(limit);
+  if (unreadOnly) q = q.is('read_at', null);
+  return unwrap(q);
+};
+
+export const getUnreadCount = (userId) =>
+  unwrapCount(supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('user_id', userId).is('read_at', null));
+
+export const markRead = (id) =>
+  unwrap(supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id));
+
+export const markAllRead = (userId) =>
+  unwrap(supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('user_id', userId).is('read_at', null));
+
+export const deleteNotification = (id) => unwrap(supabase.from('notifications').delete().eq('id', id));
+
+/** Realtime: calls onInsert(row) for each new notification addressed to me (and onChange for edits). */
+export function subscribeToNotifications(userId, onChange) {
+  const channel = supabase
+    .channel(`notifications:${userId}`)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
+      (payload) => onChange(payload)
+    )
+    .subscribe();
+  return () => {
+    supabase.removeChannel(channel);
+  };
+}
+
+// ---------------------------------------------------------------- announcements
+export const listAnnouncements = (limit = 5) =>
+  unwrap(
+    supabase
+      .from('announcements')
+      .select('id, title, body, level, published_at')
+      .eq('status', 'active')
+      .order('published_at', { ascending: false })
+      .limit(limit)
+  );
+
+// ------------------------------------------------------------------ preferences
+export const NOTIFICATION_PREF_FIELDS = [
+  { key: 'follows', label: 'New followers and follow requests' },
+  { key: 'likes', label: 'Likes' },
+  { key: 'comments', label: 'Comments and replies' },
+  { key: 'mentions', label: 'Mentions' },
+  { key: 'messages', label: 'New messages' },
+  { key: 'challenges', label: 'Challenges and achievements' },
+];
+
+export async function getPreferences(userId) {
+  const row = await unwrap(supabase.from('notification_preferences').select('*').eq('user_id', userId).maybeSingle());
+  const defaults = Object.fromEntries(NOTIFICATION_PREF_FIELDS.map((f) => [f.key, true]));
+  return { ...defaults, ...(row || {}) };
+}
+
+export const savePreferences = (userId, prefs) => {
+  const clean = Object.fromEntries(NOTIFICATION_PREF_FIELDS.map((f) => [f.key, !!prefs[f.key]]));
+  return unwrap(supabase.from('notification_preferences').upsert({ user_id: userId, ...clean }));
+};
+
+// ---------------------------------------------------------------------- routing
+/** Where a notification leads. Falls back to the Phase 3 resolver for content types. */
+export async function resolveLink(n) {
+  switch (n.kind) {
+    case 'follow':
+    case 'follow_accept':
+      return n.actor?.username ? `/u/${n.actor.username}` : '/';
+    case 'follow_request':
+      return '/notifications?tab=requests';
+    case 'message':
+      return `/messages?c=${n.target_id}`;
+    case 'community': {
+      const c = await unwrap(supabase.from('communities').select('slug').eq('id', n.target_id).maybeSingle());
+      return c ? `/communities/${c.slug}` : '/communities';
+    }
+    case 'challenge':
+      return '/brain-arena';
+    default:
+      return legacyLink(n);
+  }
+}
+
+export function describe(n) {
+  const who = n.actor?.username ? `@${n.actor.username}` : 'MINDVERSE';
+  switch (n.kind) {
+    case 'follow':
+      return `${who} started following you`;
+    case 'follow_request':
+      return `${who} wants to follow you`;
+    case 'follow_accept':
+      return `${who} accepted your follow request`;
+    case 'like':
+      return `${who} liked your ${{ comment: 'comment', theory: 'theory' }[n.target_type] || 'post'}`;
+    case 'comment':
+      return `${who} commented on your ${n.target_type === 'theory' ? 'theory' : 'content'}`;
+    case 'reply':
+      return `${who} replied to your comment`;
+    case 'mention':
+      return `${who} mentioned you`;
+    case 'message':
+      return `${who} sent you a message`;
+    case 'challenge':
+      return 'You unlocked a new achievement';
+    case 'community':
+      return String(n.dedupe_key || '').startsWith('caccept')
+        ? `${who} approved your request to join a community`
+        : `${who} wants to join your community`;
+    default:
+      if (n.target_type === 'question') return 'The status of your What If question changed';
+      if (n.target_type === 'scenario') return 'Your question became an Official Discovery. +100 XP';
+      return 'Update from MINDVERSE';
+  }
+}
