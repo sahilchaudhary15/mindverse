@@ -20,7 +20,7 @@ export default function TopBar() {
 
   return (
     <header className="sticky top-0 z-30 backdrop-blur-xl border-b mv-border" style={{ background: 'color-mix(in srgb, var(--bg) 80%, transparent)' }}>
-      <div className="flex items-center gap-3 px-4 md:px-8 h-16">
+      <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-4 md:px-8 h-16 max-w-full overflow-hidden">
         <div className="lg:hidden">
           <Logo />
         </div>
@@ -34,15 +34,15 @@ export default function TopBar() {
             className="w-full mv-surface rounded-xl pl-10 pr-4 py-2 text-sm focus:border-brand-purple"
           />
         </form>
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0">
           <Link to="/search" aria-label="Search" className="sm:hidden mv-surface rounded-xl p-2.5">
             <Search className="w-4 h-4" />
           </Link>
-          <Link to="/create" aria-label="Create" className="mv-surface rounded-xl p-2.5 hover:border-brand-purple">
+          <Link to="/create" aria-label="Create" className="hidden sm:block mv-surface rounded-xl p-2.5 hover:border-brand-purple">
             <PlusSquare className="w-4 h-4" />
           </Link>
           {isAuthed && (
-            <Link to="/messages" aria-label="Messages" className="relative mv-surface rounded-xl p-2.5 hover:border-brand-purple">
+            <Link to="/messages" aria-label="Messages" className="hidden sm:block relative mv-surface rounded-xl p-2.5 hover:border-brand-purple">
               <MessageSquare className="w-4 h-4" />
               <UnreadDot kind="messages" className="absolute -top-1.5 -right-1.5" />
             </Link>
