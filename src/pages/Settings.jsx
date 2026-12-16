@@ -79,7 +79,9 @@ function NotificationPrefs() {
   const state = useAsync(() => getPreferences(user.id), [user.id]);
   const [prefs, setPrefs] = useState(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => state.data && setPrefs(state.data), [state.data]);
+  useEffect(() => {
+    if (state.data) setPrefs(state.data);
+  }, [state.data]);
   const save = async () => {
     setBusy(true);
     try {

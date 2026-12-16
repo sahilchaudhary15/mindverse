@@ -107,7 +107,12 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' });
   }, [state.data?.length, conv.conversation_id]);
-  useEffect(() => () => preview && URL.revokeObjectURL(preview), [preview]);
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview]
+  );
 
   const pickFile = (e) => {
     const f = e.target.files?.[0];

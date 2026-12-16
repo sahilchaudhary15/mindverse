@@ -53,7 +53,9 @@ export default function Search() {
   const [suggest, setSuggest] = useState([]);
   const [showSuggest, setShowSuggest] = useState(false);
 
-  useEffect(() => setText(q), [q]);
+  useEffect(() => {
+    setText(q);
+  }, [q]);
 
   const results = useAsync(() => globalSearch(q, { scope, category, limit: scope === 'all' ? 6 : 20 }), [q, scope, category], {
     enabled: q.trim().length >= 2,
