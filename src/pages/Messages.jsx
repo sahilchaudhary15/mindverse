@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, CheckCheck, ImagePlus, MessageSquare, Send, SquarePen, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, CheckCheck, CornerUpLeft, ImagePlus, MessageSquare, Pencil, Send, SquarePen, Trash2, X } from 'lucide-react';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
 import Modal from '../components/ui/Modal.jsx';
@@ -18,8 +18,11 @@ import { fetchProfileByUsername } from '../services/profileService.js';
 import { globalSearch } from '../services/searchService.js';
 import { validateImage } from '../services/storageService.js';
 import {
-  hideConversation, listConversations, listMessages, markConversationRead, sendMessage, startConversation,
+  REACTIONS, editMessage, hideConversation, listConversations, listMessages, markConversationRead, reactToMessage, sendMessage, startConversation,
 } from '../services/messageService.js';
+
+const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+const snippet = (m) => (m.body ? m.body.slice(0, 80) : m.image_path ? '📷 Photo' : '');
 
 const clock = (d) => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const dayLabel = (d) => {
@@ -80,6 +83,9 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
   const [sending, setSending] = useState(false);
+  const [replyTo, setReplyTo] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [selected, setSelected] = useState(null);
   const fileRef = useRef(null);
   const endRef = useRef(null);
 
@@ -134,12 +140,19 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
 
   const send = async (e) => {
     e.preventDefault();
-    if (sending || (!body.trim() && !file)) return;
+    if (sending || (!body.trim() && !file && !editing)) return;
     setSending(true);
     try {
-      await sendMessage(me, conv.conversation_id, { body, imageFile: file });
+      if (editing) {
+        await editMessage(editing.id, body);
+        toast('Message updated', 'success');
+        setEditing(null);
+      } else {
+        await sendMessage(me, conv.conversation_id, { body, imageFile: file, replyTo: replyTo?.id || null });
+        setReplyTo(null);
+        clearFile();
+      }
       setBody('');
-      clearFile();
       await reload();
       onActivity();
     } catch (err) {
@@ -147,6 +160,32 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
     } finally {
       setSending(false);
     }
+  };
+
+  const react = async (m, emoji) => {
+    setSelected(null);
+    try {
+      await reactToMessage(m.id, emoji);
+      await reload();
+    } catch (err) {
+      toast(friendlyError(err), 'error');
+    }
+  };
+  const startReply = (m) => {
+    setEditing(null);
+    setReplyTo(m);
+    setSelected(null);
+  };
+  const startEdit = (m) => {
+    setReplyTo(null);
+    clearFile();
+    setEditing(m);
+    setBody(m.body);
+    setSelected(null);
+  };
+  const cancelEdit = () => {
+    setEditing(null);
+    setBody('');
   };
 
   const hide = async () => {
@@ -161,6 +200,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   };
 
   const list = state.data || [];
+  const byId = new Map(list.map((x) => [x.id, x]));
   let lastDay = '';
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -191,7 +231,17 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
             <div key={m.id}>
               {showDay && <p className="text-center text-[11px] mv-muted my-3">{day}</p>}
               <div className={cn('flex group', mine ? 'justify-end' : 'justify-start')}>
-                <div className={cn('max-w-[80%] rounded-2xl px-3.5 py-2 text-sm break-words', mine ? 'bg-brand-gradient text-white rounded-br-md' : 'mv-surface rounded-bl-md')}>
+                <div className="max-w-[80%] min-w-0">
+                <div
+                  onClick={() => setSelected(selected === m.id ? null : m.id)}
+                  className={cn('rounded-2xl px-3.5 py-2 text-sm break-words cursor-pointer', mine ? 'bg-brand-gradient text-white rounded-br-md' : 'mv-surface rounded-bl-md')}
+                >
+                  {m.reply_to && (
+                    <div className={cn('mb-1.5 rounded-lg border-l-2 px-2 py-1 text-xs', mine ? 'border-white/70 bg-white/15' : 'border-brand-purple bg-brand-purple/10')}>
+                      <p className="font-semibold">{byId.get(m.reply_to) ? (byId.get(m.reply_to).sender_id === me ? 'You' : `@${conv.other_username}`) : 'Earlier message'}</p>
+                      {byId.get(m.reply_to) && <p className="truncate opacity-90">{snippet(byId.get(m.reply_to))}</p>}
+                    </div>
+                  )}
                   {m.image_url && (
                     <a href={m.image_url} target="_blank" rel="noreferrer noopener">
                       <img src={m.image_url} alt="Shared" loading="lazy" className="rounded-xl max-h-64 mb-1" />
@@ -201,8 +251,46 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                   {m.body && <p className="whitespace-pre-wrap">{m.body}</p>}
                   <p className={cn('text-[10px] mt-0.5 flex items-center gap-1', mine ? 'text-white/70 justify-end' : 'mv-muted')}>
                     {clock(m.created_at)}
+                    {m.edited_at && <span>· Edited</span>}
                     {mine && (m.read_at ? <CheckCheck className="w-3 h-3" aria-label="Seen" /> : <Check className="w-3 h-3" aria-label="Sent" />)}
                   </p>
+                </div>
+                {m.reactions?.length > 0 && (
+                  <div className={cn('flex flex-wrap gap-1 mt-1', mine ? 'justify-end' : 'justify-start')}>
+                    {REACTIONS.filter((em) => m.reactions.some((r) => r.emoji === em)).map((em) => {
+                      const n = m.reactions.filter((r) => r.emoji === em).length;
+                      const iReacted = m.reactions.some((r) => r.emoji === em && r.user_id === me);
+                      return (
+                        <button
+                          key={em}
+                          type="button"
+                          onClick={() => react(m, em)}
+                          className={cn('mv-surface rounded-full px-2 py-0.5 text-xs inline-flex items-center gap-1', iReacted && 'border-brand-purple bg-brand-purple/15')}
+                        >
+                          <span>{em}</span>
+                          {n > 1 && <span>{n}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {selected === m.id && (
+                  <div className={cn('mt-1 mv-surface rounded-2xl p-1.5 flex flex-wrap items-center gap-1', mine ? 'justify-end' : 'justify-start')}>
+                    {REACTIONS.map((em) => (
+                      <button key={em} type="button" onClick={() => react(m, em)} aria-label={`React ${em}`} className="text-lg px-1.5 py-0.5 rounded-lg hover:bg-brand-purple/15">
+                        {em}
+                      </button>
+                    ))}
+                    <button type="button" onClick={() => startReply(m)} className="text-xs inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-brand-purple/15">
+                      <CornerUpLeft className="w-3.5 h-3.5" /> Reply
+                    </button>
+                    {mine && m.body && Date.now() - new Date(m.created_at).getTime() < EDIT_WINDOW_MS && (
+                      <button type="button" onClick={() => startEdit(m)} className="text-xs inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-brand-purple/15">
+                        <Pencil className="w-3.5 h-3.5" /> Edit
+                      </button>
+                    )}
+                  </div>
+                )}
                 </div>
                 {!mine && (
                   <span className="self-center ml-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
@@ -218,6 +306,18 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
       </div>
 
       <form onSubmit={send} className="border-t mv-border p-3 space-y-2">
+        {(replyTo || editing) && (
+          <div className="flex items-center gap-2 rounded-xl bg-brand-purple/10 border-l-2 border-brand-purple px-3 py-1.5 text-xs">
+            {editing ? <Pencil className="w-3.5 h-3.5 shrink-0" /> : <CornerUpLeft className="w-3.5 h-3.5 shrink-0" />}
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{editing ? 'Editing message' : (replyTo.sender_id === me ? 'Replying to yourself' : `Replying to @${conv.other_username}`)}</span>
+              <span className="block truncate mv-muted">{snippet(editing || replyTo)}</span>
+            </span>
+            <button type="button" onClick={() => (editing ? cancelEdit() : setReplyTo(null))} aria-label={editing ? 'Cancel edit' : 'Cancel reply'} className="mv-muted">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
         {preview && (
           <div className="relative inline-block">
             <img src={preview} alt="Attachment preview" className="h-20 rounded-xl" />
@@ -228,7 +328,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         )}
         <div className="flex items-end gap-2">
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={pickFile} />
-          <Button type="button" variant="secondary" aria-label="Attach image" icon={ImagePlus} onClick={() => fileRef.current?.click()} />
+          {!editing && <Button type="button" variant="secondary" aria-label="Attach image" icon={ImagePlus} onClick={() => fileRef.current?.click()} />}
           <textarea
             value={body}
             onChange={(e) => setBody(e.target.value)}

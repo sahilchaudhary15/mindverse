@@ -37,12 +37,27 @@ export async function listMessages(conversationId, limit = 100) {
   const rows = await unwrap(
     supabase
       .from('messages')
-      .select('id, conversation_id, sender_id, body, image_path, created_at, read_at')
+      .select('id, conversation_id, sender_id, body, image_path, created_at, read_at, reply_to, edited_at')
       .eq('conversation_id', conversationId)
       .order('created_at', { ascending: false })
       .limit(limit)
   );
-  return withImageUrls(rows.reverse());
+  const ordered = rows.reverse();
+  // Reactions are read separately; if that fails the chat still works without them.
+  let reactions = [];
+  if (ordered.length) {
+    const { data } = await supabase
+      .from('message_reactions')
+      .select('message_id, user_id, emoji')
+      .in('message_id', ordered.map((m) => m.id));
+    reactions = data || [];
+  }
+  const byMessage = new Map();
+  for (const r of reactions) {
+    if (!byMessage.has(r.message_id)) byMessage.set(r.message_id, []);
+    byMessage.get(r.message_id).push(r);
+  }
+  return withImageUrls(ordered.map((m) => ({ ...m, reactions: byMessage.get(m.id) || [] })));
 }
 
 export async function hydrateMessage(row) {
@@ -59,18 +74,31 @@ export async function uploadMessageImage(userId, conversationId, file) {
   return path;
 }
 
-export async function sendMessage(userId, conversationId, { body = '', imageFile = null }) {
+export async function sendMessage(userId, conversationId, { body = '', imageFile = null, replyTo = null }) {
   const text = sanitize(body, 2000);
   if (!text && !imageFile) throw new AppError('Write a message or attach an image.');
   let path = null;
   if (imageFile) path = await uploadMessageImage(userId, conversationId, imageFile);
   try {
-    return await unwrap(supabase.rpc('send_message', { p_conversation: conversationId, p_body: text, p_image: path }));
+    return await unwrap(supabase.rpc('send_message', { p_conversation: conversationId, p_body: text, p_image: path, p_reply: replyTo }));
   } catch (err) {
     if (path) await supabase.storage.from(BUCKET).remove([path]).catch(() => {});
     throw err;
   }
 }
+
+/** Changes the text of one of my own messages (allowed for 24 hours). */
+export const editMessage = (messageId, body) => {
+  const text = sanitize(body, 2000);
+  if (!text) throw new AppError('Write a message or attach an image.');
+  return unwrap(supabase.rpc('edit_message', { p_message: messageId, p_body: text }));
+};
+
+export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+
+/** Adds, changes or removes my emoji reaction on a message. */
+export const reactToMessage = (messageId, emoji) =>
+  unwrap(supabase.rpc('react_message', { p_message: messageId, p_emoji: emoji }));
 
 /**
  * Live updates. Row Level Security applies to Realtime too, so the browser only
@@ -83,6 +111,7 @@ export function subscribeToMessages(userId, onChange) {
     channel = supabase
       .channel(`messages:${userId}:${Math.random().toString(36).slice(2, 10)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, (payload) => onChange(payload))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, (payload) => onChange(payload))
       .subscribe();
   } catch {
     /* realtime is an enhancement; the page still works without it */
