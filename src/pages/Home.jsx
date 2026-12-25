@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Brain, Flame, MessageSquare, Orbit, Puzzle, Sparkles } from 'lucide-react';
 import Badge from '../components/ui/Badge.jsx';
@@ -135,39 +136,51 @@ export default function Home() {
   const cats = [...DISCOVERY_CATS].sort((x, y) => Number(picked.includes(y.id)) - Number(picked.includes(x.id)));
   const featured = useAsync(() => listScenarios({ featuredOnly: true, limit: 3 }), []);
   const trending = useAsync(() => trendingPosts(5), []);
-  const recent = useAsync(() => listRecentPosts(4), []);
+  const [count, setCount] = useState(10);
+  const recent = useAsync(() => listRecentPosts(count), [count]);
+  const shown = recent.data || [];
 
   return (
     <div className="space-y-8">
       <Hero />
-      <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-        <div className="space-y-8 min-w-0">
-          <Section icon={Orbit} title="Featured What If" to="/what-if">
-            <LoadState state={featured} rows={1} skeletonClass="h-32" isEmpty={(d) => d.length === 0} empty={{ icon: Orbit, title: 'No featured scenarios yet' }}>
-              {(items) => (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {items.slice(0, 2).map((s) => (
-                    <ScenarioCard key={s.id} scenario={s} />
-                  ))}
+
+      {/* The feed comes first: only posts. */}
+      <Section icon={MessageSquare} title="Recent from the community">
+        <LoadState state={recent.data ? { ...recent, loading: false } : recent} rows={3} isEmpty={(d) => d.length === 0} empty={{ icon: MessageSquare, title: 'No posts yet', text: 'Be the first to share something.', action: <Link to="/create" className="text-brand-purple text-sm font-medium">Create a post</Link> }}>
+          {(posts) => (
+            <div className="space-y-4 max-w-2xl">
+              {posts.map((p) => (
+                <PostCard key={p.id} post={p} />
+              ))}
+              {posts.length >= count && (
+                <div className="text-center">
+                  <Button variant="secondary" onClick={() => setCount((n) => n + 10)} disabled={recent.loading}>
+                    Load more
+                  </Button>
                 </div>
               )}
-            </LoadState>
-          </Section>
-          <ForYou personal={personal} />
-          <Challenges />
-          <Section icon={MessageSquare} title="Recent from the community">
-            <LoadState state={recent} rows={2} isEmpty={(d) => d.length === 0} empty={{ icon: MessageSquare, title: 'No posts yet', text: 'Be the first to share something.', action: <Link to="/create" className="text-brand-purple text-sm font-medium">Create a post</Link> }}>
-              {(posts) => (
-                <div className="space-y-4">
-                  {posts.map((p) => (
-                    <PostCard key={p.id} post={p} />
-                  ))}
-                </div>
-              )}
-            </LoadState>
-          </Section>
-        </div>
-        <aside className="space-y-6" aria-label="Sidebar">
+            </div>
+          )}
+        </LoadState>
+      </Section>
+
+      {/* Everything else sits below the feed. */}
+      <div className="border-t mv-border pt-6 space-y-8">
+        <h2 className="text-xl font-bold">Explore more</h2>
+        <Section icon={Orbit} title="Featured What If" to="/what-if">
+          <LoadState state={featured} rows={1} skeletonClass="h-32" isEmpty={(d) => d.length === 0} empty={{ icon: Orbit, title: 'No featured scenarios yet' }}>
+            {(items) => (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {items.slice(0, 2).map((s) => (
+                  <ScenarioCard key={s.id} scenario={s} />
+                ))}
+              </div>
+            )}
+          </LoadState>
+        </Section>
+        <Challenges />
+        <ForYou personal={personal} />
+        <div className="grid gap-6 md:grid-cols-2">
           <DailyMissions />
           <SuggestedUsers />
           <Card>
@@ -201,7 +214,7 @@ export default function Home() {
               ))}
             </div>
           </Card>
-        </aside>
+        </div>
       </div>
     </div>
   );
