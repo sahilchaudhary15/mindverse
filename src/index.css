@@ -61,6 +61,13 @@
   .text-gradient {
     @apply bg-brand-gradient bg-clip-text text-transparent;
   }
+  /* cream to copper, matching the MINDVERSE logo */
+  .text-gradient-warm {
+    background-image: linear-gradient(90deg, #f3e6d6 0%, #f3e6d6 45%, #e8883a 60%, #c8672a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 @layer utilities {

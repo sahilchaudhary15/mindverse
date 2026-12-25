@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import { BadgeProvider } from './context/BadgeContext.jsx';
 import { LanguageProvider } from './i18n/LanguageContext.jsx';
+import Splash from './components/layout/Splash.jsx';
 import ErrorBoundary from './components/common/ErrorBoundary.jsx';
 import './index.css';
 
@@ -21,6 +22,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
               <ErrorBoundary>
                 <App />
               </ErrorBoundary>
+              <Splash />
             </BadgeProvider>
           </AuthProvider>
         </ToastProvider>
