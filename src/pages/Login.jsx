@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { randomUsername } from '../lib/randomName.js';
+import { Shuffle } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { MailCheck } from 'lucide-react';
 import AuthLayout from '../components/layout/AuthLayout.jsx';
@@ -20,12 +22,17 @@ export default function Login({ mode = 'login' }) {
   const navigate = useNavigate();
   const from = useLocation().state?.from || '/';
 
-  const [form, setForm] = useState({ email: '', username: '', password: '' });
+  const [form, setForm] = useState(() => ({ email: '', username: mode === 'signup' ? randomUsername() : '', password: '' }));
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [busy, setBusy] = useState(false);
   const [pendingEmail, setPendingEmail] = useState('');
   const [unverified, setUnverified] = useState(false);
+
+  // Moving from /login to /signup keeps this component, so fill in a suggested name then.
+  useEffect(() => {
+    if (isSignup) setForm((f) => (f.username ? f : { ...f, username: randomUsername() }));
+  }, [isSignup]);
 
   if (!loading && isAuthed) return <Navigate to={from} replace />;
 
@@ -119,7 +126,15 @@ export default function Login({ mode = 'login' }) {
         </p>
         <form onSubmit={submit} className="space-y-4" noValidate>
           {isSignup && (
-            <Input label="Username" name="username" value={form.username} onChange={set('username')} error={errors.username} autoComplete="username" maxLength={20} />
+            <div>
+              <Input label="Username" name="username" value={form.username} onChange={set('username')} error={errors.username} autoComplete="off" maxLength={20} />
+              <div className="flex items-start justify-between gap-3 mt-1.5">
+                <p className="text-xs mv-muted">Use a made-up name to stay private. Your email is never shown to others. You can change it later.</p>
+                <button type="button" onClick={() => setForm((f) => ({ ...f, username: randomUsername() }))} className="text-xs text-brand-purple font-medium shrink-0 inline-flex items-center gap-1">
+                  <Shuffle className="w-3.5 h-3.5" /> Shuffle
+                </button>
+              </div>
+            </div>
           )}
           <Input label="Email" name="email" type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
           <Input label="Password" name="password" type="password" value={form.password} onChange={set('password')} error={errors.password} autoComplete={isSignup ? 'new-password' : 'current-password'} />
