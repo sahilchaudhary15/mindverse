@@ -10,7 +10,7 @@ export const fetchProfile = (id) =>
 export const fetchProfileByUsername = (username) =>
   unwrap(supabase.from('profiles').select('*').ilike('username', escapeLike(username)).maybeSingle());
 
-export async function updateProfile(id, { username, bio, avatarFile, currentAvatarUrl }) {
+export async function updateProfile(id, { username, bio, avatarFile, currentAvatarUrl, avatarPreset }) {
   const patch = {};
   if (username !== undefined) {
     if (!USERNAME_RE.test(username)) throw new AppError('Username must be 3 to 20 letters, numbers or underscores.');
@@ -24,13 +24,20 @@ export async function updateProfile(id, { username, bio, avatarFile, currentAvat
     patch.avatar_url = newAvatar;
   }
 
+  // avatarPreset: a "preset:..." code, null to go back to the automatic picture, undefined to leave it alone.
+  let presetChanged = false;
+  if (!avatarFile && avatarPreset !== undefined) {
+    patch.avatar_url = avatarPreset;
+    presetChanged = true;
+  }
+
   const { data, error } = await supabase.from('profiles').update(patch).eq('id', id).select().single();
   if (error) {
     if (newAvatar) await removeImage('profile-images', newAvatar);
     if (error.code === '23505') throw new AppError('That username is already taken.');
     throw error;
   }
-  if (newAvatar && currentAvatarUrl) await removeImage('profile-images', currentAvatarUrl);
+  if ((newAvatar || presetChanged) && currentAvatarUrl) await removeImage('profile-images', currentAvatarUrl);
   return data;
 }
 
