@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Bell, MessageSquare, PlusSquare, Search } from 'lucide-react';
 import Logo from './Logo.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
+import LanguagePicker from '../common/LanguagePicker.jsx';
 import Avatar from '../ui/Avatar.jsx';
 import UnreadDot from './UnreadDot.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -51,6 +52,7 @@ export default function TopBar() {
             <Bell className="w-4 h-4" />
             <UnreadDot kind="notifications" className="absolute -top-1.5 -right-1.5" />
           </Link>
+          <LanguagePicker compact className="hidden sm:inline-flex" />
           <ThemeToggle />
           {isAuthed ? (
             <Link to="/profile" aria-label="Profile">

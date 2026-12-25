@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import LanguagePicker from '../common/LanguagePicker.jsx';
 import { NavLink, useLocation } from 'react-router-dom';
 import { LogOut, MoreHorizontal, Shield } from 'lucide-react';
 import { MOBILE_MORE, MOBILE_PRIMARY, ADMIN_NAV } from './nav.js';
@@ -74,6 +75,9 @@ export default function BottomNav() {
             );
           })}
         </ul>
+        <div className="mt-4 flex justify-center">
+          <LanguagePicker />
+        </div>
         {isAuthed && (
           <button
             type="button"

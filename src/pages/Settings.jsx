@@ -6,6 +6,7 @@ import Card from '../components/ui/Card.jsx';
 import Button from '../components/ui/Button.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
 import { Select } from '../components/ui/Input.jsx';
+import LanguagePicker from '../components/common/LanguagePicker.jsx';
 import LoadState from '../components/common/LoadState.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -155,6 +156,11 @@ export default function Settings() {
   return (
     <div className="max-w-2xl space-y-5">
       <PageHeader icon={SettingsIcon} title="Privacy & safety" subtitle="Control who can find you, message you and interact with your content." />
+      <Card className="space-y-2" id="language">
+        <h2 className="font-display font-semibold">Language</h2>
+        <p className="text-sm mv-muted">Choose the language for the whole app. Your choice is remembered on this phone.</p>
+        <LanguagePicker />
+      </Card>
       <Privacy />
       <NotificationPrefs />
       <Blocked />
