@@ -2,7 +2,7 @@
 // A preset is stored in profiles.avatar_url as "preset:<animal>-<colour>", so no upload is needed.
 export const ANIMALS = ['🦊', '🐼', '🦉', '🐯', '🦦', '🐺', '🐨', '🦅', '🐬', '🦋', '🐙', '🦄'];
 export const COLORS = [
-  ['#7c3aed', '#2563eb'],
+  ['#e8883a', '#5f7c8a'],
   ['#ec4899', '#f97316'],
   ['#06b6d4', '#2563eb'],
   ['#10b981', '#0ea5e9'],

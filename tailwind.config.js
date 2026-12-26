@@ -6,16 +6,17 @@ export default {
     extend: {
       colors: {
         space: {
-          950: '#05050f',
-          900: '#0a0a1a',
-          800: '#10102a',
-          700: '#181838',
+          950: '#050608',
+          900: '#0a0b0e',
+          800: '#101216',
+          700: '#181b20',
         },
+        // Theme colours live in CSS variables (see index.css) so light and dark can differ.
         brand: {
-          purple: '#8b5cf6',
-          violet: '#7c3aed',
-          blue: '#38bdf8',
-          electric: '#3b82f6',
+          purple: 'rgb(var(--brand-1) / <alpha-value>)',
+          violet: 'rgb(var(--brand-2) / <alpha-value>)',
+          blue: 'rgb(var(--brand-3) / <alpha-value>)',
+          electric: 'rgb(var(--brand-4) / <alpha-value>)',
         },
       },
       fontFamily: {
@@ -23,11 +24,11 @@ export default {
         display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
       },
       boxShadow: {
-        glow: '0 0 24px rgba(139, 92, 246, 0.35)',
-        'glow-blue': '0 0 24px rgba(56, 189, 248, 0.3)',
+        glow: '0 0 24px rgb(var(--brand-1) / 0.35)',
+        'glow-blue': '0 0 24px rgb(var(--brand-3) / 0.3)',
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(135deg, #8b5cf6 0%, #3b82f6 55%, #38bdf8 100%)',
+        'brand-gradient': 'linear-gradient(135deg, rgb(var(--grad-1)) 0%, rgb(var(--grad-2)) 55%, rgb(var(--grad-3)) 100%)',
       },
       keyframes: {
         fadeUp: {

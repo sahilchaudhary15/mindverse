@@ -3,21 +3,41 @@
 @tailwind utilities;
 
 :root {
-  --bg: #f6f6fc;
+  /* Light theme: warm cream with copper and slate accents */
+  --bg: #fbf6f0;
   --surface: #ffffff;
-  --surface-2: #eeeefa;
-  --border: #dcdcee;
-  --text: #14142b;
-  --muted: #5d5d7a;
+  --surface-2: #f5ece2;
+  --border: #e6d8c8;
+  --text: #2b2118;
+  --muted: #7b6b5b;
+  --brand-1: 194 86 26;    /* copper: main accent */
+  --brand-2: 163 67 17;    /* deep copper */
+  --brand-3: 63 98 112;    /* slate teal */
+  --brand-4: 79 115 133;
+  --grad-1: 217 117 47;
+  --grad-2: 184 81 27;
+  --grad-3: 74 107 124;
+  --wm-1: 58 42 28;        /* wordmark colours */
+  --wm-2: 194 86 26;
 }
 
 .dark {
-  --bg: #05050f;
-  --surface: #0f0f24;
-  --surface-2: #181838;
-  --border: #26264d;
-  --text: #ececff;
-  --muted: #9a9ac0;
+  /* Dark theme: near black with orange glow, like the logo */
+  --bg: #050608;
+  --surface: #0e1013;
+  --surface-2: #171a1f;
+  --border: #2a2c31;
+  --text: #f3ece4;
+  --muted: #a39a90;
+  --brand-1: 232 136 58;   /* orange: main accent */
+  --brand-2: 207 106 40;
+  --brand-3: 143 167 179;  /* slate */
+  --brand-4: 95 124 138;
+  --grad-1: 233 137 60;
+  --grad-2: 207 106 40;
+  --grad-3: 95 124 138;
+  --wm-1: 243 230 214;
+  --wm-2: 232 136 58;
 }
 
 @layer base {
@@ -31,8 +51,12 @@
     transition: background-color 0.25s ease, color 0.25s ease;
   }
   .dark body {
-    background-image: radial-gradient(ellipse at 20% -10%, rgba(139, 92, 246, 0.18), transparent 50%),
-      radial-gradient(ellipse at 90% 0%, rgba(56, 189, 248, 0.12), transparent 45%);
+    background-image: radial-gradient(ellipse at 20% -10%, rgb(var(--brand-1) / 0.16), transparent 50%),
+      radial-gradient(ellipse at 90% 0%, rgb(var(--brand-3) / 0.12), transparent 45%);
+    background-attachment: fixed;
+  }
+  body {
+    background-image: radial-gradient(ellipse at 15% -10%, rgb(var(--brand-1) / 0.08), transparent 50%);
     background-attachment: fixed;
   }
   h1, h2, h3, h4 {
@@ -63,7 +87,7 @@
   }
   /* cream to copper, matching the MINDVERSE logo */
   .text-gradient-warm {
-    background-image: linear-gradient(90deg, #f3e6d6 0%, #f3e6d6 45%, #e8883a 60%, #c8672a 100%);
+    background-image: linear-gradient(90deg, rgb(var(--wm-1)) 0%, rgb(var(--wm-1)) 45%, rgb(var(--wm-2)) 62%, rgb(var(--brand-2)) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

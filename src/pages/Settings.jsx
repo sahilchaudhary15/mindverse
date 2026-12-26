@@ -22,7 +22,7 @@ function Toggle({ checked, onChange, label, hint }) {
         <span className="block text-sm font-medium">{label}</span>
         {hint && <span className="block text-xs mv-muted">{hint}</span>}
       </span>
-      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 w-5 h-5 accent-[#7c3aed]" />
+      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 w-5 h-5 accent-[rgb(var(--brand-1))]" />
     </label>
   );
 }
