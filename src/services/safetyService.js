@@ -29,11 +29,11 @@ export const INTERACTION_POLICIES = [
   { value: 'nobody', label: 'Nobody (comments and likes off)' },
 ];
 
-export const savePrivacy = (me, { is_private, message_policy, interaction_policy }) =>
+export const savePrivacy = (me, { is_private, message_policy, interaction_policy, show_online }) =>
   unwrap(
     supabase
       .from('profiles')
-      .update({ is_private: !!is_private, message_policy, interaction_policy })
+      .update({ is_private: !!is_private, message_policy, interaction_policy, show_online: show_online !== false })
       .eq('id', me)
       .select('*')
       .single()

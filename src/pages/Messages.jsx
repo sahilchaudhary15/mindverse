@@ -10,6 +10,8 @@ import { Input } from '../components/ui/Input.jsx';
 import Skeleton from '../components/ui/Skeleton.jsx';
 import ReportButton from '../components/common/ReportButton.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { usePresence } from '../context/PresenceContext.jsx';
+import { useTyping } from '../hooks/useTyping.js';
 import { useBadges, useLiveEvent } from '../context/BadgeContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useAsync } from '../hooks/useAsync.js';
@@ -76,9 +78,21 @@ function NewChat({ open, onClose, onPick }) {
   );
 }
 
+function OnlineAvatar({ online, ...props }) {
+  return (
+    <span className="relative inline-flex shrink-0">
+      <Avatar {...props} />
+      {online && <span aria-label="Online" className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[color:var(--surface)]" />}
+    </span>
+  );
+}
+
 function Thread({ conv, me, onBack, onHidden, onActivity }) {
   const toast = useToast();
   const { refresh } = useBadges();
+  const { isOnline, show } = usePresence();
+  const { otherTyping, notify } = useTyping(conv.conversation_id, me, show);
+  const online = isOnline(conv.other_id);
   const state = useAsync(() => listMessages(conv.conversation_id), [conv.conversation_id]);
   const [body, setBody] = useState('');
   const [file, setFile] = useState(null);
@@ -153,7 +167,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         setReplyTo(null);
         clearFile();
       }
-      setBody('');
+      setBody(''); notify(false);
       await reload();
       onActivity();
     } catch (err) {
@@ -210,8 +224,15 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
           <ArrowLeft className="w-5 h-5" />
         </button>
         <Link to={`/u/${conv.other_username}`} className="flex items-center gap-3 min-w-0 flex-1">
-          <Avatar name={conv.other_username} src={conv.other_avatar} size="sm" />
-          <span className="font-semibold truncate">@{conv.other_username}</span>
+          <OnlineAvatar online={online} name={conv.other_username} src={conv.other_avatar} size="sm" />
+          <span className="min-w-0">
+            <span className="block font-semibold truncate">@{conv.other_username}</span>
+            {(otherTyping || online) && (
+              <span className={cn('block text-xs', otherTyping ? 'text-brand-purple font-medium' : 'text-emerald-500')}>
+                {otherTyping ? 'typing…' : 'Online'}
+              </span>
+            )}
+          </span>
         </Link>
         <button type="button" onClick={hide} aria-label="Delete conversation" className="mv-muted hover:text-rose-500">
           <Trash2 className="w-4 h-4" />
@@ -332,7 +353,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
           {!editing && <Button type="button" variant="secondary" aria-label="Attach image" icon={ImagePlus} onClick={() => fileRef.current?.click()} />}
           <textarea
             value={body}
-            onChange={(e) => setBody(e.target.value)}
+            onChange={(e) => { setBody(e.target.value); notify(e.target.value.length > 0); }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) send(e);
             }}
@@ -351,6 +372,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
 
 export default function Messages() {
   const { user } = useAuth();
+  const { isOnline } = usePresence();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const active = params.get('c');
@@ -426,7 +448,7 @@ export default function Messages() {
                     onClick={() => setParams({ c: c.conversation_id })}
                     className={cn('w-full text-left flex items-center gap-3 px-4 py-3 hover:bg-brand-purple/10', c.conversation_id === active && 'bg-brand-purple/15')}
                   >
-                    <Avatar name={c.other_username} src={c.other_avatar} />
+                    <OnlineAvatar online={isOnline(c.other_id)} name={c.other_username} src={c.other_avatar} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
                         <span className={cn('text-sm truncate', c.unread > 0 ? 'font-bold' : 'font-medium')}>@{c.other_username}</span>

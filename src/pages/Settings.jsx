@@ -31,10 +31,10 @@ function Toggle({ checked, onChange, label, hint }) {
 function Privacy() {
   const { user, profile, setProfile } = useAuth();
   const toast = useToast();
-  const [form, setForm] = useState({ is_private: false, message_policy: 'everyone', interaction_policy: 'everyone' });
+  const [form, setForm] = useState({ is_private: false, message_policy: 'everyone', interaction_policy: 'everyone', show_online: true });
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (profile) setForm({ is_private: !!profile.is_private, message_policy: profile.message_policy || 'everyone', interaction_policy: profile.interaction_policy || 'everyone' });
+    if (profile) setForm({ is_private: !!profile.is_private, message_policy: profile.message_policy || 'everyone', interaction_policy: profile.interaction_policy || 'everyone', show_online: profile.show_online !== false });
   }, [profile]);
   const save = async () => {
     setBusy(true);
@@ -55,6 +55,12 @@ function Privacy() {
         onChange={(v) => setForm((f) => ({ ...f, is_private: v }))}
         label="Private account"
         hint="People must send a follow request. Only followers see your posts and follower lists. Your name, bio and photo stay visible."
+      />
+      <Toggle
+        checked={form.show_online}
+        onChange={(v) => setForm((f) => ({ ...f, show_online: v }))}
+        label="Show when I'm online and typing"
+        hint="Others see a green dot when you are online and 'typing…' in chats. If you turn this off, you also cannot see these for other people."
       />
       <Select
         label="Who can message me"
