@@ -204,7 +204,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   const byId = new Map(list.map((x) => [x.id, x]));
   let lastDay = '';
   return (
-    <div className="flex flex-col h-full min-h-0">
+    <div className="flex flex-col h-full min-h-0 min-w-0">
       <header className="flex items-center gap-3 border-b mv-border px-3 py-3">
         <button type="button" onClick={onBack} aria-label="Back to conversations" className="md:hidden mv-muted">
           <ArrowLeft className="w-5 h-5" />
@@ -218,7 +218,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         </button>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5" aria-live="polite">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 space-y-1.5" aria-live="polite">
         {state.loading && !state.data && <Skeleton className="h-12" />}
         {state.error && <p className="text-sm text-rose-500">{state.error}</p>}
         {state.data && list.length === 0 && <p className="text-center text-sm mv-muted py-10">Say hello to @{conv.other_username}.</p>}
@@ -235,7 +235,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                 <div className="max-w-[80%] min-w-0">
                 <div
                   onClick={() => setSelected(selected === m.id ? null : m.id)}
-                  className={cn('rounded-2xl px-3.5 py-2 text-sm break-words cursor-pointer', mine ? 'bg-brand-gradient text-white rounded-br-md' : 'mv-surface rounded-bl-md')}
+                  className={cn('rounded-2xl px-3.5 py-2 text-sm break-words [overflow-wrap:anywhere] cursor-pointer', mine ? 'bg-brand-gradient text-white rounded-br-md' : 'mv-surface rounded-bl-md')}
                 >
                   {m.reply_to && (
                     <div className={cn('mb-1.5 rounded-lg border-l-2 px-2 py-1 text-xs', mine ? 'border-white/70 bg-white/15' : 'border-brand-purple bg-brand-purple/10')}>
@@ -340,7 +340,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
             maxLength={2000}
             placeholder="Write a message…"
             aria-label="Message"
-            className="flex-1 mv-surface rounded-xl px-3 py-2.5 text-sm resize-none max-h-32 focus:border-brand-purple"
+            className="flex-1 min-w-0 w-full mv-surface rounded-xl px-3 py-2.5 text-sm resize-none max-h-32 focus:border-brand-purple"
           />
           <Button type="submit" icon={Send} disabled={sending || (!body.trim() && !file)} aria-label="Send" />
         </div>
@@ -394,8 +394,8 @@ export default function Messages() {
   };
 
   return (
-    <div className="max-w-5xl">
-      <div className="mv-surface rounded-2xl overflow-hidden grid md:grid-cols-[320px_1fr] h-[calc(100vh-11rem)] lg:h-[calc(100vh-9rem)] min-h-[420px]">
+    <div className="max-w-5xl w-full min-w-0">
+      <div className="mv-surface rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-[320px_minmax(0,1fr)] h-[calc(100vh-11rem)] h-[calc(100dvh-11rem)] lg:h-[calc(100dvh-9rem)] min-h-[420px]">
         <aside className={cn('border-r mv-border flex flex-col min-h-0', current && 'hidden md:flex')} aria-label="Conversations">
           <div className="flex items-center justify-between p-4 border-b mv-border">
             <h1 className="text-lg font-bold">Messages</h1>
@@ -449,7 +449,7 @@ export default function Messages() {
           </div>
         </aside>
 
-        <section className={cn('min-h-0', !current && 'hidden md:flex md:items-center md:justify-center')} aria-label="Conversation">
+        <section className={cn('min-h-0 min-w-0', !current && 'hidden md:flex md:items-center md:justify-center')} aria-label="Conversation">
           {current ? (
             <Thread
               key={current.conversation_id}
