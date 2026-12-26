@@ -30,7 +30,7 @@ function Item({ item }) {
 }
 
 export default function Sidebar() {
-  const { profile, isAuthed, isAdmin, signOut } = useAuth();
+  const { profile, isAuthed, isStaff, signOut } = useAuth();
   const toast = useToast();
   const handleSignOut = async () => {
     try {
@@ -52,7 +52,7 @@ export default function Sidebar() {
         {SECONDARY_NAV.map((i) => (
           <Item key={i.to} item={i} />
         ))}
-        {isAdmin && <Item item={ADMIN_NAV} />}
+        {isStaff && <Item item={ADMIN_NAV} />}
       </nav>
       <div className="mt-auto pt-4">
         {isAuthed ? (

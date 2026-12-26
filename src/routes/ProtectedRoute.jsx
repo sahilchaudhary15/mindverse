@@ -20,9 +20,9 @@ export function ProtectedRoute({ children }) {
 
 // UI guard only. The real admin check is Row Level Security (public.is_admin()).
 export function AdminRoute({ children }) {
-  const { isAuthed, isAdmin, loading } = useAuth();
+  const { isAuthed, isStaff, loading } = useAuth();
   if (loading) return <FullPageLoader />;
   if (!isAuthed) return <Navigate to="/login" replace state={{ from: '/admin' }} />;
-  if (!isAdmin) return <Navigate to="/" replace />;
+  if (!isStaff) return <Navigate to="/" replace />;
   return children;
 }

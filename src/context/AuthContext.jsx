@@ -72,6 +72,7 @@ export function AuthProvider({ children }) {
       isAuthed: !!session,
       // UI convenience only. The database enforces admin rights through RLS.
       isAdmin: profile?.role === 'admin',
+      isStaff: profile?.role === 'admin' || profile?.role === 'moderator',
       isBanned: !!profile?.is_banned,
       isRecovery,
       clearRecovery,

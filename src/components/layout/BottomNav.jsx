@@ -11,12 +11,12 @@ import { cn } from '../../lib/utils.js';
 
 export default function BottomNav() {
   const [more, setMore] = useState(false);
-  const { isAdmin, isAuthed, signOut } = useAuth();
+  const { isStaff, isAuthed, signOut } = useAuth();
   const badges = useBadges();
   const { pathname } = useLocation();
   const moreActive = MOBILE_MORE.some((i) => pathname.startsWith(i.to)) || pathname.startsWith('/admin');
   const unread = (badges.messages || 0) + (badges.notifications || 0);
-  const items = [...MOBILE_MORE, ...(isAdmin ? [ADMIN_NAV] : [])];
+  const items = [...MOBILE_MORE, ...(isStaff ? [ADMIN_NAV] : [])];
 
   return (
     <>

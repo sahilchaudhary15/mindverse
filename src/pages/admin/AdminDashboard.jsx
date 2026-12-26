@@ -479,38 +479,40 @@ function Mysteries() {
 
 // ------------------------------------------------------------------ reports
 const TABS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'users', label: 'Users' },
+  { id: 'overview', label: 'Overview', adminOnly: true },
+  { id: 'users', label: 'Users', adminOnly: true },
   { id: 'posts', label: 'Posts' },
   { id: 'questions', label: 'What If questions' },
   { id: 'scenarios', label: 'Scenarios' },
   { id: 'discoveries', label: 'Discoveries' },
   { id: 'mysteries', label: 'Mysteries' },
   { id: 'quizzes', label: 'Quizzes' },
-  { id: 'communities', label: 'Communities' },
+  { id: 'communities', label: 'Communities', adminOnly: true },
   { id: 'reports', label: 'Reports' },
-  { id: 'announcements', label: 'Announcements' },
-  { id: 'audit', label: 'Audit log' },
+  { id: 'announcements', label: 'Announcements', adminOnly: true },
+  { id: 'audit', label: 'Audit log', adminOnly: true },
 ];
 
 export default function AdminDashboard() {
-  const [tab, setTab] = useState('overview');
+  const { isAdmin } = useAuth();
+  const tabs = TABS.filter((t) => isAdmin || !t.adminOnly);
+  const [tab, setTab] = useState(isAdmin ? 'overview' : 'questions');
   return (
     <div>
       <PageHeader icon={Shield} title="Admin Dashboard" subtitle="Moderate people and content, publish official answers and keep MINDVERSE healthy. Every action is recorded." />
-      <Tabs className="mb-5" value={tab} onChange={setTab} tabs={TABS} />
-      {tab === 'overview' && <Overview goto={setTab} />}
-      {tab === 'users' && <UsersTab />}
+      <Tabs className="mb-5" value={tab} onChange={setTab} tabs={tabs} />
+      {isAdmin && tab === 'overview' && <Overview goto={setTab} />}
+      {isAdmin && tab === 'users' && <UsersTab />}
       {tab === 'posts' && <PostsTab />}
       {tab === 'questions' && <Questions />}
       {tab === 'scenarios' && <Scenarios />}
       {tab === 'discoveries' && <Discoveries />}
       {tab === 'mysteries' && <Mysteries />}
       {tab === 'quizzes' && <QuizzesTab />}
-      {tab === 'communities' && <CommunitiesTab />}
+      {isAdmin && tab === 'communities' && <CommunitiesTab />}
       {tab === 'reports' && <ReportsTab />}
-      {tab === 'announcements' && <AnnouncementsTab />}
-      {tab === 'audit' && <AuditTab />}
+      {isAdmin && tab === 'announcements' && <AnnouncementsTab />}
+      {isAdmin && tab === 'audit' && <AuditTab />}
     </div>
   );
 }
