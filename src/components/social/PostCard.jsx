@@ -76,7 +76,7 @@ export default function PostCard({ post, canDelete = false, canEdit = false, onD
             </Link>
           )}
           <BookmarkButton type="post" id={post.id} />
-          <ShareButton title={post.title} path={`/post/${post.id}`} />
+          <ShareButton title={post.title} text="Check this out on MINDVERSE" path={`/post/${post.id}`} label />
           {user?.id !== post.author_id && <ReportButton targetType="post" targetId={post.id} className="ml-auto" />}
         </div>
       )}
