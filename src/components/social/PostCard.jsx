@@ -6,6 +6,7 @@ import Badge from '../ui/Badge.jsx';
 import BookmarkButton from '../common/BookmarkButton.jsx';
 import LikeButton from '../common/LikeButton.jsx';
 import ShareButton from '../common/ShareButton.jsx';
+import SendToChatButton from './SendToChatButton.jsx';
 import PollView from './PollView.jsx';
 import ReactionBar from './ReactionBar.jsx';
 import ReportButton from '../common/ReportButton.jsx';
@@ -77,6 +78,7 @@ export default function PostCard({ post, canDelete = false, canEdit = false, onD
           )}
           <BookmarkButton type="post" id={post.id} />
           <ShareButton title={post.title} text="Check this out on MINDVERSE" path={`/post/${post.id}`} label />
+          <SendToChatButton title={post.title} path={`/post/${post.id}`} label />
           {user?.id !== post.author_id && <ReportButton targetType="post" targetId={post.id} className="ml-auto" />}
         </div>
       )}

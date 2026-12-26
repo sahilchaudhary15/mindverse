@@ -1,3 +1,4 @@
+import LinkifiedText from '../components/common/LinkifiedText.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, CheckCheck, CornerUpLeft, ImagePlus, MessageSquare, Pencil, Send, SquarePen, Trash2, X } from 'lucide-react';
@@ -248,7 +249,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                     </a>
                   )}
                   {m.image_path && !m.image_url && <p className="text-xs opacity-70">Image unavailable</p>}
-                  {m.body && <p className="whitespace-pre-wrap">{m.body}</p>}
+                  {m.body && <LinkifiedText text={m.body} />}
                   <p className={cn('text-[10px] mt-0.5 flex items-center gap-1', mine ? 'text-white/70 justify-end' : 'mv-muted')}>
                     {clock(m.created_at)}
                     {m.edited_at && <span>· Edited</span>}
