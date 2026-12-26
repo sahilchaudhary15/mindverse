@@ -14,6 +14,7 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { friendlyError } from '../../lib/api.js';
 import { timeAgo } from '../../lib/utils.js';
 import * as admin from '../../services/adminService.js';
+import { listFeedbackAdmin, setFeedbackStatus } from '../../services/feedbackService.js';
 import { setCommunityStatus, listCommunitiesAdmin } from '../../services/communityService.js';
 
 /** Runs an action, shows feedback and refreshes. */
@@ -496,6 +497,38 @@ export function QuizzesTab() {
 }
 
 // ----------------------------------------------------------------- audit log
+const KIND_LABEL = { bug: 'Bug', idea: 'Idea', problem: 'Problem', compliment: 'Compliment' };
+export function FeedbackTab() {
+  const [status, setStatus] = useState('new');
+  const state = useAsync(() => listFeedbackAdmin(status), [status]);
+  const { run, busy } = useAction(state.reload);
+  return (
+    <div className="space-y-4">
+      <Tabs value={status} onChange={setStatus} tabs={[{ id: 'new', label: 'New' }, { id: 'seen', label: 'Seen' }, { id: 'done', label: 'Done' }, { id: '', label: 'All' }]} />
+      <LoadState state={state} rows={3} isEmpty={(d) => d.length === 0} empty={{ title: 'No feedback here' }}>
+        {(rows) => (
+          <ul className="space-y-2">
+            {rows.map((f) => (
+              <li key={f.id}>
+                <Card className="!p-4 space-y-2">
+                  <p className="text-xs mv-muted">
+                    <Badge>{KIND_LABEL[f.kind] || f.kind}</Badge> @{f.profiles?.username || 'user'} · {timeAgo(f.created_at)} · {f.status}
+                  </p>
+                  <p className="text-sm whitespace-pre-wrap">{f.message}</p>
+                  <div className="flex gap-2">
+                    {f.status !== 'seen' && <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => setFeedbackStatus(f.id, 'seen'), 'Marked as seen')}>Mark seen</Button>}
+                    {f.status !== 'done' && <Button size="sm" disabled={busy} onClick={() => run(() => setFeedbackStatus(f.id, 'done'), 'Marked as done')}>Mark done</Button>}
+                  </div>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        )}
+      </LoadState>
+    </div>
+  );
+}
+
 export function AuditTab() {
   const [which, setWhich] = useState('audit');
   const audit = useAsync(admin.listAuditLog, [], { enabled: which === 'audit' });

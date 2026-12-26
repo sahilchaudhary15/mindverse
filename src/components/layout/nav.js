@@ -1,5 +1,5 @@
 import {
-  Home, Search, Orbit, Puzzle, Brain, PlusSquare, User, Bell, Bookmark, Shield, Users, MessageSquare, Settings, BookOpen,
+  Home, Search, Orbit, Puzzle, Brain, PlusSquare, User, Bell, Bookmark, Shield, Users, MessageSquare, Settings, BookOpen, MessageSquareHeart,
 } from 'lucide-react';
 
 export const MAIN_NAV = [
@@ -19,6 +19,7 @@ export const SECONDARY_NAV = [
   { to: '/profile', label: 'Profile', icon: User },
   { to: '/settings', label: 'Privacy & settings', icon: Settings },
   { to: '/guidelines', label: 'Guidelines', icon: BookOpen },
+  { to: '/feedback', label: 'Send feedback', icon: MessageSquareHeart },
 ];
 
 export const ADMIN_NAV = { to: '/admin', label: 'Admin', icon: Shield };

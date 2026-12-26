@@ -19,7 +19,7 @@ import { timeAgo } from '../../lib/utils.js';
 import * as admin from '../../services/adminService.js';
 import { DISCOVERY_CATS } from '../../services/discoveryService.js';
 import { QUESTION_STATUS } from '../whatif/WhatIfUniverse.jsx';
-import { AnnouncementsTab, AuditTab, CommunitiesTab, Overview, PostsTab, QuizzesTab, ReportsTab, UsersTab } from './GovernanceTabs.jsx';
+import { AnnouncementsTab, AuditTab, CommunitiesTab, Overview, FeedbackTab, PostsTab, QuizzesTab, ReportsTab, UsersTab } from './GovernanceTabs.jsx';
 
 /** Runs an admin action, shows feedback, and refreshes the list. */
 function useAction(reload) {
@@ -489,6 +489,7 @@ const TABS = [
   { id: 'quizzes', label: 'Quizzes' },
   { id: 'communities', label: 'Communities', adminOnly: true },
   { id: 'reports', label: 'Reports' },
+  { id: 'feedback', label: 'Feedback' },
   { id: 'announcements', label: 'Announcements', adminOnly: true },
   { id: 'audit', label: 'Audit log', adminOnly: true },
 ];
@@ -511,6 +512,7 @@ export default function AdminDashboard() {
       {tab === 'quizzes' && <QuizzesTab />}
       {isAdmin && tab === 'communities' && <CommunitiesTab />}
       {tab === 'reports' && <ReportsTab />}
+      {tab === 'feedback' && <FeedbackTab />}
       {isAdmin && tab === 'announcements' && <AnnouncementsTab />}
       {isAdmin && tab === 'audit' && <AuditTab />}
     </div>
