@@ -34,14 +34,13 @@ async function withImageUrls(rows) {
 }
 
 export async function listMessages(conversationId, limit = 100) {
-  const rows = await unwrap(
-    supabase
-      .from('messages')
-      .select('id, conversation_id, sender_id, body, image_path, created_at, read_at, reply_to, edited_at, deleted_at')
-      .eq('conversation_id', conversationId)
-      .order('created_at', { ascending: false })
-      .limit(limit)
-  );
+  const query = (cols) =>
+    supabase.from('messages').select(cols).eq('conversation_id', conversationId).order('created_at', { ascending: false }).limit(limit);
+  const BASE = 'id, conversation_id, sender_id, body, image_path, created_at, read_at, reply_to, edited_at';
+  // If the deleted_at column has not been added yet, still load the chat.
+  let res = await query(`${BASE}, deleted_at`);
+  if (res.error) res = await query(BASE);
+  const rows = await unwrap(Promise.resolve(res));
   const ordered = rows.reverse();
   // Reactions are read separately; if that fails the chat still works without them.
   let reactions = [];

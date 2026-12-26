@@ -14,20 +14,32 @@ export function PresenceProvider({ children }) {
   const show = profile ? profile.show_online !== false : false;
   const [ids, setIds] = useState(() => new Set());
   const chRef = useRef(null);
+  const showRef = useRef(show);
+  showRef.current = show;
   const userId = user?.id;
 
-  // One shared channel for the signed-in session.
+  // One shared channel for the signed-in session. Wrapped so a realtime hiccup can never crash the app.
   useEffect(() => {
     if (!userId) return undefined;
-    const ch = supabase.channel('mv-presence', { config: { presence: { key: userId } } });
-    chRef.current = ch;
-    ch.on('presence', { event: 'sync' }, () => setIds(new Set(Object.keys(ch.presenceState()))));
-    ch.subscribe((status) => {
-      if (status === 'SUBSCRIBED' && ch.__show) ch.track({ at: Date.now() }).catch(() => {});
-    });
+    let ch = null;
+    try {
+      ch = supabase.channel('mv-presence', { config: { presence: { key: userId } } });
+      ch.on('presence', { event: 'sync' }, () => setIds(new Set(Object.keys(ch.presenceState()))));
+      ch.subscribe((status) => {
+        if (status === 'SUBSCRIBED' && ch.__show) Promise.resolve(ch.track({ at: Date.now() })).catch(() => {});
+      });
+      ch.__show = showRef.current;
+      chRef.current = ch;
+    } catch {
+      chRef.current = null;
+    }
     return () => {
       chRef.current = null;
-      supabase.removeChannel(ch);
+      try {
+        if (ch) supabase.removeChannel(ch);
+      } catch {
+        /* ignore */
+      }
       setIds(new Set());
     };
   }, [userId]);
@@ -38,8 +50,12 @@ export function PresenceProvider({ children }) {
     if (!ch) return;
     ch.__show = show;
     if (ch.state === 'joined') {
-      if (show) ch.track({ at: Date.now() }).catch(() => {});
-      else ch.untrack().catch(() => {});
+      try {
+        if (show) Promise.resolve(ch.track({ at: Date.now() })).catch(() => {});
+        else Promise.resolve(ch.untrack()).catch(() => {});
+      } catch {
+        /* ignore */
+      }
     }
   }, [show, userId]);
 
