@@ -167,7 +167,7 @@ export default function Settings() {
       <Card className="flex items-center gap-3 text-sm">
         <MessageSquare className="w-4 h-4 text-brand-purple shrink-0" />
         <span>
-          Read the <Link to="/guidelines" className="text-brand-purple font-medium">community guidelines</Link> to see what is allowed and how reports are handled.
+          Read the <Link to="/guidelines" className="text-brand-purple font-medium">community guidelines</Link> to see what is allowed and how reports are handled. Also see our <Link to="/privacy" className="text-brand-purple font-medium">Privacy Policy</Link> and <Link to="/terms" className="text-brand-purple font-medium">Terms</Link>.
         </span>
       </Card>
     </div>

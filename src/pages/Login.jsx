@@ -22,6 +22,7 @@ export default function Login({ mode = 'login' }) {
   const navigate = useNavigate();
   const from = useLocation().state?.from || '/';
 
+  const [agree, setAgree] = useState(false);
   const [form, setForm] = useState(() => ({ email: '', username: mode === 'signup' ? randomUsername() : '', password: '' }));
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -43,6 +44,7 @@ export default function Login({ mode = 'login' }) {
     if (!EMAIL_RE.test(sanitize(form.email, 254))) err.email = 'Enter a valid email address.';
     if (form.password.length < MIN_PASSWORD) err.password = `Use at least ${MIN_PASSWORD} characters.`;
     if (isSignup && !USERNAME_RE.test(form.username)) err.username = '3 to 20 letters, numbers or underscores.';
+    if (isSignup && !agree) err.agree = 'Please accept the Terms and Privacy Policy to continue.';
     setErrors(err);
     return Object.keys(err).length === 0;
   };
@@ -154,6 +156,18 @@ export default function Login({ mode = 'login' }) {
                 </button>
               )}
             </p>
+          )}
+          {isSignup && (
+            <div>
+              <label className="flex items-start gap-2 text-sm mv-muted">
+                <input type="checkbox" className="mt-1" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+                <span>
+                  I agree to the <Link to="/terms" target="_blank" className="text-brand-purple font-medium">Terms</Link> and{' '}
+                  <Link to="/privacy" target="_blank" className="text-brand-purple font-medium">Privacy Policy</Link>.
+                </span>
+              </label>
+              {errors.agree && <p className="text-xs text-red-500 mt-1">{errors.agree}</p>}
+            </div>
           )}
           <Button type="submit" className="w-full" size="lg" disabled={busy}>
             {busy ? 'Please wait…' : isSignup ? 'Sign up' : 'Sign in'}
