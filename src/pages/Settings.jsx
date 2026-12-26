@@ -5,7 +5,7 @@ import PageHeader from '../components/ui/PageHeader.jsx';
 import Card from '../components/ui/Card.jsx';
 import Button from '../components/ui/Button.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
-import { Select } from '../components/ui/Input.jsx';
+import { Input, Select } from '../components/ui/Input.jsx';
 import LanguagePicker from '../components/common/LanguagePicker.jsx';
 import LoadState from '../components/common/LoadState.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -13,6 +13,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { useAsync } from '../hooks/useAsync.js';
 import { friendlyError } from '../lib/api.js';
 import { NOTIFICATION_PREF_FIELDS, getPreferences, savePreferences } from '../services/notificationService.js';
+import { deleteMyAccount } from '../services/accountService.js';
 import { INTERACTION_POLICIES, MESSAGE_POLICIES, listBlocked, savePrivacy, unblockUser } from '../services/safetyService.js';
 
 function Toggle({ checked, onChange, label, hint }) {
@@ -148,6 +149,48 @@ function Blocked() {
   );
 }
 
+function DeleteAccount() {
+  const { user, isAdmin } = useAuth();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [word, setWord] = useState('');
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    try {
+      await deleteMyAccount({ email: user.email, password });
+      window.location.href = '/';
+    } catch (e) {
+      toast(friendlyError(e), 'error');
+      setBusy(false);
+    }
+  };
+  return (
+    <Card className="space-y-3" id="delete-account">
+      <h2 className="font-semibold text-red-500">Delete account</h2>
+      <p className="text-sm mv-muted">
+        This permanently deletes your account, profile, messages and progress. It cannot be undone.
+        Your public posts and comments are removed with your account.
+      </p>
+      {isAdmin ? (
+        <p className="text-sm mv-muted">Admin accounts must be changed to a normal user first.</p>
+      ) : !open ? (
+        <Button variant="secondary" onClick={() => setOpen(true)}>Delete my account</Button>
+      ) : (
+        <div className="space-y-3">
+          <Input type="password" placeholder="Your password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Input placeholder="Type DELETE to confirm" value={word} onChange={(e) => setWord(e.target.value)} />
+          <div className="flex gap-2">
+            <Button variant="danger" onClick={run} disabled={busy || !password || word !== 'DELETE'}>{busy ? 'Deleting…' : 'Delete forever'}</Button>
+            <Button variant="secondary" onClick={() => { setOpen(false); setPassword(''); setWord(''); }} disabled={busy}>Cancel</Button>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 export default function Settings() {
   const { hash } = useLocation();
   useEffect(() => {
@@ -164,6 +207,7 @@ export default function Settings() {
       <Privacy />
       <NotificationPrefs />
       <Blocked />
+      <DeleteAccount />
       <Card className="flex items-center gap-3 text-sm">
         <MessageSquare className="w-4 h-4 text-brand-purple shrink-0" />
         <span>

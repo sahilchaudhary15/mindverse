@@ -79,7 +79,7 @@ export function PrivacyPolicy() {
           title: 'Your choices and deletion',
           points: [
             'You can edit your profile, change your privacy settings and delete your own posts and comments at any time.',
-            `To delete your account and personal data, email ${CONTACT} from your registered email address. We will handle the request within a reasonable time.`,
+            'You can delete your account yourself in Settings, Delete account. This permanently removes your profile, messages and progress.',
             'Some records may be kept where needed for safety, for example reports about abuse.',
           ],
         },
