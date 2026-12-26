@@ -1,7 +1,7 @@
-import { STICKERS } from './stickerData.js';
+import { PACKS, STICKERS } from './stickerData.js';
 
 const BY_ID = new Map(STICKERS.map((s) => [s.id, s]));
-export { STICKERS };
+export { PACKS, STICKERS };
 
 /** A sticker is sent as plain text like [[sticker:thappad]], so no database change is needed. */
 export const stickerToken = (id) => `[[sticker:${id}]]`;
