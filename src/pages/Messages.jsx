@@ -476,7 +476,7 @@ export default function Messages() {
   };
 
   return (
-    <div className={cn('max-w-5xl w-full min-w-0', current && 'max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:z-40 max-md:h-[var(--vvh,100dvh)] max-md:bg-[color:var(--bg)]')}>
+    <div className={cn('max-w-5xl w-full min-w-0', current && 'max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:z-[45] max-md:h-[var(--vvh,100dvh)] max-md:bg-[color:var(--bg)]')}>
       <div className="mv-surface rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-[320px_minmax(0,1fr)] max-md:h-full max-md:rounded-none h-[calc(100vh-11rem)] h-[calc(100dvh-11rem)] lg:h-[calc(100dvh-9rem)] min-h-[420px]">
         <aside className={cn('border-r mv-border flex flex-col min-h-0', current && 'hidden md:flex')} aria-label="Conversations">
           <div className="flex items-center justify-between p-4 border-b mv-border">
