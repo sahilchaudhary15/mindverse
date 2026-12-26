@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CornerDownRight, MessageCircle, Pencil, Trash2 } from 'lucide-react';
+import { CornerDownRight, MessageCircle, Pencil, Smile, Trash2 } from 'lucide-react';
+import Sticker from './Sticker.jsx';
+import StickerPicker from './StickerPicker.jsx';
+import { parseSticker, stickerToken } from '../../lib/stickers.js';
 import Avatar from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
 import { Textarea } from '../ui/Input.jsx';
@@ -17,8 +20,21 @@ import { sanitize, timeAgo } from '../../lib/utils.js';
 import { addComment, deleteComment, listComments } from '../../services/socialService.js';
 import { updateComment } from '../../services/safetyService.js';
 
-function Composer({ placeholder, onSubmit, onCancel, initial = '', submitLabel = 'Post comment', autoFocus = false }) {
+function Composer({ placeholder, onSubmit, onCancel, initial = '', submitLabel = 'Post comment', autoFocus = false, allowSticker = false }) {
   const [body, setBody] = useState(initial);
+  const [showStickers, setShowStickers] = useState(false);
+  const sendSticker = async (s) => {
+    setShowStickers(false);
+    setError('');
+    setBusy(true);
+    try {
+      await onSubmit(stickerToken(s.id));
+    } catch (err) {
+      setError(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const submit = async (e) => {
@@ -46,6 +62,7 @@ function Composer({ placeholder, onSubmit, onCancel, initial = '', submitLabel =
         placeholder={placeholder}
         aria-label={placeholder}
       />
+      {showStickers && <StickerPicker onPick={sendSticker} />}
       {error && (
         <p role="alert" className="text-sm text-rose-500">
           {error}
@@ -55,6 +72,11 @@ function Composer({ placeholder, onSubmit, onCancel, initial = '', submitLabel =
         <Button type="submit" size="sm" disabled={busy || !body.trim()}>
           {busy ? 'Saving…' : submitLabel}
         </Button>
+        {allowSticker && (
+          <Button type="button" size="sm" variant="secondary" icon={Smile} onClick={() => setShowStickers((v) => !v)} aria-expanded={showStickers}>
+            Sticker
+          </Button>
+        )}
         {onCancel && (
           <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
             Cancel
@@ -93,9 +115,13 @@ function Comment({ c, isReply, user, isStaff, onReply, onEdit, onDelete, editing
             }}
           />
         ) : (
-          <p className="text-sm whitespace-pre-wrap break-words">
-            <RichText text={c.body} />
-          </p>
+          parseSticker(c.body) ? (
+            <Sticker sticker={parseSticker(c.body)} size={120} />
+          ) : (
+            <p className="text-sm whitespace-pre-wrap break-words">
+              <RichText text={c.body} />
+            </p>
+          )
         )}
         <div className="mt-1 flex flex-wrap items-center gap-3">
           <LikeButton type="comment" id={c.id} className="!py-0.5 !px-2 text-xs" />
@@ -108,7 +134,7 @@ function Comment({ c, isReply, user, isStaff, onReply, onEdit, onDelete, editing
               <CornerDownRight className="w-3.5 h-3.5" /> Reply
             </button>
           )}
-          {mine && (
+          {mine && !parseSticker(c.body) && (
             <button type="button" onClick={() => setEditing(c.id)} aria-label="Edit comment" className="mv-muted hover:text-brand-purple">
               <Pencil className="w-3.5 h-3.5" />
             </button>
@@ -123,6 +149,7 @@ function Comment({ c, isReply, user, isStaff, onReply, onEdit, onDelete, editing
         {replying === c.id && (
           <div className="mt-2">
             <Composer
+              allowSticker
               autoFocus
               placeholder={`Reply to @${c.author?.username}`}
               submitLabel="Reply"
@@ -199,7 +226,7 @@ export default function Discussion({ targetType, targetId, title = 'Discussion',
         {title}
       </h2>
       <div className="mb-5">
-        <Composer placeholder="Share a thought, a source, or a question… (use @name to mention someone)" onSubmit={(b) => post(b)} />
+        <Composer allowSticker placeholder="Share a thought, a source, or a question… (use @name to mention someone)" onSubmit={(b) => post(b)} />
       </div>
       <LoadState
         state={state}

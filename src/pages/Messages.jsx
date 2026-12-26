@@ -1,7 +1,10 @@
 import LinkifiedText from '../components/common/LinkifiedText.jsx';
+import Sticker from '../components/common/Sticker.jsx';
+import StickerPicker from '../components/common/StickerPicker.jsx';
+import { parseSticker, stickerToken } from '../lib/stickers.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, CheckCheck, CornerUpLeft, ImagePlus, MessageSquare, Pencil, Send, SquarePen, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Check, CheckCheck, CornerUpLeft, ImagePlus, MessageSquare, Pencil, Send, Smile, SquarePen, Trash2, X } from 'lucide-react';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
 import Modal from '../components/ui/Modal.jsx';
@@ -25,7 +28,8 @@ import {
 } from '../services/messageService.js';
 
 const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
-const snippet = (m) => (m.body ? m.body.slice(0, 80) : m.image_path ? '📷 Photo' : '');
+const plainText = (t) => (parseSticker(t) ? '🏷️ Sticker' : t);
+const snippet = (m) => (m.body ? plainText(m.body).slice(0, 80) : m.image_path ? '📷 Photo' : '');
 
 const clock = (d) => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const dayLabel = (d) => {
@@ -153,6 +157,24 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
     setPreview('');
   };
 
+  const [showStickers, setShowStickers] = useState(false);
+  const sendSticker = async (s) => {
+    setShowStickers(false);
+    if (sending) return;
+    setSending(true);
+    try {
+      await sendMessage(me, conv.conversation_id, { body: stickerToken(s.id), replyTo: replyTo?.id || null });
+      setReplyTo(null);
+      notify(false);
+      await reload();
+      onActivity();
+    } catch (err) {
+      toast(friendlyError(err), 'error');
+    } finally {
+      setSending(false);
+    }
+  };
+
   const send = async (e) => {
     e.preventDefault();
     if (sending || (!body.trim() && !file && !editing)) return;
@@ -269,7 +291,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                 <div className="max-w-[80%] min-w-0">
                 <div
                   onClick={() => !m.deleted_at && setSelected(selected === m.id ? null : m.id)}
-                  className={cn('rounded-2xl px-3.5 py-2 text-sm break-words [overflow-wrap:anywhere] cursor-pointer', mine ? 'bg-brand-gradient text-white rounded-br-md' : 'mv-surface rounded-bl-md')}
+                  className={cn('text-sm break-words [overflow-wrap:anywhere] cursor-pointer', parseSticker(m.body) && !m.deleted_at ? 'p-0' : cn('rounded-2xl px-3.5 py-2', mine ? 'bg-brand-gradient text-white rounded-br-md' : 'mv-surface rounded-bl-md'))}
                 >
                   {m.reply_to && !m.deleted_at && (
                     <div className={cn('mb-1.5 rounded-lg border-l-2 px-2 py-1 text-xs', mine ? 'border-white/70 bg-white/15' : 'border-brand-purple bg-brand-purple/10')}>
@@ -283,8 +305,8 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                     </a>
                   )}
                   {m.image_path && !m.image_url && !m.deleted_at && <p className="text-xs opacity-70">Image unavailable</p>}
-                  {m.deleted_at ? <p className="italic opacity-70">🚫 This message was deleted</p> : m.body && <LinkifiedText text={m.body} />}
-                  <p className={cn('text-[10px] mt-0.5 flex items-center gap-1', mine ? 'text-white/70 justify-end' : 'mv-muted')}>
+                  {m.deleted_at ? <p className="italic opacity-70">🚫 This message was deleted</p> : parseSticker(m.body) ? <Sticker sticker={parseSticker(m.body)} size={130} /> : m.body && <LinkifiedText text={m.body} />}
+                  <p className={cn('text-[10px] mt-0.5 flex items-center gap-1', mine ? (parseSticker(m.body) && !m.deleted_at ? 'mv-muted justify-end' : 'text-white/70 justify-end') : 'mv-muted')}>
                     {clock(m.created_at)}
                     {m.edited_at && <span>· Edited</span>}
                     {mine && (m.read_at ? <CheckCheck className="w-3 h-3" aria-label="Seen" /> : <Check className="w-3 h-3" aria-label="Sent" />)}
@@ -324,7 +346,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                         <Trash2 className="w-3.5 h-3.5" /> Delete
                       </button>
                     )}
-                    {mine && m.body && Date.now() - new Date(m.created_at).getTime() < EDIT_WINDOW_MS && (
+                    {mine && m.body && !parseSticker(m.body) && Date.now() - new Date(m.created_at).getTime() < EDIT_WINDOW_MS && (
                       <button type="button" onClick={() => startEdit(m)} className="text-xs inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-brand-purple/15">
                         <Pencil className="w-3.5 h-3.5" /> Edit
                       </button>
@@ -366,8 +388,10 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
             </button>
           </div>
         )}
+        {showStickers && !editing && <StickerPicker onPick={sendSticker} />}
         <div className="flex items-end gap-2">
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={pickFile} />
+          {!editing && <Button type="button" variant="secondary" aria-label="Stickers" icon={Smile} onClick={() => setShowStickers((v) => !v)} />}
           {!editing && <Button type="button" variant="secondary" aria-label="Attach image" icon={ImagePlus} onClick={() => fileRef.current?.click()} />}
           <textarea
             value={body}
@@ -492,7 +516,7 @@ export default function Messages() {
                       </span>
                       <span className={cn('block text-xs truncate', c.unread > 0 ? '' : 'mv-muted')}>
                         {c.last_sender === user.id ? 'You: ' : ''}
-                        {c.last_has_image && !c.last_body ? '📷 Photo' : c.last_body || 'No messages yet'}
+                        {c.last_has_image && !c.last_body ? '📷 Photo' : plainText(c.last_body) || 'No messages yet'}
                       </span>
                     </span>
                     {c.unread > 0 && (
