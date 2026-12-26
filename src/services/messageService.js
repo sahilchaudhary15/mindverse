@@ -37,7 +37,7 @@ export async function listMessages(conversationId, limit = 100) {
   const rows = await unwrap(
     supabase
       .from('messages')
-      .select('id, conversation_id, sender_id, body, image_path, created_at, read_at, reply_to, edited_at')
+      .select('id, conversation_id, sender_id, body, image_path, created_at, read_at, reply_to, edited_at, deleted_at')
       .eq('conversation_id', conversationId)
       .order('created_at', { ascending: false })
       .limit(limit)
@@ -88,6 +88,8 @@ export async function sendMessage(userId, conversationId, { body = '', imageFile
 }
 
 /** Changes the text of one of my own messages (allowed for 24 hours). */
+export const deleteMessage = (messageId) => unwrap(supabase.rpc('delete_message', { p_message: messageId }));
+
 export const editMessage = (messageId, body) => {
   const text = sanitize(body, 2000);
   if (!text) throw new AppError('Write a message or attach an image.');

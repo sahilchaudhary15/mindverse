@@ -21,7 +21,7 @@ import { fetchProfileByUsername } from '../services/profileService.js';
 import { globalSearch } from '../services/searchService.js';
 import { validateImage } from '../services/storageService.js';
 import {
-  REACTIONS, editMessage, hideConversation, listConversations, listMessages, markConversationRead, reactToMessage, sendMessage, startConversation,
+  REACTIONS, editMessage, deleteMessage, hideConversation, listConversations, listMessages, markConversationRead, reactToMessage, sendMessage, startConversation,
 } from '../services/messageService.js';
 
 const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -186,6 +186,19 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
       toast(friendlyError(err), 'error');
     }
   };
+  const removeMsg = async (m) => {
+    setSelected(null);
+    if (!window.confirm('Delete this message for everyone? This cannot be undone.')) return;
+    try {
+      await deleteMessage(m.id);
+      if (replyTo?.id === m.id) setReplyTo(null);
+      if (editing?.id === m.id) cancelEdit();
+      await reload();
+      onActivity();
+    } catch (err) {
+      toast(friendlyError(err), 'error');
+    }
+  };
   const startReply = (m) => {
     setEditing(null);
     setReplyTo(m);
@@ -255,22 +268,22 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
               <div className={cn('flex group', mine ? 'justify-end' : 'justify-start')}>
                 <div className="max-w-[80%] min-w-0">
                 <div
-                  onClick={() => setSelected(selected === m.id ? null : m.id)}
+                  onClick={() => !m.deleted_at && setSelected(selected === m.id ? null : m.id)}
                   className={cn('rounded-2xl px-3.5 py-2 text-sm break-words [overflow-wrap:anywhere] cursor-pointer', mine ? 'bg-brand-gradient text-white rounded-br-md' : 'mv-surface rounded-bl-md')}
                 >
-                  {m.reply_to && (
+                  {m.reply_to && !m.deleted_at && (
                     <div className={cn('mb-1.5 rounded-lg border-l-2 px-2 py-1 text-xs', mine ? 'border-white/70 bg-white/15' : 'border-brand-purple bg-brand-purple/10')}>
                       <p className="font-semibold">{byId.get(m.reply_to) ? (byId.get(m.reply_to).sender_id === me ? 'You' : `@${conv.other_username}`) : 'Earlier message'}</p>
                       {byId.get(m.reply_to) && <p className="truncate opacity-90">{snippet(byId.get(m.reply_to))}</p>}
                     </div>
                   )}
-                  {m.image_url && (
+                  {m.image_url && !m.deleted_at && (
                     <a href={m.image_url} target="_blank" rel="noreferrer noopener">
                       <img src={m.image_url} alt="Shared" loading="lazy" className="rounded-xl max-h-64 mb-1" />
                     </a>
                   )}
-                  {m.image_path && !m.image_url && <p className="text-xs opacity-70">Image unavailable</p>}
-                  {m.body && <LinkifiedText text={m.body} />}
+                  {m.image_path && !m.image_url && !m.deleted_at && <p className="text-xs opacity-70">Image unavailable</p>}
+                  {m.deleted_at ? <p className="italic opacity-70">🚫 This message was deleted</p> : m.body && <LinkifiedText text={m.body} />}
                   <p className={cn('text-[10px] mt-0.5 flex items-center gap-1', mine ? 'text-white/70 justify-end' : 'mv-muted')}>
                     {clock(m.created_at)}
                     {m.edited_at && <span>· Edited</span>}
@@ -306,6 +319,11 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                     <button type="button" onClick={() => startReply(m)} className="text-xs inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-brand-purple/15">
                       <CornerUpLeft className="w-3.5 h-3.5" /> Reply
                     </button>
+                    {mine && (
+                      <button type="button" onClick={() => removeMsg(m)} className="text-xs inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10">
+                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                      </button>
+                    )}
                     {mine && m.body && Date.now() - new Date(m.created_at).getTime() < EDIT_WINDOW_MS && (
                       <button type="button" onClick={() => startEdit(m)} className="text-xs inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-brand-purple/15">
                         <Pencil className="w-3.5 h-3.5" /> Edit
@@ -361,6 +379,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
             maxLength={2000}
             placeholder="Write a message…"
             aria-label="Message"
+            onFocus={() => setTimeout(() => endRef.current?.scrollIntoView({ block: 'end' }), 350)}
             className="flex-1 min-w-0 w-full mv-surface rounded-xl px-3 py-2.5 text-sm resize-none max-h-32 focus:border-brand-purple"
           />
           <Button type="submit" icon={Send} disabled={sending || (!body.trim() && !file)} aria-label="Send" />
@@ -370,7 +389,24 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   );
 }
 
+/** Keeps a CSS variable equal to the visible height, so the open chat shrinks above the phone keyboard. */
+function useVisibleHeight() {
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const set = () => document.documentElement.style.setProperty('--vvh', `${Math.round(vv ? vv.height : window.innerHeight)}px`);
+    set();
+    vv?.addEventListener('resize', set);
+    window.addEventListener('resize', set);
+    return () => {
+      vv?.removeEventListener('resize', set);
+      window.removeEventListener('resize', set);
+      document.documentElement.style.removeProperty('--vvh');
+    };
+  }, []);
+}
+
 export default function Messages() {
+  useVisibleHeight();
   const { user } = useAuth();
   const { isOnline } = usePresence();
   const toast = useToast();
@@ -416,8 +452,8 @@ export default function Messages() {
   };
 
   return (
-    <div className="max-w-5xl w-full min-w-0">
-      <div className="mv-surface rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-[320px_minmax(0,1fr)] h-[calc(100vh-11rem)] h-[calc(100dvh-11rem)] lg:h-[calc(100dvh-9rem)] min-h-[420px]">
+    <div className={cn('max-w-5xl w-full min-w-0', current && 'max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:z-40 max-md:h-[var(--vvh,100dvh)] max-md:bg-[color:var(--bg)]')}>
+      <div className="mv-surface rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-[320px_minmax(0,1fr)] max-md:h-full max-md:rounded-none h-[calc(100vh-11rem)] h-[calc(100dvh-11rem)] lg:h-[calc(100dvh-9rem)] min-h-[420px]">
         <aside className={cn('border-r mv-border flex flex-col min-h-0', current && 'hidden md:flex')} aria-label="Conversations">
           <div className="flex items-center justify-between p-4 border-b mv-border">
             <h1 className="text-lg font-bold">Messages</h1>
