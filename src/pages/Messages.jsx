@@ -2,6 +2,10 @@ import LinkifiedText from '../components/common/LinkifiedText.jsx';
 import Sticker from '../components/common/Sticker.jsx';
 import StickerPicker from '../components/common/StickerPicker.jsx';
 import { parseSticker, stickerToken } from '../lib/stickers.js';
+import VoiceMessage from '../components/common/VoiceMessage.jsx';
+import VoiceRecorder from '../components/common/VoiceRecorder.jsx';
+import { parseVoice } from '../lib/voice.js';
+import { removeVoiceFile, sendVoiceNote } from '../services/voiceService.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, CheckCheck, CornerUpLeft, ImagePlus, MessageSquare, Pencil, Send, Smile, SquarePen, Trash2, X } from 'lucide-react';
@@ -28,7 +32,7 @@ import {
 } from '../services/messageService.js';
 
 const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
-const plainText = (t) => (parseSticker(t) ? '🏷️ Sticker' : t);
+const plainText = (t) => (parseSticker(t) ? '🏷️ Sticker' : parseVoice(t) ? '🎤 Voice message' : t);
 const snippet = (m) => (m.body ? plainText(m.body).slice(0, 80) : m.image_path ? '📷 Photo' : '');
 
 const clock = (d) => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -158,6 +162,21 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   };
 
   const [showStickers, setShowStickers] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const sendVoice = async ({ blob, type, secs }) => {
+    if (sending) return;
+    setSending(true);
+    try {
+      await sendVoiceNote(me, conv.conversation_id, { blob, type, secs, replyTo: replyTo?.id || null });
+      setReplyTo(null);
+      await reload();
+      onActivity();
+    } catch (err) {
+      toast(friendlyError(err), 'error');
+    } finally {
+      setSending(false);
+    }
+  };
   const sendSticker = async (s) => {
     setShowStickers(false);
     if (sending) return;
@@ -213,6 +232,8 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
     if (!window.confirm('Delete this message for everyone? This cannot be undone.')) return;
     try {
       await deleteMessage(m.id);
+      const v = parseVoice(m.body);
+      if (v) removeVoiceFile(v.path);
       if (replyTo?.id === m.id) setReplyTo(null);
       if (editing?.id === m.id) cancelEdit();
       await reload();
@@ -305,7 +326,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                     </a>
                   )}
                   {m.image_path && !m.image_url && !m.deleted_at && <p className="text-xs opacity-70">Image unavailable</p>}
-                  {m.deleted_at ? <p className="italic opacity-70">🚫 This message was deleted</p> : parseSticker(m.body) ? <Sticker sticker={parseSticker(m.body)} size={130} /> : m.body && <LinkifiedText text={m.body} />}
+                  {m.deleted_at ? <p className="italic opacity-70">🚫 This message was deleted</p> : parseSticker(m.body) ? <Sticker sticker={parseSticker(m.body)} size={130} /> : parseVoice(m.body) ? <VoiceMessage path={parseVoice(m.body).path} secs={parseVoice(m.body).secs} /> : m.body && <LinkifiedText text={m.body} />}
                   <p className={cn('text-[10px] mt-0.5 flex items-center gap-1', mine ? (parseSticker(m.body) && !m.deleted_at ? 'mv-muted justify-end' : 'text-white/70 justify-end') : 'mv-muted')}>
                     {clock(m.created_at)}
                     {m.edited_at && <span>· Edited</span>}
@@ -346,7 +367,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                         <Trash2 className="w-3.5 h-3.5" /> Delete
                       </button>
                     )}
-                    {mine && m.body && !parseSticker(m.body) && Date.now() - new Date(m.created_at).getTime() < EDIT_WINDOW_MS && (
+                    {mine && m.body && !parseSticker(m.body) && !parseVoice(m.body) && Date.now() - new Date(m.created_at).getTime() < EDIT_WINDOW_MS && (
                       <button type="button" onClick={() => startEdit(m)} className="text-xs inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-brand-purple/15">
                         <Pencil className="w-3.5 h-3.5" /> Edit
                       </button>
@@ -391,9 +412,10 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         {showStickers && !editing && <StickerPicker onPick={sendSticker} />}
         <div className="flex items-end gap-2">
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={pickFile} />
-          {!editing && <Button type="button" variant="secondary" aria-label="Stickers" icon={Smile} onClick={() => setShowStickers((v) => !v)} />}
-          {!editing && <Button type="button" variant="secondary" aria-label="Attach image" icon={ImagePlus} onClick={() => fileRef.current?.click()} />}
-          <textarea
+          {!editing && !recording && <Button type="button" variant="secondary" aria-label="Stickers" icon={Smile} onClick={() => setShowStickers((v) => !v)} />}
+          {!editing && !recording && <Button type="button" variant="secondary" aria-label="Attach image" icon={ImagePlus} onClick={() => fileRef.current?.click()} />}
+          {!editing && <VoiceRecorder disabled={sending} onSend={sendVoice} onRecordingChange={setRecording} />}
+          {!recording && <textarea
             value={body}
             onChange={(e) => { setBody(e.target.value); notify(e.target.value.length > 0); }}
             onKeyDown={(e) => {
@@ -405,8 +427,8 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
             aria-label="Message"
             onFocus={() => setTimeout(() => endRef.current?.scrollIntoView({ block: 'end' }), 350)}
             className="flex-1 min-w-0 w-full mv-surface rounded-xl px-3 py-2.5 text-sm resize-none max-h-32 focus:border-brand-purple"
-          />
-          <Button type="submit" icon={Send} disabled={sending || (!body.trim() && !file)} aria-label="Send" />
+          />}
+          {!recording && <Button type="submit" icon={Send} disabled={sending || (!body.trim() && !file)} aria-label="Send" />}
         </div>
       </form>
     </div>

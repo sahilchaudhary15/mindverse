@@ -1,0 +1,1 @@
+create policy "mv message audio insert" on storage.objects for insert to authenticated with check (bucket_id = 'message-audio' and (storage.foldername(name))[1] = auth.uid()::text and exists (select 1 from public.conversation_participants cp where cp.conversation_id::text = (storage.foldername(name))[2] and cp.user_id = auth.uid()));

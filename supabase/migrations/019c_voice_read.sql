@@ -1,0 +1,1 @@
+create policy "mv message audio read" on storage.objects for select to authenticated using (bucket_id = 'message-audio' and exists (select 1 from public.conversation_participants cp where cp.conversation_id::text = (storage.foldername(name))[2] and cp.user_id = auth.uid()));
