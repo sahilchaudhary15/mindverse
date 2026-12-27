@@ -8,6 +8,7 @@ import Card from '../../components/ui/Card.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import { Input, Select, Textarea } from '../../components/ui/Input.jsx';
 import Modal from '../../components/ui/Modal.jsx';
+import Avatar from '../../components/ui/Avatar.jsx';
 import LoadState from '../../components/common/LoadState.jsx';
 import { LabelLegend } from '../../components/common/ContentBadge.jsx';
 import ScenarioCard, { categoryName } from '../../components/whatif/ScenarioCard.jsx';
@@ -17,7 +18,7 @@ import { useAsync } from '../../hooks/useAsync.js';
 import { friendlyError } from '../../lib/api.js';
 import { WHATIF_CATEGORIES } from '../../lib/constants.js';
 import { timeAgo } from '../../lib/utils.js';
-import { deleteQuestion, listMyQuestions, listScenarios, updateQuestion } from '../../services/whatIfService.js';
+import { deleteQuestion, listCommunityQuestions, listMyQuestions, listScenarios, updateQuestion } from '../../services/whatIfService.js';
 
 export const QUESTION_STATUS = {
   pending: { label: 'Pending', tone: 'neutral' },
@@ -235,6 +236,38 @@ function MyQuestions() {
   );
 }
 
+function CommunityQuestions() {
+  const state = useAsync(() => listCommunityQuestions(50), []);
+  return (
+    <LoadState state={state} rows={3} isEmpty={(d) => d.length === 0} empty={{ icon: HelpCircle, title: 'No community questions yet', text: 'Ask a What If. Once the team approves it, it shows up here for everyone.' }}>
+      {(items) => (
+        <ul className="space-y-3">
+          {items.map((q) => (
+            <li key={q.id}>
+              <Card className="space-y-2">
+                <div className="flex items-center gap-2 text-xs mv-muted flex-wrap">
+                  <Avatar name={q.username} src={q.avatar_url} size="sm" />
+                  <Link to={`/u/${q.username}`} className="font-semibold hover:text-brand-purple">@{q.username}</Link>
+                  <span>· {timeAgo(q.created_at)}</span>
+                  <Badge>{categoryName(q.category)}</Badge>
+                  {q.status === 'published' && <Badge tone="emerald">Answered</Badge>}
+                </div>
+                <h3 className="font-semibold">{q.question}</h3>
+                {q.details && <p className="text-sm mv-muted whitespace-pre-wrap break-words">{q.details}</p>}
+                {q.scenario_slug ? (
+                  <Link to={`/what-if/${q.scenario_slug}`} className="text-sm text-brand-purple font-medium">Read the answer →</Link>
+                ) : (
+                  <p className="text-xs mv-muted">Approved by the team. A researched answer may come later.</p>
+                )}
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+    </LoadState>
+  );
+}
+
 export default function WhatIfUniverse() {
   const [tab, setTab] = useState('explore');
   return (
@@ -263,10 +296,11 @@ export default function WhatIfUniverse() {
         onChange={setTab}
         tabs={[
           { id: 'explore', label: 'Explore' },
+          { id: 'community', label: 'Community' },
           { id: 'mine', label: 'My questions' },
         ]}
       />
-      {tab === 'explore' ? <Explore /> : <MyQuestions />}
+      {tab === 'explore' ? <Explore /> : tab === 'community' ? <CommunityQuestions /> : <MyQuestions />}
     </div>
   );
 }

@@ -88,6 +88,9 @@ export async function submitQuestion(userId, { question, details, category }) {
   );
 }
 
+/** Questions the team approved (or answered), visible to everyone. Uses a function so private review notes stay private. */
+export const listCommunityQuestions = (limit = 50) => unwrap(supabase.rpc('community_questions', { p_limit: limit }));
+
 export const listMyQuestions = (userId) =>
   unwrap(
     supabase.from('what_if_questions').select('*').eq('author_id', userId).order('created_at', { ascending: false })
