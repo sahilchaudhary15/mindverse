@@ -39,6 +39,21 @@ export async function getQuiz(id) {
 /** Starts the server-side timer for a quiz. Always call before showing the first question. */
 export const startQuiz = (id) => unwrap(supabase.rpc('start_quiz', { p_quiz: id }));
 
+/**
+ * Instant feedback: locks the choice for this question on the server and returns whether it was right.
+ * Returns null when the server function is not installed yet (older database), so the quiz still works.
+ */
+export async function checkAnswer(quizId, questionId, choice) {
+  const { data, error } = await supabase.rpc('check_quiz_answer', { p_quiz: quizId, p_question: questionId, p_choice: choice });
+  if (error) {
+    if (error.code === 'PGRST202' || /check_quiz_answer/.test(error.message || '')) return null;
+    throw new AppError(error.message || 'Could not check this answer.');
+  }
+  const r = data?.[0];
+  if (!r) return null;
+  return { choice: r.out_choice, correct: r.out_correct, explanation: r.out_expl || '' };
+}
+
 /** answers: one option index per question, -1 for unanswered. */
 export async function submitAttempt(quizId, answers) {
   const rows = await unwrap(supabase.rpc('submit_quiz_attempt', { p_quiz: quizId, p_answers: answers }));

@@ -12,7 +12,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { friendlyError } from '../../lib/api.js';
 import { cn } from '../../lib/utils.js';
-import { getQuiz, startQuiz, submitAttempt } from '../../services/quizService.js';
+import { checkAnswer, getQuiz, startQuiz, submitAttempt } from '../../services/quizService.js';
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
 
@@ -88,6 +88,8 @@ function Runner({ quiz }) {
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState(() => quiz.questions.map(() => -1));
   const [busy, setBusy] = useState(false);
+  const [checked, setChecked] = useState({}); // question index -> { choice, correct, explanation }
+  const [checking, setChecking] = useState(false);
   const [result, setResult] = useState(null);
   const [remaining, setRemaining] = useState(null);
   const [memLeft, setMemLeft] = useState(0);
@@ -119,6 +121,7 @@ function Runner({ quiz }) {
       await startQuiz(quiz.id); // server records the start time; timing is enforced there
       startedAt.current = Date.now();
       setAnswers(quiz.questions.map(() => -1));
+      setChecked({});
       setIdx(0);
       setResult(null);
       submitting.current = false;
@@ -181,7 +184,7 @@ function Runner({ quiz }) {
             </li>
           )}
           {quiz.memory_prompt && <li>You will see a short passage first. Memorise it, then answer from memory.</li>}
-          <li>Explanations appear after you submit.</li>
+          <li>You see right away whether each answer is right or wrong. Once you pick, it is locked.</li>
         </ul>
         {isAuthed ? (
           <Button size="lg" icon={Play} onClick={begin} disabled={busy || quiz.questions.length === 0}>
@@ -214,7 +217,26 @@ function Runner({ quiz }) {
 
   const q = quiz.questions[idx];
   const last = idx === quiz.questions.length - 1;
-  const pick = (i) => setAnswers((a) => a.map((v, k) => (k === idx ? i : v)));
+  const done = checked[idx];
+  const setAnswer = (k, i) => setAnswers((a) => a.map((v, j) => (j === k ? i : v)));
+  const pick = async (i) => {
+    if (done || checking) return;
+    const k = idx;
+    setAnswer(k, i);
+    setChecking(true);
+    try {
+      const r = await checkAnswer(quiz.id, quiz.questions[k].id, i);
+      if (r) {
+        setAnswer(k, r.choice);
+        setChecked((c) => ({ ...c, [k]: r }));
+      }
+    } catch (err) {
+      setAnswer(k, -1);
+      toast(friendlyError(err), 'error');
+    } finally {
+      setChecking(false);
+    }
+  };
   const low = remaining != null && remaining <= 10;
 
   return (
@@ -237,6 +259,8 @@ function Runner({ quiz }) {
         <div role="radiogroup" aria-label="Answer options" className="space-y-2">
           {q.options.map((o, i) => {
             const on = answers[idx] === i;
+            const isRight = done && done.correct === i;
+            const isWrong = done && on && done.correct !== i;
             return (
               <button
                 key={i}
@@ -244,26 +268,41 @@ function Runner({ quiz }) {
                 role="radio"
                 aria-checked={on}
                 onClick={() => pick(i)}
+                disabled={checking || !!done}
                 className={cn(
-                  'w-full text-left rounded-xl px-4 py-3 text-sm transition-all border',
-                  on ? 'bg-brand-purple/15 border-brand-purple font-medium' : 'mv-surface hover:border-brand-purple'
+                  'w-full text-left rounded-xl px-4 py-3 text-sm transition-all border flex items-center justify-between gap-2',
+                  isRight && 'bg-emerald-500/15 border-emerald-500 font-medium',
+                  isWrong && 'bg-rose-500/15 border-rose-500 font-medium',
+                  !isRight && !isWrong && (on ? 'bg-brand-purple/15 border-brand-purple font-medium' : 'mv-surface hover:border-brand-purple'),
+                  done && !isRight && !isWrong && 'opacity-60'
                 )}
               >
-                {o}
+                <span>{o}</span>
+                {isRight && <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />}
+                {isWrong && <XCircle className="w-5 h-5 text-rose-500 shrink-0" />}
               </button>
             );
           })}
         </div>
+        {done && (
+          <div role="status" aria-live="polite" className={cn('mt-4 rounded-xl px-4 py-3 text-sm', done.choice === done.correct ? 'bg-emerald-500/10' : 'bg-rose-500/10')}>
+            <p className={cn('font-semibold', done.choice === done.correct ? 'text-emerald-500' : 'text-rose-500')}>
+              {done.choice === done.correct ? 'Correct!' : 'Wrong answer'}
+            </p>
+            {done.choice !== done.correct && <p className="mt-0.5">Right answer: <b>{q.options[done.correct]}</b></p>}
+            {done.explanation && <p className="mt-1 mv-muted">{done.explanation}</p>}
+          </div>
+        )}
         <div className="mt-5 flex justify-between gap-2">
-          <Button variant="secondary" icon={ArrowLeft} onClick={() => setIdx((n) => n - 1)} disabled={idx === 0 || busy}>
+          <Button variant="secondary" icon={ArrowLeft} onClick={() => setIdx((n) => n - 1)} disabled={idx === 0 || busy || checking}>
             Back
           </Button>
           {last ? (
-            <Button icon={Send} onClick={submit} disabled={busy}>
+            <Button icon={Send} onClick={submit} disabled={busy || checking}>
               {busy ? 'Scoring…' : 'Submit'}
             </Button>
           ) : (
-            <Button onClick={() => setIdx((n) => n + 1)} disabled={busy}>
+            <Button onClick={() => setIdx((n) => n + 1)} disabled={busy || checking}>
               Next <ArrowRight className="w-4 h-4" />
             </Button>
           )}
