@@ -12,4 +12,11 @@ export function parseSticker(text) {
   return m ? BY_ID.get(m[1]) || null : null;
 }
 
+/** Splits a post body into its text and an optional sticker kept on the last line. */
+export function splitSticker(body) {
+  const m = /(?:^|\n)\[\[sticker:([a-z0-9-]{1,30})\]\]\s*$/.exec(body || '');
+  const sticker = m ? BY_ID.get(m[1]) : null;
+  return sticker ? { text: body.slice(0, m.index).trimEnd(), sticker } : { text: body || '', sticker: null };
+}
+
 export const stickerUrl = (s) => `data:image/svg+xml;utf8,${encodeURIComponent(s.svg)}`;

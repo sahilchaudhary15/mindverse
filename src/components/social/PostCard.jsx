@@ -10,6 +10,8 @@ import SendToChatButton from './SendToChatButton.jsx';
 import PollView from './PollView.jsx';
 import ReactionBar from './ReactionBar.jsx';
 import ReportButton from '../common/ReportButton.jsx';
+import Sticker from '../common/Sticker.jsx';
+import { splitSticker } from '../../lib/stickers.js';
 import RichText from '../common/RichText.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { timeAgo } from '../../lib/utils.js';
@@ -21,6 +23,7 @@ const TONE = { discovery: 'blue', poll: 'amber', theory: 'fuchsia', post: 'purpl
  * `detail` shows the full body and skips the link to the detail page.
  */
 export default function PostCard({ post, canDelete = false, canEdit = false, onDelete, onEdit, preview = false, detail = false }) {
+  const bodyParts = splitSticker(post.body);
   const { user } = useAuth();
   const author = post.author;
   const titleEl = <h3 className="font-semibold mb-1">{post.title}</h3>;
@@ -56,11 +59,12 @@ export default function PostCard({ post, canDelete = false, canEdit = false, onD
         )}
       </div>
       {preview || detail ? titleEl : <Link to={`/post/${post.id}`}>{titleEl}</Link>}
-      {post.body && (
+      {bodyParts.text && (
         <p className={`text-sm mv-muted whitespace-pre-wrap break-words ${detail || preview ? '' : 'line-clamp-6'}`}>
-          <RichText text={post.body} />
+          <RichText text={bodyParts.text} />
         </p>
       )}
+      {bodyParts.sticker && <Sticker sticker={bodyParts.sticker} size={150} className="mt-2" />}
       {post.image_url && <img src={post.image_url} alt="" loading="lazy" className="mt-3 rounded-xl max-h-96 w-full object-cover" />}
       {post.type === 'poll' && (preview ? <PollView previewOptions={post.poll_options || []} /> : <PollView postId={post.id} />)}
       {post.category && <p className="text-xs mv-muted mt-3">#{post.category}</p>}

@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Eye, EyeOff, ImagePlus, Plus, PlusSquare, X } from 'lucide-react';
+import { Eye, EyeOff, ImagePlus, Plus, PlusSquare, Smile, X } from 'lucide-react';
+import Sticker from '../components/common/Sticker.jsx';
+import StickerPicker from '../components/common/StickerPicker.jsx';
+import { splitSticker, stickerToken } from '../lib/stickers.js';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import Card from '../components/ui/Card.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -73,15 +76,20 @@ export default function Create() {
   const editing = useAsync(() => getPost(editId), [editId], { enabled: !!editId });
   const original = editing.data;
   const notYours = !!editId && original && original.author_id !== user?.id;
+  const [sticker, setSticker] = useState(null);
+  const [showStickers, setShowStickers] = useState(false);
+  const withSticker = (text) => (sticker && (type === 'post' || type === 'discovery') ? `${text.trimEnd()}\n${stickerToken(sticker.id)}`.trim() : text);
   const scenarios = useAsync(() => listScenarios({ limit: 100 }), [], { enabled: type === 'theory' });
 
   useEffect(() => {
     if (!original || original.author_id !== user?.id) return;
     setType(original.type === 'theory' ? 'post' : original.type);
+    const parts = splitSticker(original.body);
+    setSticker(parts.sticker);
     setForm({
       ...EMPTY,
       title: original.title,
-      body: original.body,
+      body: parts.text,
       category: original.category || '',
       options: original.poll_options || ['', ''],
     });
@@ -138,7 +146,7 @@ export default function Create() {
       if (opts.length < 2) return 'A poll needs at least 2 options.';
       if (new Set(opts.map((o) => o.toLowerCase())).size !== opts.length) return 'Poll options must be different.';
     }
-    if ((type === 'post' || type === 'discovery') && !body && !file && !imageShown) return 'Add some text or an image.';
+    if ((type === 'post' || type === 'discovery') && !body && !file && !imageShown && !sticker) return 'Add some text or an image.';
     return '';
   };
 
@@ -147,13 +155,13 @@ export default function Create() {
       id: 'preview',
       type: type === 'poll' ? 'poll' : type === 'discovery' ? 'discovery' : 'post',
       title: form.title.trim() || 'Your title',
-      body: form.body,
+      body: withSticker(form.body),
       category: form.category,
       image_url: imageShown || null,
       poll_options: form.options.map((o) => o.trim()).filter(Boolean),
       author: { username: profile?.username, avatar_url: profile?.avatar_url },
     }),
-    [type, form, imageShown, profile]
+    [type, form, imageShown, profile, sticker]
   );
 
   const togglePreview = () => {
@@ -176,7 +184,7 @@ export default function Create() {
       if (editId && original) {
         await updatePost(original, {
           title: form.title,
-          body: form.body,
+          body: withSticker(form.body),
           category: form.category,
           imageFile: file,
           removeImage: dropImage && !file,
@@ -199,7 +207,7 @@ export default function Create() {
         toast('Poll published', 'success');
         navigate(`/post/${p.id}`);
       } else {
-        const p = await createPost(user.id, { type, title: form.title, body: form.body, category: form.category, imageFile: file, communityId: community?.id || null });
+        const p = await createPost(user.id, { type, title: form.title, body: withSticker(form.body), category: form.category, imageFile: file, communityId: community?.id || null });
         toast('Published', 'success');
         navigate(`/post/${p.id}`);
       }
@@ -306,6 +314,24 @@ export default function Create() {
               maxLength={type === 'question' ? 2000 : 5000}
               rows={6}
             />
+          )}
+          {(type === 'post' || type === 'discovery') && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-3 flex-wrap">
+                <Button type="button" variant="secondary" size="sm" icon={Smile} onClick={() => setShowStickers((v) => !v)} aria-expanded={showStickers}>
+                  {sticker ? 'Change sticker' : 'Add sticker'}
+                </Button>
+                {sticker && (
+                  <span className="inline-flex items-center gap-2">
+                    <Sticker sticker={sticker} size={64} />
+                    <button type="button" onClick={() => setSticker(null)} aria-label="Remove sticker" className="mv-muted hover:text-rose-500">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </span>
+                )}
+              </div>
+              {showStickers && <StickerPicker onPick={(s) => { setSticker(s); setShowStickers(false); }} />}
+            </div>
           )}
 
           {type === 'poll' && (
