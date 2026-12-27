@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, HelpCircle, UserPlus, Users } from 'lucide-react';
+import { Flame, UserPlus, Users } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import Tabs from '../ui/Tabs.jsx';
 import LoadState from '../common/LoadState.jsx';
 import PostCard from '../social/PostCard.jsx';
-import AskList from '../ask/AskList.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { followingFeed, listRecentPosts } from '../../services/postService.js';
@@ -14,7 +13,6 @@ const KEY = 'mv_feed_tab';
 const TABS = [
   { id: 'trending', label: 'Latest' },
   { id: 'following', label: 'Following' },
-  { id: 'ask', label: 'Just Ask' },
 ];
 
 // Newest posts first, so it is clear when each post was made.
@@ -71,7 +69,7 @@ function Following() {
   );
 }
 
-/** Home feed with three buttons: Trending, Following and Just Ask. */
+/** Home feed with two buttons: Latest and Following. Just Ask has its own page. */
 export default function FeedTabs() {
   const [tab, setTabState] = useState(() => {
     try {
@@ -89,14 +87,10 @@ export default function FeedTabs() {
     <section aria-label="Feed" className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <Tabs tabs={TABS} value={tab} onChange={setTab} className="min-w-0" />
-        {tab === 'ask' && (
-          <Button as={Link} to="/create?type=question" size="sm" icon={HelpCircle} className="shrink-0">Ask</Button>
-        )}
       </div>
       <div className="w-full max-w-3xl">
         {tab === 'trending' && <Latest />}
         {tab === 'following' && <Following />}
-        {tab === 'ask' && <AskList pageSize={10} />}
       </div>
     </section>
   );

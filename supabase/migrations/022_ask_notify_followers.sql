@@ -1,0 +1,2 @@
+create or replace function public.ask_question_notify() returns trigger language plpgsql security definer set search_path = public as $$ declare f record; begin for f in select follower_id from public.follows where following_id = new.author_id loop perform public.push_notification(f.follower_id, new.author_id, 'question', 'ask', new.id, 'askq:' || new.id, false); end loop; return new; end $$;
+create trigger ask_q_notify after insert on public.ask_questions for each row execute function public.ask_question_notify();

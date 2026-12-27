@@ -2,7 +2,7 @@
 export const TOUR = [
   { emoji: '🧠', title: 'Welcome to MINDVERSE', text: 'Games, mysteries, "what if" worlds and quick polls, with friends to chat with. Not a boring study app. It is fun first, and you learn without noticing!' },
   { emoji: '🔭', title: 'Explore', text: 'Home shows posts from the community. Discovery has amazing facts and topics. Use the search icon to find people, posts and topics.' },
-  { emoji: '❓', title: 'Just Ask', text: 'Got a doubt or a curious question? Ask it and other people from the community answer. You pick the Best answer. Home also has Latest, Following and Just Ask tabs.' },
+  { emoji: '❓', title: 'Just Ask', text: 'Got a doubt or a curious question? Ask it and other people from the community answer. You pick the Best answer. Home has Latest and Following tabs.' },
   { emoji: '🕵️', title: 'Mystery Zone and Brain Arena', text: 'Solve mysteries with clues and hints. Play quizzes in Brain Arena to earn XP, level up and unlock achievements.' },
   { emoji: '💬', title: 'Talk and share', text: 'Create posts, polls and theories with the + Create button. Join communities. Send private messages with replies, reactions and stickers.' },
   { emoji: '🔒', title: 'You are in control', text: 'In Settings you can pick your language and theme, choose who can message you, and hide your online status. Need help later? Open "How it works" from the menu.' },

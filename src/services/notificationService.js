@@ -128,6 +128,7 @@ export function describe(n) {
         ? `${who} approved your request to join a community`
         : `${who} wants to join your community`;
     default:
+      if (n.target_type === 'ask') return `${who} asked a question in Just Ask`;
       if (n.target_type === 'question') return 'The status of your What If question changed';
       if (n.target_type === 'scenario') return 'Your question became an Official Discovery. +100 XP';
       return 'Update from MINDVERSE';
