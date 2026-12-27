@@ -1,0 +1,1 @@
+create table if not exists public.challenge_votes (user_id uuid not null references public.profiles(id) on delete cascade, day_num int not null, choice smallint not null check (choice in (0, 1)), created_at timestamptz not null default now(), primary key (user_id, day_num));

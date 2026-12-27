@@ -5,6 +5,7 @@ import Badge from '../components/ui/Badge.jsx';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
 import XPBar from '../components/brain/XPBar.jsx';
+import TodayChallenge from '../components/home/TodayChallenge.jsx';
 import DailyMissions from '../components/brain/DailyMissions.jsx';
 import LoadState from '../components/common/LoadState.jsx';
 import DiscoveryCard from '../components/discovery/DiscoveryCard.jsx';
@@ -50,15 +51,15 @@ function Hero() {
           <h1 className="text-2xl font-bold mb-1">
             Welcome back, <span className="text-gradient">@{profile?.username}</span>
           </h1>
-          <p className="mv-muted text-sm mb-4">What will you explore today?</p>
+          <p className="mv-muted text-sm mb-4">What will you play today?</p>
           <XPBar xp={xp.data?.total_xp ?? 0} />
         </>
       ) : (
         <>
           <h1 className="text-3xl font-bold mb-2">
-            <span className="text-gradient">Think Beyond. Explore Everything.</span>
+            <span className="text-gradient">Think, play and have fun.</span>
           </h1>
-          <p className="mv-muted mb-4 max-w-xl">Explore hypothetical worlds, solve mysteries, train your brain and discover knowledge with a curious community.</p>
+          <p className="mv-muted mb-4 max-w-xl">Games, mysteries, what-ifs and quick polls, with friends to chat with. Jump in and play!</p>
           <div className="flex gap-2">
             <Button as={Link} to="/signup">
               Join MINDVERSE
@@ -143,6 +144,7 @@ export default function Home() {
   return (
     <div className="space-y-8">
       <Hero />
+      <TodayChallenge />
 
       {/* The feed comes first: only posts. */}
       <Section icon={MessageSquare} title="Recent from the community">

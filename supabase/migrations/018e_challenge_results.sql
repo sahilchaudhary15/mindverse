@@ -1,0 +1,1 @@
+create or replace function public.challenge_results(p_day int) returns table(choice smallint, votes bigint) language sql stable security definer set search_path = public as $$ select choice, count(*) from public.challenge_votes where day_num = p_day group by choice $$;
