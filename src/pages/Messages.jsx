@@ -163,6 +163,8 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
 
   const [showStickers, setShowStickers] = useState(false);
   const [recording, setRecording] = useState(false);
+  const taRef = useRef(null);
+  useEffect(() => { if (!body && taRef.current) taRef.current.style.height = 'auto'; }, [body]);
   const sendVoice = async ({ blob, type, secs }) => {
     if (sending) return;
     setSending(true);
@@ -410,25 +412,26 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
           </div>
         )}
         {showStickers && !editing && <StickerPicker onPick={sendSticker} />}
-        <div className="flex items-end gap-2">
+        <div className="flex items-end gap-1.5">
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={pickFile} />
-          {!editing && !recording && <Button type="button" variant="secondary" aria-label="Stickers" icon={Smile} onClick={() => setShowStickers((v) => !v)} />}
-          {!editing && !recording && <Button type="button" variant="secondary" aria-label="Attach image" icon={ImagePlus} onClick={() => fileRef.current?.click()} />}
+          {!editing && !recording && <Button type="button" variant="ghost" className="!px-2" aria-label="Stickers" icon={Smile} onClick={() => setShowStickers((v) => !v)} />}
+          {!editing && !recording && <Button type="button" variant="ghost" className="!px-2" aria-label="Attach image" icon={ImagePlus} onClick={() => fileRef.current?.click()} />}
           {!editing && <VoiceRecorder disabled={sending} onSend={sendVoice} onRecordingChange={setRecording} />}
           {!recording && <textarea
+            ref={taRef}
             value={body}
-            onChange={(e) => { setBody(e.target.value); notify(e.target.value.length > 0); }}
+            onChange={(e) => { setBody(e.target.value); notify(e.target.value.length > 0); e.target.style.height = 'auto'; e.target.style.height = `${Math.min(e.target.scrollHeight, 128)}px`; }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) send(e);
             }}
             rows={1}
             maxLength={2000}
-            placeholder="Write a message…"
+            placeholder="Message…"
             aria-label="Message"
             onFocus={() => setTimeout(() => endRef.current?.scrollIntoView({ block: 'end' }), 350)}
-            className="flex-1 min-w-0 w-full mv-surface rounded-xl px-3 py-2.5 text-sm resize-none max-h-32 focus:border-brand-purple"
+            className="flex-1 min-w-0 w-full mv-surface rounded-xl px-3 py-2.5 text-base leading-snug resize-none min-h-[44px] max-h-32 focus:border-brand-purple"
           />}
-          {!recording && <Button type="submit" icon={Send} disabled={sending || (!body.trim() && !file)} aria-label="Send" />}
+          {!recording && <Button type="submit" icon={Send} className="!px-3" disabled={sending || (!body.trim() && !file)} aria-label="Send" />}
         </div>
       </form>
     </div>

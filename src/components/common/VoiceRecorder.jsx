@@ -82,7 +82,7 @@ export default function VoiceRecorder({ disabled, onSend, onRecordingChange }) {
 
   if (!canRecordVoice()) return null;
   if (!recording) {
-    return <Button type="button" variant="secondary" aria-label="Record voice note" icon={Mic} disabled={disabled} onClick={start} />;
+    return <Button type="button" variant="ghost" className="!px-2" aria-label="Record voice note" icon={Mic} disabled={disabled} onClick={start} />;
   }
   return (
     <div className="flex items-center gap-2 flex-1 min-w-0 mv-surface rounded-xl px-3 py-1.5">
