@@ -8,21 +8,33 @@ import PostCard from '../social/PostCard.jsx';
 import AskList from '../ask/AskList.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
-import { followingFeed, trendingFeed } from '../../services/postService.js';
+import { followingFeed, listRecentPosts } from '../../services/postService.js';
 
 const KEY = 'mv_feed_tab';
 const TABS = [
-  { id: 'trending', label: 'Trending' },
+  { id: 'trending', label: 'Latest' },
   { id: 'following', label: 'Following' },
   { id: 'ask', label: 'Just Ask' },
 ];
 
-function Trending() {
-  const state = useAsync(() => trendingFeed(20), []);
+// Newest posts first, so it is clear when each post was made.
+function Latest() {
+  const [count, setCount] = useState(10);
+  const state = useAsync(() => listRecentPosts(count), [count]);
+  const shown = state.data ? { ...state, loading: false } : state;
   return (
-    <LoadState state={state} rows={3} skeletonClass="h-48" isEmpty={(d) => d.length === 0}
-      empty={{ icon: Flame, title: 'Nothing trending yet', text: 'Posts that get likes and comments will show up here.', action: <Link to="/create" className="text-brand-purple text-sm font-medium">Create a post</Link> }}>
-      {(posts) => <div className="space-y-5">{posts.map((p) => <PostCard key={p.id} post={p} />)}</div>}
+    <LoadState state={shown} rows={3} skeletonClass="h-48" isEmpty={(d) => d.length === 0}
+      empty={{ icon: Flame, title: 'No posts yet', text: 'Be the first to share something.', action: <Link to="/create" className="text-brand-purple text-sm font-medium">Create a post</Link> }}>
+      {(posts) => (
+        <div className="space-y-5">
+          {posts.map((p) => <PostCard key={p.id} post={p} />)}
+          {posts.length >= count && (
+            <div className="text-center">
+              <Button variant="secondary" onClick={() => setCount((n) => n + 10)} disabled={state.loading}>Load more</Button>
+            </div>
+          )}
+        </div>
+      )}
     </LoadState>
   );
 }
@@ -82,7 +94,7 @@ export default function FeedTabs() {
         )}
       </div>
       <div className="w-full max-w-3xl">
-        {tab === 'trending' && <Trending />}
+        {tab === 'trending' && <Latest />}
         {tab === 'following' && <Following />}
         {tab === 'ask' && <AskList pageSize={10} />}
       </div>
