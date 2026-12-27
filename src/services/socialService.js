@@ -156,6 +156,8 @@ export async function resolveNotificationLink(n) {
       return n.actor?.username ? `/u/${n.actor.username}` : '/';
     case 'post':
       return `/post/${n.target_id}`;
+    case 'ask':
+      return `/ask/${n.target_id}`;
     case 'question':
       return '/what-if';
     case 'scenario':

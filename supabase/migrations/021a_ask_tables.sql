@@ -1,0 +1,10 @@
+create table if not exists public.ask_questions (id uuid primary key default gen_random_uuid(), author_id uuid not null references public.profiles(id) on delete cascade, title text not null check (char_length(title) between 10 and 200), body text check (body is null or char_length(body) <= 2000), category text not null default 'general' check (char_length(category) between 2 and 30), accepted_answer_id uuid, answers_count int not null default 0, is_hidden boolean not null default false, created_at timestamptz not null default now());
+create table if not exists public.ask_answers (id uuid primary key default gen_random_uuid(), question_id uuid not null references public.ask_questions(id) on delete cascade, author_id uuid not null references public.profiles(id) on delete cascade, body text not null check (char_length(body) between 2 and 3000), vote_count int not null default 0, is_hidden boolean not null default false, created_at timestamptz not null default now());
+create table if not exists public.ask_votes (user_id uuid not null references public.profiles(id) on delete cascade, answer_id uuid not null references public.ask_answers(id) on delete cascade, created_at timestamptz not null default now(), primary key (user_id, answer_id));
+alter table public.ask_questions add constraint ask_accepted_fk foreign key (accepted_answer_id) references public.ask_answers(id) on delete set null;
+create index if not exists ask_q_created_idx on public.ask_questions (created_at desc);
+create index if not exists ask_q_cat_idx on public.ask_questions (category, created_at desc);
+create index if not exists ask_a_q_idx on public.ask_answers (question_id, vote_count desc, created_at);
+alter table public.ask_questions enable row level security;
+alter table public.ask_answers enable row level security;
+alter table public.ask_votes enable row level security;

@@ -1,11 +1,11 @@
 import {
-  Home, Search, Orbit, Puzzle, Brain, PlusSquare, User, Bell, Bookmark, Shield, Users, MessageSquare, Settings, BookOpen, MessageSquareHeart, CircleHelp,
+  Home, Search, HelpCircle, Puzzle, Brain, PlusSquare, User, Bell, Bookmark, Shield, Users, MessageSquare, Settings, BookOpen, MessageSquareHeart, CircleHelp,
 } from 'lucide-react';
 
 export const MAIN_NAV = [
   { to: '/', label: 'Home', icon: Home, end: true },
   { to: '/discovery', label: 'Discovery', icon: Search },
-  { to: '/what-if', label: 'What If Universe', short: 'What If', icon: Orbit },
+  { to: '/ask', label: 'Just Ask', short: 'Ask', icon: HelpCircle },
   { to: '/mysteries', label: 'Mystery Zone', short: 'Mystery', icon: Puzzle },
   { to: '/brain-arena', label: 'Brain Arena', short: 'Arena', icon: Brain },
   { to: '/communities', label: 'Communities', short: 'Groups', icon: Users },

@@ -105,3 +105,26 @@ export async function votePoll(userId, postId, optionIndex) {
 }
 
 export const trendingPosts = (limit = 5) => unwrap(supabase.rpc('trending_posts', { p_limit: limit }));
+
+/** Full posts for a list of ids, kept in the order given. */
+export async function getPostsByIds(ids) {
+  if (!ids.length) return [];
+  const rows = await unwrap(supabase.from('posts').select(SELECT).in('id', ids));
+  const byId = new Map(rows.map((p) => [p.id, p]));
+  return ids.map((id) => byId.get(id)).filter(Boolean);
+}
+
+/** Trending posts as full cards (the RPC only returns summaries). */
+export async function trendingFeed(limit = 20) {
+  const rows = await trendingPosts(limit);
+  return getPostsByIds(rows.map((r) => r.id));
+}
+
+/** Newest posts from the people `userId` follows. */
+export async function followingFeed(userId, limit = 10) {
+  const follows = await unwrap(supabase.from('follows').select('following_id').eq('follower_id', userId).limit(1000));
+  const ids = follows.map((f) => f.following_id);
+  if (!ids.length) return { ids, posts: [] };
+  const posts = await unwrap(supabase.from('posts').select(SELECT).in('author_id', ids).order('created_at', { ascending: false }).limit(limit));
+  return { ids, posts };
+}

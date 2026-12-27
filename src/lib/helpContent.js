@@ -2,7 +2,7 @@
 export const TOUR = [
   { emoji: '🧠', title: 'Welcome to MINDVERSE', text: 'Games, mysteries, "what if" worlds and quick polls, with friends to chat with. Not a boring study app. It is fun first, and you learn without noticing!' },
   { emoji: '🔭', title: 'Explore', text: 'Home shows posts from the community. Discovery has amazing facts and topics. Use the search icon to find people, posts and topics.' },
-  { emoji: '🌌', title: 'What If Universe', text: 'Read "what if" scenarios and follow different paths to see how things could turn out. You can also ask your own What If question.' },
+  { emoji: '❓', title: 'Just Ask', text: 'Got a doubt or a curious question? Ask it and other people from the community answer. You pick the Best answer. Home also has Trending, Following and Just Ask tabs.' },
   { emoji: '🕵️', title: 'Mystery Zone and Brain Arena', text: 'Solve mysteries with clues and hints. Play quizzes in Brain Arena to earn XP, level up and unlock achievements.' },
   { emoji: '💬', title: 'Talk and share', text: 'Create posts, polls and theories with the + Create button. Join communities. Send private messages with replies, reactions and stickers.' },
   { emoji: '🔒', title: 'You are in control', text: 'In Settings you can pick your language and theme, choose who can message you, and hide your online status. Need help later? Open "How it works" from the menu.' },
@@ -22,7 +22,7 @@ export const GUIDE = [
   {
     id: 'create', emoji: '✍️', title: 'Creating content',
     what: 'The Create button lets you post in several ways.',
-    steps: ['Post: share a thought or an image.', 'Poll: ask people to vote.', 'What If question: send an idea to the team to become a scenario.', 'Theory: share a hypothesis or fiction. It is always labelled honestly.', 'Discovery: share an interesting fact with a category.'],
+    steps: ['Post: share a thought or an image.', 'Poll: ask people to vote.', 'Just Ask: ask any question and let the community answer.', 'Theory: share a hypothesis or fiction. It is always labelled honestly.', 'Discovery: share an interesting fact with a category.'],
   },
   {
     id: 'discovery', emoji: '🔎', title: 'Discovery',
@@ -30,9 +30,9 @@ export const GUIDE = [
     steps: ['Open a category to browse.', 'Tap a discovery to read it fully.', 'Save the ones you like to read again later.'],
   },
   {
-    id: 'whatif', emoji: '🌌', title: 'What If Universe',
-    what: 'Scenarios that start with "What if...?" and branch into different paths.',
-    steps: ['Open a scenario and read the starting idea.', 'Choose a path to see where it leads.', 'Open the Multiverse map to see all paths together.', 'Ask your own What If question from Create. The team may turn it into a scenario.'],
+    id: 'ask', emoji: '❓', title: 'Just Ask',
+    what: 'Ask anything. People from the community answer.',
+    steps: ['Tap Ask a question, or use + Create then Just Ask.', 'Open a question to read the answers. Upvote the useful ones.', 'If you asked it, tap Best answer on the one that helped. The writer earns XP.', 'Old What If scenarios are still in Discovery under Featured What Ifs.'],
   },
   {
     id: 'mystery', emoji: '🕵️', title: 'Mystery Zone',

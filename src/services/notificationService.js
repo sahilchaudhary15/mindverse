@@ -113,6 +113,7 @@ export function describe(n) {
     case 'like':
       return `${who} liked your ${{ comment: 'comment', theory: 'theory' }[n.target_type] || 'post'}`;
     case 'comment':
+      if (n.target_type === 'ask') return String(n.dedupe_key || '').startsWith('askbest') ? `${who} chose your answer as Best answer. +20 XP` : `${who} answered your question`;
       return `${who} commented on your ${n.target_type === 'theory' ? 'theory' : 'content'}`;
     case 'reply':
       return `${who} replied to your comment`;

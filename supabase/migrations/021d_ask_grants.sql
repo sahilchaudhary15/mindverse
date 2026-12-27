@@ -1,0 +1,10 @@
+grant select on public.ask_questions, public.ask_answers to anon, authenticated;
+grant insert, delete on public.ask_questions, public.ask_answers to authenticated;
+grant update (is_hidden) on public.ask_questions, public.ask_answers to authenticated;
+grant select on public.ask_votes to authenticated;
+revoke all on function public.vote_answer(uuid) from public, anon;
+revoke all on function public.accept_answer(uuid) from public, anon;
+grant execute on function public.vote_answer(uuid) to authenticated;
+grant execute on function public.accept_answer(uuid) to authenticated;
+alter table public.reports drop constraint if exists reports_target_type_check;
+alter table public.reports add constraint reports_target_type_check check (target_type in ('post', 'comment', 'theory', 'profile', 'scenario', 'mystery', 'community', 'message', 'ask', 'answer'));

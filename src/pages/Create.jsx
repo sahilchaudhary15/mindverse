@@ -13,33 +13,34 @@ import Tabs from '../components/ui/Tabs.jsx';
 import { Input, Select, Textarea } from '../components/ui/Input.jsx';
 import PostCard from '../components/social/PostCard.jsx';
 import { ContentBadge } from '../components/common/ContentBadge.jsx';
-import { categoryName } from '../components/whatif/ScenarioCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useAsync } from '../hooks/useAsync.js';
 import { friendlyError } from '../lib/api.js';
-import { DISCOVERY_CATEGORIES, WHATIF_CATEGORIES } from '../lib/constants.js';
+import { DISCOVERY_CATEGORIES } from '../lib/constants.js';
 import { createPoll, createPost, getPost, updatePost } from '../services/postService.js';
 import { validateImage } from '../services/storageService.js';
-import { addTheory, listScenarios, submitQuestion } from '../services/whatIfService.js';
+import { addTheory, listScenarios } from '../services/whatIfService.js';
+import { createQuestion } from '../services/askService.js';
+import { ASK_CATEGORIES, askCategoryName } from '../lib/askCategories.js';
 import { getCommunityPreview, getMyMembership } from '../services/communityService.js';
 
 const TYPES = [
   { id: 'post', label: 'Post' },
   { id: 'poll', label: 'Poll' },
-  { id: 'question', label: 'What If question' },
+  { id: 'question', label: 'Just Ask' },
   { id: 'theory', label: 'Theory' },
   { id: 'discovery', label: 'Discovery' },
 ];
 const HELP = {
   post: 'Share a thought or an image with the community.',
   poll: 'Ask a question and let people vote (2 to 6 options).',
-  question: 'Ask a What If. Admins review questions and the best ones become Official Discoveries.',
+  question: 'Ask anything. People from the community will answer, and you pick the best answer.',
   theory: 'Add your own explanation to an existing scenario. Theories are always labelled as unverified.',
   discovery: 'Share something interesting you learned. Say where it comes from.',
 };
 
-const EMPTY = { title: '', body: '', category: '', options: ['', ''], scenarioId: '', theoryType: 'hypothesis', whatIfCategory: 'space' };
+const EMPTY = { title: '', body: '', category: '', options: ['', ''], scenarioId: '', theoryType: 'hypothesis', whatIfCategory: 'general' };
 
 export default function Create() {
   const { user, profile, isBanned } = useAuth();
@@ -194,9 +195,9 @@ export default function Create() {
       } else if (inCommunity && !community?.canPost) {
         throw new Error('You need to be a member of this community to post.');
       } else if (type === 'question') {
-        await submitQuestion(user.id, { question: form.title, details: form.body, category: form.whatIfCategory });
-        toast('Question submitted for review', 'success');
-        navigate('/what-if');
+        const q = await createQuestion(user.id, { title: form.title, body: form.body, category: form.whatIfCategory });
+        toast('Question posted', 'success');
+        navigate(`/ask/${q.id}`);
       } else if (type === 'theory' && !inCommunity) {
         await addTheory(user.id, form.scenarioId, { body: form.body, content_type: form.theoryType });
         const s = scenarios.data?.find((x) => x.id === form.scenarioId);
@@ -297,12 +298,12 @@ export default function Create() {
 
           {(type !== 'theory' || inCommunity) && (
             <Input
-              label={type === 'question' ? 'Your What If question' : type === 'poll' ? 'Poll question' : 'Title'}
+              label={type === 'question' ? 'Your question' : type === 'poll' ? 'Poll question' : 'Title'}
               name="title"
               value={form.title}
               onChange={set('title')}
               maxLength={type === 'question' ? 300 : 150}
-              placeholder={type === 'question' ? 'What if…' : undefined}
+              placeholder={type === 'question' ? 'Ask anything…' : undefined}
             />
           )}
           {(type !== 'theory' || inCommunity) && (
@@ -372,7 +373,7 @@ export default function Create() {
               name="whatIfCategory"
               value={form.whatIfCategory}
               onChange={set('whatIfCategory')}
-              options={WHATIF_CATEGORIES.map((c) => ({ value: c.id, label: c.label }))}
+              options={ASK_CATEGORIES.map((c) => ({ value: c.id, label: c.label }))}
             />
           ) : (
             (type !== 'theory' || inCommunity) && (
@@ -411,8 +412,7 @@ export default function Create() {
               {type === 'question' ? (
                 <Card className="mv-surface-2">
                   <div className="flex gap-1.5 mb-2">
-                    <Badge tone="neutral">Pending</Badge>
-                    <Badge tone="blue">{categoryName(form.whatIfCategory)}</Badge>
+                    <Badge tone="blue">{askCategoryName(form.whatIfCategory)}</Badge>
                   </div>
                   <p className="font-semibold">{form.title}</p>
                   {form.body && <p className="text-sm mv-muted mt-1 whitespace-pre-wrap">{form.body}</p>}
@@ -435,7 +435,7 @@ export default function Create() {
               {showPreview ? 'Hide preview' : 'Preview'}
             </Button>
             <Button type="submit" size="lg" disabled={busy || isBanned}>
-              {busy ? 'Saving…' : editId ? 'Save changes' : type === 'question' ? 'Submit question' : 'Publish'}
+              {busy ? 'Saving…' : editId ? 'Save changes' : type === 'question' ? 'Post question' : 'Publish'}
             </Button>
           </div>
         </form>

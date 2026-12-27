@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Brain, Flame, MessageSquare, Orbit, Puzzle, Sparkles } from 'lucide-react';
+import { ArrowRight, Brain, Flame, Orbit, Puzzle, Sparkles } from 'lucide-react';
 import Badge from '../components/ui/Badge.jsx';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
 import XPBar from '../components/brain/XPBar.jsx';
+import FeedTabs from '../components/home/FeedTabs.jsx';
 import TodayChallenge from '../components/home/TodayChallenge.jsx';
 import DailyMissions from '../components/brain/DailyMissions.jsx';
 import LoadState from '../components/common/LoadState.jsx';
@@ -20,7 +20,7 @@ import { DISCOVERY_CATS, personalizedDiscoveries, trendingDiscoveries } from '..
 import { fetchXp } from '../services/profileService.js';
 import { listMyProgress, listMysteries } from '../services/mysteryService.js';
 import { listQuizzes, pickDailyQuiz } from '../services/quizService.js';
-import { listRecentPosts, trendingPosts } from '../services/postService.js';
+import { trendingPosts } from '../services/postService.js';
 import { listScenarios } from '../services/whatIfService.js';
 
 function Section({ icon: Icon, title, to, children }) {
@@ -59,12 +59,12 @@ function Hero() {
           <h1 className="text-3xl font-bold mb-2">
             <span className="text-gradient">Think, play and have fun.</span>
           </h1>
-          <p className="mv-muted mb-4 max-w-xl">Games, mysteries, what-ifs and quick polls, with friends to chat with. Jump in and play!</p>
+          <p className="mv-muted mb-4 max-w-xl">Games, mysteries, questions and quick polls, with friends to chat with. Jump in and play!</p>
           <div className="flex gap-2">
             <Button as={Link} to="/signup">
               Join MINDVERSE
             </Button>
-            <Button as={Link} to="/what-if" variant="secondary">
+            <Button as={Link} to="/ask" variant="secondary">
               Start exploring
             </Button>
           </div>
@@ -137,34 +137,14 @@ export default function Home() {
   const cats = [...DISCOVERY_CATS].sort((x, y) => Number(picked.includes(y.id)) - Number(picked.includes(x.id)));
   const featured = useAsync(() => listScenarios({ featuredOnly: true, limit: 3 }), []);
   const trending = useAsync(() => trendingPosts(5), []);
-  const [count, setCount] = useState(10);
-  const recent = useAsync(() => listRecentPosts(count), [count]);
-  const shown = recent.data || [];
 
   return (
     <div className="space-y-8">
       <Hero />
       <TodayChallenge />
 
-      {/* The feed comes first: only posts. */}
-      <Section icon={MessageSquare} title="Recent from the community">
-        <LoadState state={recent.data ? { ...recent, loading: false } : recent} rows={3} isEmpty={(d) => d.length === 0} empty={{ icon: MessageSquare, title: 'No posts yet', text: 'Be the first to share something.', action: <Link to="/create" className="text-brand-purple text-sm font-medium">Create a post</Link> }}>
-          {(posts) => (
-            <div className="space-y-4 max-w-2xl">
-              {posts.map((p) => (
-                <PostCard key={p.id} post={p} />
-              ))}
-              {posts.length >= count && (
-                <div className="text-center">
-                  <Button variant="secondary" onClick={() => setCount((n) => n + 10)} disabled={recent.loading}>
-                    Load more
-                  </Button>
-                </div>
-              )}
-            </div>
-          )}
-        </LoadState>
-      </Section>
+      {/* The feed comes first: Trending, Following and Just Ask. */}
+      <FeedTabs />
 
       {/* Everything else sits below the feed. */}
       <div className="border-t mv-border pt-6 space-y-8">

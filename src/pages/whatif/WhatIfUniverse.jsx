@@ -181,7 +181,7 @@ function MyQuestions() {
           text: 'Ask the universe something. Approved questions can become Official Discoveries.',
           action: (
             <Link to="/create?type=question" className="text-brand-purple text-sm font-medium">
-              Ask a What If question
+              Ask a question
             </Link>
           ),
         }}
@@ -239,7 +239,7 @@ function MyQuestions() {
 function CommunityQuestions() {
   const state = useAsync(() => listCommunityQuestions(50), []);
   return (
-    <LoadState state={state} rows={3} isEmpty={(d) => d.length === 0} empty={{ icon: HelpCircle, title: 'No community questions yet', text: 'Ask a What If. Once the team approves it, it shows up here for everyone.' }}>
+    <LoadState state={state} rows={3} isEmpty={(d) => d.length === 0} empty={{ icon: HelpCircle, title: 'No community questions yet', text: 'Questions the team approved show up here.' }}>
       {(items) => (
         <ul className="space-y-3">
           {items.map((q) => (
@@ -282,7 +282,7 @@ export default function WhatIfUniverse() {
               Multiverse Map
             </Button>
             <Button as={Link} to="/create?type=question" icon={HelpCircle}>
-              Ask a What If
+              Ask a question
             </Button>
           </div>
         }

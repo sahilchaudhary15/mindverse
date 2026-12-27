@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Flame, Search, Sparkles, Star } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Flame, Orbit, Search, Sparkles, Star } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import Tabs from '../../components/ui/Tabs.jsx';
 import LoadState from '../../components/common/LoadState.jsx';
@@ -68,6 +68,14 @@ export default function Discovery() {
         onChange={setCategory}
         tabs={[{ id: '', label: 'All' }, ...DISCOVERY_CATS]}
       />
+
+      <Link to="/what-if" className="mv-surface rounded-2xl p-4 mb-6 flex items-center gap-3 hover:border-brand-purple">
+        <span className="rounded-xl bg-brand-gradient p-2 text-white"><Orbit className="w-5 h-5" /></span>
+        <span className="min-w-0">
+          <span className="block font-semibold">Featured What Ifs</span>
+          <span className="block text-sm mv-muted">Read "what if" scenarios and follow the different paths.</span>
+        </span>
+      </Link>
 
       {browsing && featured.data?.length > 0 && (
         <section className="mb-8" aria-label="Featured discoveries">

@@ -32,6 +32,8 @@ import MysteryZone from './pages/mystery/MysteryZone.jsx';
 import MultiverseMap from './pages/whatif/MultiverseMap.jsx';
 import PathPage from './pages/whatif/PathPage.jsx';
 import ScenarioDetail from './pages/whatif/ScenarioDetail.jsx';
+import AskHome from './pages/ask/AskHome.jsx';
+import AskDetail from './pages/ask/AskDetail.jsx';
 import WhatIfUniverse from './pages/whatif/WhatIfUniverse.jsx';
 
 const guard = (el) => <ProtectedRoute>{el}</ProtectedRoute>;
@@ -51,6 +53,8 @@ export default function App() {
         <Route path="discovery" element={<Discovery />} />
         <Route path="discovery/:slug" element={<DiscoveryDetail />} />
 
+        <Route path="ask" element={<AskHome />} />
+        <Route path="ask/:id" element={<AskDetail />} />
         <Route path="what-if" element={<WhatIfUniverse />} />
         <Route path="what-if/map" element={<MultiverseMap />} />
         <Route path="what-if/:slug" element={<ScenarioDetail />} />
