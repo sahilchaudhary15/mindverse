@@ -4,6 +4,7 @@ import Sidebar from './Sidebar.jsx';
 import TopBar from './TopBar.jsx';
 import BottomNav from './BottomNav.jsx';
 import ErrorBoundary from '../common/ErrorBoundary.jsx';
+import WelcomeTour from '../common/WelcomeTour.jsx';
 
 export default function AppShell() {
   const { pathname } = useLocation();
@@ -23,6 +24,7 @@ export default function AppShell() {
         </main>
       </div>
       <BottomNav />
+      <WelcomeTour />
     </div>
   );
 }

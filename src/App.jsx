@@ -7,6 +7,7 @@ import Create from './pages/Create.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
 import Guidelines from './pages/Guidelines.jsx';
 import Feedback from './pages/Feedback.jsx';
+import Help from './pages/Help.jsx';
 import { PrivacyPolicy, TermsOfService } from './pages/Legal.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
@@ -67,6 +68,7 @@ export default function App() {
 
         <Route path="search" element={<Search />} />
         <Route path="guidelines" element={<Guidelines />} />
+        <Route path="help" element={<Help />} />
         <Route path="feedback" element={guard(<Feedback />)} />
         <Route path="privacy" element={<PrivacyPolicy />} />
         <Route path="terms" element={<TermsOfService />} />
