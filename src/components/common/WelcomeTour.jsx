@@ -7,14 +7,13 @@ import { TOUR } from '../../lib/helpContent.js';
 const KEY = 'mv_tour_done';
 export const openTour = () => window.dispatchEvent(new Event('mv-open-tour'));
 
-/** First-run walkthrough. Shows once per device after sign-in, and can be replayed from Help. */
+/** First-run walkthrough. Shows once per device (also before login), and can be replayed from Help. */
 export default function WelcomeTour() {
   const { isAuthed } = useAuth();
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
 
   useEffect(() => {
-    if (!isAuthed) return undefined;
     let seen = false;
     try {
       seen = localStorage.getItem(KEY) === '1';
@@ -28,7 +27,7 @@ export default function WelcomeTour() {
       clearTimeout(t);
       window.removeEventListener('mv-open-tour', reopen);
     };
-  }, [isAuthed]);
+  }, []);
 
   const close = () => {
     setOpen(false);
@@ -51,7 +50,7 @@ export default function WelcomeTour() {
           <div className="flex gap-2">
             {i > 0 && <Button variant="secondary" onClick={() => setI(i - 1)}>Back</Button>}
             {last ? (
-              <Link to="/help" onClick={close}><Button>See full guide</Button></Link>
+              <Link to={isAuthed ? '/help' : '/signup'} onClick={close}><Button>{isAuthed ? 'See full guide' : 'Create account'}</Button></Link>
             ) : (
               <Button onClick={() => setI(i + 1)}>Next</Button>
             )}
