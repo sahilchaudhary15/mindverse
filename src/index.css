@@ -47,6 +47,7 @@
     max-width: 100%;
   }
   body {
+    touch-action: pan-x pan-y;
     overflow-x: hidden;
     max-width: 100%;
     @apply font-sans antialiased;
