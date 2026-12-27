@@ -150,7 +150,7 @@ export default function Profile() {
             <p className="text-sm mv-muted mt-1 break-words">{profile.bio || 'No bio yet.'}</p>
             <p className="text-xs mv-muted mt-1">Joined {timeAgo(profile.created_at)}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             {isOwn && (
               <Button variant="secondary" icon={Pencil} onClick={() => setEditing(true)}>
                 Edit profile
