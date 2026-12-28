@@ -476,7 +476,13 @@ function QuizEditForm({ quiz, onClose, onDone }) {
     setError('');
     try {
       await admin.updateQuizQuestions(quiz.id, list);
-      toast('Quiz updated', 'success');
+      // The quiz is different now, so old scores no longer apply: players start fresh on it.
+      try {
+        await admin.resetQuizAttempts(quiz.id);
+        toast('Quiz updated. Old scores were cleared.', 'success');
+      } catch {
+        toast('Quiz updated, but old scores could not be cleared. Run the reset SQL once.', 'error');
+      }
       onDone();
     } catch (err) {
       setError(friendlyError(err));
@@ -488,7 +494,7 @@ function QuizEditForm({ quiz, onClose, onDone }) {
     <Modal open onClose={onClose} title="Edit questions">
       <div className="mb-3 rounded-xl mv-surface-2 px-3 py-2 text-sm">
         <p className="font-semibold">{quiz.title}</p>
-        <p className="text-xs mv-muted">{quiz.kind} · {quiz.difficulty} · {quiz.xp_reward} XP. Title and type stay the same.</p>
+        <p className="text-xs mv-muted">{quiz.kind} · {quiz.difficulty} · {quiz.xp_reward} XP. Title and type stay the same. Saving clears players' old scores for this quiz.</p>
       </div>
       <LoadState state={load} rows={2}>
         {() => (

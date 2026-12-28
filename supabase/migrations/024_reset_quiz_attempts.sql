@@ -1,0 +1,3 @@
+create or replace function public.reset_quiz_attempts(p_quiz uuid) returns void language plpgsql security definer set search_path = public as $$ begin if not public.is_content_editor() then raise exception 'Not allowed' using errcode = '42501'; end if; delete from public.quiz_attempts where quiz_id = p_quiz; delete from public.quiz_sessions where quiz_id = p_quiz; if to_regclass('public.quiz_locked') is not null then execute 'delete from public.quiz_locked where quiz_id = $1' using p_quiz; end if; end $$;
+revoke all on function public.reset_quiz_attempts(uuid) from public, anon;
+grant execute on function public.reset_quiz_attempts(uuid) to authenticated;

@@ -270,6 +270,9 @@ export async function createQuiz(adminId, { title, kind, difficulty, xp, questio
   return quiz;
 }
 
+/** Clears every player's old scores for a quiz (used after its questions change). */
+export const resetQuizAttempts = (quizId) => unwrap(supabase.rpc('reset_quiz_attempts', { p_quiz: quizId }));
+
 /** Everything needed to edit a quiz's questions: [{ id, prompt, options, correct, explanation }]. */
 export async function getQuizForEdit(quizId) {
   const qs = await unwrap(supabase.from('quiz_questions').select('id, prompt, options, sort_order').eq('quiz_id', quizId).order('sort_order'));
