@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Ban, Check, Eye, EyeOff, Megaphone, Plus, RotateCcw, Trash2, Users } from 'lucide-react';
+import { Ban, Check, Eye, EyeOff, Megaphone, Pencil, Plus, RotateCcw, Trash2, Users } from 'lucide-react';
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
@@ -461,10 +461,70 @@ function QuizForm({ onClose, onDone }) {
   );
 }
 
+function QuizEditForm({ quiz, onClose, onDone }) {
+  const toast = useToast();
+  const load = useAsync(() => admin.getQuizForEdit(quiz.id), [quiz.id]);
+  const [qs, setQs] = useState(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const list = qs || load.data;
+  const blank = () => ({ prompt: '', options: ['', '', '', ''], correct: 0, explanation: '' });
+  const setQ = (i, patch) => setQs((list || []).map((q, k) => (k === i ? { ...q, ...patch } : q)));
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await admin.updateQuizQuestions(quiz.id, list);
+      toast('Quiz updated', 'success');
+      onDone();
+    } catch (err) {
+      setError(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal open onClose={onClose} title="Edit questions">
+      <div className="mb-3 rounded-xl mv-surface-2 px-3 py-2 text-sm">
+        <p className="font-semibold">{quiz.title}</p>
+        <p className="text-xs mv-muted">{quiz.kind} · {quiz.difficulty} · {quiz.xp_reward} XP. Title and type stay the same.</p>
+      </div>
+      <LoadState state={load} rows={2}>
+        {() => (
+          <form onSubmit={submit} className="space-y-3">
+            {(list || []).map((q, i) => (
+              <fieldset key={q.id || i} className="mv-surface-2 rounded-xl p-3 space-y-2">
+                <legend className="text-sm font-medium px-1">Question {i + 1}</legend>
+                <Input name={`p${i}`} aria-label={`Question ${i + 1} prompt`} placeholder="Question" value={q.prompt} onChange={(e) => setQ(i, { prompt: e.target.value })} />
+                {q.options.map((o, k) => (
+                  <div key={k} className="flex items-center gap-2">
+                    <input type="radio" name={`c${i}`} checked={q.correct === k} onChange={() => setQ(i, { correct: k })} aria-label={`Option ${k + 1} is correct`} />
+                    <Input name={`o${i}-${k}`} aria-label={`Option ${k + 1}`} placeholder={`Option ${k + 1}`} value={o} onChange={(e) => setQ(i, { options: q.options.map((x, j) => (j === k ? e.target.value : x)) })} />
+                  </div>
+                ))}
+                <Input name={`e${i}`} aria-label="Explanation" placeholder="Explanation (optional)" value={q.explanation} onChange={(e) => setQ(i, { explanation: e.target.value })} />
+                {list.length > 1 && <button type="button" onClick={() => setQs(list.filter((_, k) => k !== i))} className="text-xs text-rose-500">Remove question</button>}
+              </fieldset>
+            ))}
+            <Button type="button" size="sm" variant="secondary" icon={Plus} onClick={() => setQs([...(list || []), blank()])} disabled={(list || []).length >= 20}>Add question</Button>
+            {error && <p role="alert" className="text-sm text-rose-500">{error}</p>}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+              <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</Button>
+            </div>
+          </form>
+        )}
+      </LoadState>
+    </Modal>
+  );
+}
+
 export function QuizzesTab() {
   const state = useAsync(admin.listQuizzesAdmin, []);
   const { run, busy } = useAction(state.reload);
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState(null);
   return (
     <div className="space-y-4">
       <Button icon={Plus} onClick={() => setCreating(true)}>New quiz</Button>
@@ -479,6 +539,7 @@ export function QuizzesTab() {
                     <p className="text-xs mv-muted">{q.kind} · {q.difficulty} · {q.xp_reward} XP</p>
                   </div>
                   <Badge tone={q.status === 'published' ? 'emerald' : 'neutral'}>{q.status}</Badge>
+                  <Button size="sm" variant="secondary" icon={Pencil} disabled={busy} onClick={() => setEditing(q)}>Edit</Button>
                   <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(() => admin.setQuizStatus(q.id, q.status === 'published' ? 'draft' : 'published'), q.status === 'published' ? 'Moved to draft' : 'Published')}>
                     {q.status === 'published' ? 'Unpublish' : 'Publish'}
                   </Button>
@@ -491,6 +552,7 @@ export function QuizzesTab() {
           </ul>
         )}
       </LoadState>
+      {editing && <QuizEditForm quiz={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); state.reload(); }} />}
       {creating && <QuizForm onClose={() => setCreating(false)} onDone={() => { setCreating(false); state.reload(); }} />}
     </div>
   );

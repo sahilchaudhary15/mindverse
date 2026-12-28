@@ -269,3 +269,75 @@ export async function createQuiz(adminId, { title, kind, difficulty, xp, questio
   }
   return quiz;
 }
+
+/** Everything needed to edit a quiz's questions: [{ id, prompt, options, correct, explanation }]. */
+export async function getQuizForEdit(quizId) {
+  const qs = await unwrap(supabase.from('quiz_questions').select('id, prompt, options, sort_order').eq('quiz_id', quizId).order('sort_order'));
+  const keys = qs.length ? await unwrap(supabase.from('quiz_question_keys').select('question_id, correct_index, explanation').in('question_id', qs.map((q) => q.id))) : [];
+  const byQ = new Map(keys.map((k) => [k.question_id, k]));
+  return qs.map((q) => ({
+    id: q.id,
+    prompt: q.prompt,
+    options: [...q.options, '', '', '', ''].slice(0, Math.max(4, q.options.length)),
+    correct: byQ.get(q.id)?.correct_index ?? 0,
+    explanation: byQ.get(q.id)?.explanation || '',
+  }));
+}
+
+/**
+ * Saves edited questions. The quiz title, type, difficulty and XP are not touched.
+ * Existing questions are updated in place (so past attempts stay valid), new ones are added, removed ones are deleted.
+ */
+export async function updateQuizQuestions(quizId, questions) {
+  if (!questions.length) throw new AppError('A quiz needs at least one question.');
+  for (const [i, q] of questions.entries()) {
+    const opts = q.options.map((o) => sanitize(o, 200)).filter(Boolean);
+    if (sanitize(q.prompt, 500).length < 3) throw new AppError(`Question ${i + 1} needs a prompt.`);
+    if (opts.length < 2) throw new AppError(`Question ${i + 1} needs at least 2 options.`);
+    if (q.correct < 0 || q.correct >= q.options.length || !sanitize(q.options[q.correct], 200)) {
+      throw new AppError(`Question ${i + 1} needs a valid correct answer.`);
+    }
+  }
+  const existing = await unwrap(supabase.from('quiz_questions').select('id').eq('quiz_id', quizId));
+  const keep = new Set(questions.filter((q) => q.id).map((q) => q.id));
+  const removed = existing.map((e) => e.id).filter((id) => !keep.has(id));
+  for (const [i, q] of questions.entries()) {
+    const raw = q.options.map((o) => sanitize(o, 200));
+    const opts = raw.filter(Boolean);
+    const correct = opts.indexOf(raw[q.correct]);
+    const fields = { prompt: sanitize(q.prompt, 500), options: opts, sort_order: i };
+    let id = q.id;
+    if (id) {
+      await unwrap(supabase.from('quiz_questions').update(fields).eq('id', id).eq('quiz_id', quizId));
+    } else {
+      const row = await unwrap(supabase.from('quiz_questions').insert({ quiz_id: quizId, ...fields }).select('id').single());
+      id = row.id;
+    }
+    await unwrap(supabase.from('quiz_question_keys').upsert({ question_id: id, correct_index: correct, explanation: sanitize(q.explanation, 1000) }));
+  }
+  if (removed.length) await unwrap(supabase.from('quiz_questions').delete().in('id', removed));
+}
+
+// ---------------------------------------------------------- mystery editing
+export async function getMysteryForEdit(id) {
+  const m = await unwrap(supabase.from('mysteries').select('id, title, story').eq('id', id).maybeSingle());
+  if (!m) throw new AppError('Mystery not found.');
+  const hints = await unwrap(supabase.from('mystery_hints').select('idx, body').eq('mystery_id', id).order('idx'));
+  const sol = await unwrap(supabase.from('mystery_solutions').select('answer, explanation').eq('mystery_id', id).maybeSingle());
+  return { title: m.title, story: m.story, hints: hints.map((h) => h.body), answer: sol?.answer || '', explanation: sol?.explanation || '' };
+}
+
+/** Saves story, hints and answer. Title, category and difficulty are left as they are. */
+export async function updateMystery(id, { story, hints, answer, explanation }) {
+  const s = sanitize(story, 5000);
+  if (s.length < 20) throw new AppError('The story needs at least 20 characters.');
+  const a = sanitize(answer, 300);
+  if (!a) throw new AppError('Add the answer.');
+  const hs = hints.map((h) => sanitize(h, 500)).filter(Boolean);
+  await unwrap(supabase.from('mysteries').update({ story: s }).eq('id', id));
+  await unwrap(supabase.from('mystery_solutions').upsert({ mystery_id: id, answer: a, explanation: sanitize(explanation, 4000) }));
+  for (const [i, body] of hs.entries()) {
+    await unwrap(supabase.from('mystery_hints').upsert({ mystery_id: id, idx: i, body }));
+  }
+  await unwrap(supabase.from('mystery_hints').delete().eq('mystery_id', id).gte('idx', hs.length));
+}

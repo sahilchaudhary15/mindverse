@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, Eye, EyeOff, Flag, HelpCircle, Plus, Shield, Star, Trash2, X } from 'lucide-react';
+import { Check, Eye, EyeOff, Flag, HelpCircle, Pencil, Plus, Shield, Star, Trash2, X } from 'lucide-react';
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import Tabs from '../../components/ui/Tabs.jsx';
 import Card from '../../components/ui/Card.jsx';
@@ -438,10 +438,67 @@ function Discoveries() {
 }
 
 // ---------------------------------------------------------------- mysteries
+function MysteryEditForm({ mystery, onClose, onDone }) {
+  const toast = useToast();
+  const load = useAsync(() => admin.getMysteryForEdit(mystery.id), [mystery.id]);
+  const [form, setForm] = useState(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const f = form || (load.data ? { story: load.data.story, hints: load.data.hints, answer: load.data.answer, explanation: load.data.explanation } : null);
+  const set = (patch) => setForm({ ...f, ...patch });
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      await admin.updateMystery(mystery.id, f);
+      toast('Mystery updated', 'success');
+      onDone();
+    } catch (err) {
+      setError(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal open onClose={onClose} title="Edit mystery">
+      <div className="mb-3 rounded-xl mv-surface-2 px-3 py-2 text-sm">
+        <p className="font-semibold">{mystery.title}</p>
+        <p className="text-xs mv-muted">{mystery.category} · {mystery.difficulty}. Title and type stay the same.</p>
+      </div>
+      <LoadState state={load} rows={2}>
+        {() => f && (
+          <form onSubmit={submit} className="space-y-3">
+            <Textarea label="Story" name="story" rows={6} maxLength={5000} value={f.story} onChange={(e) => set({ story: e.target.value })} />
+            <Input label="Answer" name="answer" maxLength={300} value={f.answer} onChange={(e) => set({ answer: e.target.value })} />
+            <Textarea label="Explanation (shown after solving)" name="explanation" rows={3} maxLength={4000} value={f.explanation} onChange={(e) => set({ explanation: e.target.value })} />
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium mb-1">Hints (shown one by one)</legend>
+              {f.hints.map((h, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <Input name={`h${i}`} aria-label={`Hint ${i + 1}`} placeholder={`Hint ${i + 1}`} maxLength={500} value={h} onChange={(e) => set({ hints: f.hints.map((x, k) => (k === i ? e.target.value : x)) })} />
+                  <button type="button" aria-label={`Remove hint ${i + 1}`} onClick={() => set({ hints: f.hints.filter((_, k) => k !== i) })} className="text-rose-500 shrink-0"><X className="w-4 h-4" /></button>
+                </div>
+              ))}
+              <Button type="button" size="sm" variant="secondary" icon={Plus} disabled={f.hints.length >= 6} onClick={() => set({ hints: [...f.hints, ''] })}>Add hint</Button>
+            </fieldset>
+            {error && <p role="alert" className="text-sm text-rose-500">{error}</p>}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" onClick={onClose}>Cancel</Button>
+              <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</Button>
+            </div>
+          </form>
+        )}
+      </LoadState>
+    </Modal>
+  );
+}
+
 function Mysteries() {
   const state = useAsync(admin.listPendingMysteries, []);
   const { run, busy } = useAction(state.reload);
-  return (
+  const [editing, setEditing] = useState(null);
+  return (<>
     <LoadState state={state} rows={3} isEmpty={(d) => d.length === 0} empty={{ title: 'No mystery submissions' }}>
       {(rows) => (
         <ul className="space-y-3">
@@ -456,7 +513,8 @@ function Mysteries() {
                 </div>
                 <p className="font-semibold">{m.title}</p>
                 <p className="text-sm mv-muted line-clamp-3 mt-1">{m.story}</p>
-                <div className="mt-3 flex gap-2">
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button size="sm" variant="secondary" icon={Pencil} disabled={busy} onClick={() => setEditing(m)}>Edit</Button>
                   {m.status !== 'published' && (
                     <Button size="sm" icon={Check} disabled={busy} onClick={() => run(() => admin.setMysteryStatus(m.id, 'published'), 'Published')}>
                       Publish
@@ -474,7 +532,8 @@ function Mysteries() {
         </ul>
       )}
     </LoadState>
-  );
+    {editing && <MysteryEditForm mystery={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); state.reload(); }} />}
+  </>);
 }
 
 // ------------------------------------------------------------------ reports
