@@ -1,3 +1,4 @@
+import { fx } from '../../lib/feedback.js';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Target } from 'lucide-react';
@@ -42,6 +43,7 @@ export default function DailyMissions() {
     setBusy(m.slug);
     try {
       const xp = await claimMission(m.slug);
+      if (xp > 0) fx.success();
       toast(xp > 0 ? `Mission complete! +${xp} XP` : 'Already claimed', xp > 0 ? 'success' : 'info');
       await state.reload();
     } catch (err) {

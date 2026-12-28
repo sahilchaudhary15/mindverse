@@ -11,6 +11,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, BellOff, Eye, Users, Check, CheckCheck, Copy, CornerUpLeft, Forward, ImagePlus, MessageSquare, MoreVertical, Palette, Pencil, Pin, Search, Send, Smile, SquarePen, Trash2, X } from 'lucide-react';
 import { GroupInfoModal, NewGroupModal, SeenByModal } from '../components/chat/GroupModals.jsx';
 import ImageViewer from '../components/common/ImageViewer.jsx';
+import { fx } from '../lib/feedback.js';
 import { useChatTheme } from '../hooks/useChatTheme.js';
 import { CHAT_THEMES } from '../lib/chatThemes.js';
 import Avatar from '../components/ui/Avatar.jsx';
@@ -285,6 +286,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         }
         try {
           await sendMessage(me, conv.conversation_id, { body: sentText, imageFile: file, replyTo: sentReply?.id || null });
+          fx.tap();
         } catch (err) {
           state.setData((rows) => (rows || []).filter((x) => x.id !== tempId));
           setBody(sentText); setReplyTo(sentReply);

@@ -915,7 +915,17 @@
   "Group chat needs the group SQL to be run first.": "Group chat ke liye pehle group SQL chalana hoga.",
   "Private one-to-one chats and group chats of up to 30 people.": "Private one-to-one chat aur 30 logon tak ke group chat.",
   "Tap Group in Messages to make a group. You are the admin and can add or remove people, make other admins and rename it. Open Group info from the group name.": "Messages mein Group dabao aur group banao. Tum admin ho aur log add ya remove kar sakte ho, dusre admin bana sakte ho aur naam badal sakte ho. Group ke naam se Group info kholo.",
-  "In a group, tap your message and choose Seen by to see who read it.": "Group mein apne message par tap karke Seen by chuno, pata chalega kisne padha."
+  "In a group, tap your message and choose Seen by to see who read it.": "Group mein apne message par tap karke Seen by chuno, pata chalega kisne padha.",
+  "People you may like": "Ye log tumhe pasand aa sakte hain",
+  "No suggestions right now": "Abhi koi suggestion nahi",
+  "Follow a few people or join a community and we will find others you may like.": "Kuch logon ko follow karo ya community join karo, hum tumhare liye aur log dhundhenge.",
+  "Similar interests": "Milti-julti pasand",
+  "New on MINDVERSE": "MINDVERSE par naye",
+  "Sound and vibration": "Sound aur vibration",
+  "Sound effects": "Sound effects",
+  "Short sounds for right and wrong answers, level ups and taps. Saved on this phone.": "Sahi aur galat jawab, level up aur tap par chhoti awaazein. Is phone par save rehta hai.",
+  "Vibration": "Vibration",
+  "A small buzz on answers and taps. Not every phone or browser supports it.": "Jawab aur tap par halka sa buzz. Har phone ya browser mein nahi chalta."
  },
  "p": [
   [
@@ -1145,6 +1155,30 @@
   [
    "Forwarded to {0}",
    "{0} ko forward kiya"
+  ],
+  [
+   "{0} mutual connections",
+   "{0} common connections"
+  ],
+  [
+   "{0} mutual connection",
+   "{0} common connection"
+  ],
+  [
+   "In {0} of your communities",
+   "Tumhari {0} communities mein"
+  ],
+  [
+   "In {0} of your community",
+   "Tumhari {0} community mein"
+  ],
+  [
+   "Plays {0} quizzes like you",
+   "Tumhari tarah {0} quizzes khelta hai"
+  ],
+  [
+   "Level up! You reached Level {0}",
+   "Level up! Tum Level {0} par pahunch gaye"
   ]
  ]
 }

@@ -915,7 +915,17 @@
   "Group chat needs the group SQL to be run first.": "গ্রুপ চ্যাটের জন্য আগে গ্রুপ SQL চালাতে হবে।",
   "Private one-to-one chats and group chats of up to 30 people.": "ব্যক্তিগত এক-এক চ্যাট এবং ৩০ জন পর্যন্ত গ্রুপ চ্যাট।",
   "Tap Group in Messages to make a group. You are the admin and can add or remove people, make other admins and rename it. Open Group info from the group name.": "মেসেজে Group চেপে গ্রুপ বানান। আপনি অ্যাডমিন; মানুষ যোগ বা সরাতে, অন্যদের অ্যাডমিন বানাতে এবং নাম বদলাতে পারেন। গ্রুপের নামে চেপে Group info খুলুন।",
-  "In a group, tap your message and choose Seen by to see who read it.": "গ্রুপে নিজের মেসেজে ট্যাপ করে Seen by বেছে নিলে জানা যাবে কে পড়েছে।"
+  "In a group, tap your message and choose Seen by to see who read it.": "গ্রুপে নিজের মেসেজে ট্যাপ করে Seen by বেছে নিলে জানা যাবে কে পড়েছে।",
+  "People you may like": "আপনার পছন্দ হতে পারে এমন মানুষ",
+  "No suggestions right now": "এখন কোনো পরামর্শ নেই",
+  "Follow a few people or join a community and we will find others you may like.": "কয়েকজনকে ফলো করুন বা কমিউনিটিতে যোগ দিন, আমরা আপনার জন্য আরও মানুষ খুঁজে দেব।",
+  "Similar interests": "একই রকম আগ্রহ",
+  "New on MINDVERSE": "MINDVERSE-এ নতুন",
+  "Sound and vibration": "সাউন্ড ও ভাইব্রেশন",
+  "Sound effects": "সাউন্ড ইফেক্ট",
+  "Short sounds for right and wrong answers, level ups and taps. Saved on this phone.": "সঠিক-ভুল উত্তর, লেভেল আপ ও ট্যাপে ছোট শব্দ। এই ফোনে সেভ থাকে।",
+  "Vibration": "ভাইব্রেশন",
+  "A small buzz on answers and taps. Not every phone or browser supports it.": "উত্তর ও ট্যাপে হালকা কাঁপুনি। সব ফোন বা ব্রাউজারে কাজ করে না।"
  },
  "p": [
   [
@@ -1145,6 +1155,30 @@
   [
    "Forwarded to {0}",
    "{0}-কে ফরওয়ার্ড করা হয়েছে"
+  ],
+  [
+   "{0} mutual connections",
+   "{0}টি সাধারণ সংযোগ"
+  ],
+  [
+   "{0} mutual connection",
+   "{0}টি সাধারণ সংযোগ"
+  ],
+  [
+   "In {0} of your communities",
+   "আপনার {0}টি কমিউনিটিতে"
+  ],
+  [
+   "In {0} of your community",
+   "আপনার {0}টি কমিউনিটিতে"
+  ],
+  [
+   "Plays {0} quizzes like you",
+   "আপনার মতো {0} কুইজ খেলেন"
+  ],
+  [
+   "Level up! You reached Level {0}",
+   "লেভেল আপ! আপনি লেভেল {0}-এ পৌঁছেছেন"
   ]
  ]
 }

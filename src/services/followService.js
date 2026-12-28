@@ -31,6 +31,16 @@ export async function getFollowStatus(userId) {
 
 export const getSuggestions = (limit = 8) => unwrap(supabase.rpc('follow_suggestions', { p_limit: limit }));
 
+/** Suggestions with a reason line (mutual follows, shared communities, similar quizzes). Falls back to the older list. */
+export async function getPeopleYouMayLike(limit = 8) {
+  const { data, error } = await supabase.rpc('people_you_may_like', { p_limit: limit });
+  if (error) {
+    const rows = await getSuggestions(limit);
+    return rows.map((r) => ({ ...r, reason: `${r.mutual_count} mutual ${Number(r.mutual_count) === 1 ? 'connection' : 'connections'}` }));
+  }
+  return data || [];
+}
+
 /** Pending requests sent to me by people who want to follow my private account. */
 export async function listFollowRequests(me) {
   const rows = await unwrap(

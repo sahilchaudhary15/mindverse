@@ -12,6 +12,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { friendlyError } from '../../lib/api.js';
 import { cn } from '../../lib/utils.js';
+import { fx } from '../../lib/feedback.js';
 import { checkAnswer, getQuiz, startQuiz, submitAttempt } from '../../services/quizService.js';
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
@@ -106,6 +107,7 @@ function Runner({ quiz }) {
       const r = await submitAttempt(quiz.id, answersRef.current);
       setResult(r);
       setPhase('result');
+      if (r.total > 0 && r.score === r.total) fx.perfect(); else fx.success();
       if (r.xpEarned > 0) toast(`+${r.xpEarned} XP`, 'success');
     } catch (err) {
       submitting.current = false;
@@ -229,6 +231,7 @@ function Runner({ quiz }) {
       if (r) {
         setAnswer(k, r.choice);
         setChecked((c) => ({ ...c, [k]: r }));
+        if (r.choice === r.correct) fx.correct(); else fx.wrong();
       }
     } catch (err) {
       setAnswer(k, -1);

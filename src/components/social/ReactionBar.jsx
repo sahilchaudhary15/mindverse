@@ -1,3 +1,4 @@
+import { fx } from '../../lib/feedback.js';
 import { useEffect, useState } from 'react';
 import useRequireAuth from '../common/useRequireAuth.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -54,7 +55,7 @@ export default function ReactionBar({ postId }) {
         <button
           key={r.id}
           type="button"
-          onClick={() => pick(r.id)}
+          onClick={() => { fx.tap(); pick(r.id); }}
           aria-pressed={state[r.id].mine}
           title={r.label}
           className={cn(

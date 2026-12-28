@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, Lock, MessageSquare, Settings as SettingsIcon, ShieldOff } from 'lucide-react';
+import { Bell, Lock, Volume2, MessageSquare, Settings as SettingsIcon, ShieldOff } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import Card from '../components/ui/Card.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -12,6 +12,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { useAsync } from '../hooks/useAsync.js';
 import { friendlyError } from '../lib/api.js';
+import { fx, fxSettings } from '../lib/feedback.js';
 import { NOTIFICATION_PREF_FIELDS, getPreferences, savePreferences } from '../services/notificationService.js';
 import { deleteMyAccount } from '../services/accountService.js';
 import { INTERACTION_POLICIES, MESSAGE_POLICIES, listBlocked, savePrivacy, unblockUser } from '../services/safetyService.js';
@@ -197,6 +198,28 @@ function DeleteAccount() {
   );
 }
 
+function SoundAndVibration() {
+  const [sound, setSound] = useState(fxSettings.sound());
+  const [haptic, setHaptic] = useState(fxSettings.haptic());
+  return (
+    <Card className="space-y-1" id="effects">
+      <h2 className="font-semibold flex items-center gap-2"><Volume2 className="w-4 h-4 text-brand-purple" /> Sound and vibration</h2>
+      <Toggle
+        checked={sound}
+        onChange={(v) => { setSound(v); fxSettings.setSound(v); if (v) fx.correct(); }}
+        label="Sound effects"
+        hint="Short sounds for right and wrong answers, level ups and taps. Saved on this phone."
+      />
+      <Toggle
+        checked={haptic}
+        onChange={(v) => { setHaptic(v); fxSettings.setHaptic(v); if (v) fx.tap(); }}
+        label="Vibration"
+        hint="A small buzz on answers and taps. Not every phone or browser supports it."
+      />
+    </Card>
+  );
+}
+
 export default function Settings() {
   const { hash } = useLocation();
   useEffect(() => {
@@ -211,6 +234,7 @@ export default function Settings() {
         <LanguagePicker />
       </Card>
       <Privacy />
+      <SoundAndVibration />
       <NotificationPrefs />
       <Blocked />
       <DeleteAccount />

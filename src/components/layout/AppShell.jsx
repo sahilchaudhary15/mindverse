@@ -6,6 +6,8 @@ import TopBar from './TopBar.jsx';
 import BottomNav from './BottomNav.jsx';
 import ErrorBoundary from '../common/ErrorBoundary.jsx';
 import WelcomeTour from '../common/WelcomeTour.jsx';
+import Confetti from '../common/Confetti.jsx';
+import LevelWatcher from '../common/LevelWatcher.jsx';
 
 export default function AppShell() {
   const { pathname } = useLocation();
@@ -28,6 +30,8 @@ export default function AppShell() {
       </div>
       <BottomNav />
       <WelcomeTour />
+      <Confetti />
+      <LevelWatcher />
     </div>
   );
 }

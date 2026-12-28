@@ -1,3 +1,4 @@
+import { fx } from '../../lib/feedback.js';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Eye, Lightbulb, Search, Send } from 'lucide-react';
@@ -59,8 +60,8 @@ function Play({ mystery }) {
     run(async () => {
       const r = await submitAnswer(mystery.id, guess);
       setFeedback(r);
-      if (r.correct) toast(r.xp_earned ? `Correct! +${r.xp_earned} XP` : 'Correct!', 'success');
-      else toast('Not quite. Try again.', 'info');
+      if (r.correct) { fx.perfect(); toast(r.xp_earned ? `Correct! +${r.xp_earned} XP` : 'Correct!', 'success'); }
+      else { fx.wrong(); toast('Not quite. Try again.', 'info'); }
       setGuess('');
       await stateQ.reload();
     });

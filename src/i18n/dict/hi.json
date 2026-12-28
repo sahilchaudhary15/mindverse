@@ -915,7 +915,17 @@
   "Group chat needs the group SQL to be run first.": "ग्रुप चैट के लिए पहले ग्रुप SQL चलाना होगा।",
   "Private one-to-one chats and group chats of up to 30 people.": "निजी वन-टू-वन चैट और 30 लोगों तक के ग्रुप चैट।",
   "Tap Group in Messages to make a group. You are the admin and can add or remove people, make other admins and rename it. Open Group info from the group name.": "मैसेज में ग्रुप दबाकर ग्रुप बनाएं। आप एडमिन हैं और लोगों को जोड़ या हटा सकते हैं, दूसरे एडमिन बना सकते हैं और नाम बदल सकते हैं। ग्रुप के नाम से ग्रुप जानकारी खोलें।",
-  "In a group, tap your message and choose Seen by to see who read it.": "ग्रुप में अपने मैसेज पर टैप करके 'Seen by' चुनें, पता चलेगा किसने पढ़ा।"
+  "In a group, tap your message and choose Seen by to see who read it.": "ग्रुप में अपने मैसेज पर टैप करके 'Seen by' चुनें, पता चलेगा किसने पढ़ा।",
+  "People you may like": "आपको ये लोग पसंद आ सकते हैं",
+  "No suggestions right now": "अभी कोई सुझाव नहीं",
+  "Follow a few people or join a community and we will find others you may like.": "कुछ लोगों को फॉलो करें या कम्युनिटी जॉइन करें, हम आपके लिए और लोग ढूंढेंगे।",
+  "Similar interests": "मिलती-जुलती पसंद",
+  "New on MINDVERSE": "MINDVERSE पर नए",
+  "Sound and vibration": "साउंड और वाइब्रेशन",
+  "Sound effects": "साउंड इफेक्ट्स",
+  "Short sounds for right and wrong answers, level ups and taps. Saved on this phone.": "सही और गलत जवाब, लेवल अप और टैप पर छोटी आवाज़ें। इसी फोन पर सेव रहता है।",
+  "Vibration": "वाइब्रेशन",
+  "A small buzz on answers and taps. Not every phone or browser supports it.": "जवाब और टैप पर हल्का कंपन। हर फोन या ब्राउज़र में नहीं चलता।"
  },
  "p": [
   [
@@ -1145,6 +1155,30 @@
   [
    "Forwarded to {0}",
    "{0} को फॉरवर्ड किया"
+  ],
+  [
+   "{0} mutual connections",
+   "{0} साझा कनेक्शन"
+  ],
+  [
+   "{0} mutual connection",
+   "{0} साझा कनेक्शन"
+  ],
+  [
+   "In {0} of your communities",
+   "आपकी {0} कम्युनिटी में"
+  ],
+  [
+   "In {0} of your community",
+   "आपकी {0} कम्युनिटी में"
+  ],
+  [
+   "Plays {0} quizzes like you",
+   "आपकी तरह {0} क्विज़ खेलते हैं"
+  ],
+  [
+   "Level up! You reached Level {0}",
+   "लेवल अप! आप लेवल {0} पर पहुंच गए"
   ]
  ]
 }

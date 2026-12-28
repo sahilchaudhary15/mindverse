@@ -1,3 +1,4 @@
+import { fx } from '../../lib/feedback.js';
 import { useEffect, useState } from 'react';
 import { Clock, UserMinus, UserPlus } from 'lucide-react';
 import Button from '../ui/Button.jsx';
@@ -40,6 +41,7 @@ export default function FollowButton({ userId, size = 'md', onChange }) {
         setSt((s) => ({ ...s, following: false, requested: false }));
       } else {
         const res = await followUser(userId);
+        fx.tap();
         setSt((s) => ({ ...s, following: res === 'following', requested: res === 'requested' }));
         if (res === 'requested') toast('Follow request sent', 'success');
       }
