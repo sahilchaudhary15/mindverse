@@ -6,7 +6,38 @@ import { IMAGE_EXT, validateImage } from './storageService.js';
 const BUCKET = 'message-images';
 const SIGNED_SECONDS = 60 * 60;
 
-export const listConversations = () => unwrap(supabase.rpc('conversation_list'));
+/** Conversations with my pin and mute settings. Pinned chats come first. */
+export async function listConversations() {
+  const rows = await unwrap(supabase.rpc('conversation_list'));
+  const prefs = new Map();
+  // Before the chat SQL has been run these columns do not exist; the list still works without them.
+  const { data } = await supabase.from('conversation_participants').select('conversation_id, pinned_at, muted');
+  (data || []).forEach((p) => prefs.set(p.conversation_id, p));
+  const merged = rows.map((c) => ({ ...c, pinned_at: prefs.get(c.conversation_id)?.pinned_at || null, muted: !!prefs.get(c.conversation_id)?.muted }));
+  return merged.sort((a, b) => {
+    if (!!a.pinned_at !== !!b.pinned_at) return a.pinned_at ? -1 : 1;
+    if (a.pinned_at && b.pinned_at) return new Date(b.pinned_at) - new Date(a.pinned_at);
+    return 0;
+  });
+}
+
+export const setConversationPref = (conversationId, { pinned, muted }) =>
+  unwrap(supabase.rpc('set_conversation_pref', { p_conversation: conversationId, p_pinned: !!pinned, p_muted: !!muted }));
+
+/** Finds messages in one chat that contain `q`. */
+export async function searchMessages(conversationId, q) {
+  const term = String(q || '').trim().replace(/[%_\\]/g, (c) => `\\${c}`);
+  if (term.length < 2) return [];
+  const run = (withDeleted) => {
+    let query = supabase.from('messages').select('id, sender_id, body, created_at').eq('conversation_id', conversationId)
+      .ilike('body', `%${term}%`).not('body', 'like', '[[%').order('created_at', { ascending: false }).limit(30);
+    if (withDeleted) query = query.is('deleted_at', null);
+    return query;
+  };
+  let res = await run(true);
+  if (res.error) res = await run(false);
+  return unwrap(Promise.resolve(res));
+}
 
 export async function getUnreadMessageCount() {
   const n = await unwrap(supabase.rpc('unread_message_count'));

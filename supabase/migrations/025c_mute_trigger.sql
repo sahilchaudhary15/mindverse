@@ -1,0 +1,2 @@
+create or replace function public.skip_muted_message_notification() returns trigger language plpgsql as $$ begin if new.kind = 'message' and new.dedupe_key like 'msg:%' and exists (select 1 from public.conversation_participants cp where cp.user_id = new.user_id and cp.muted and cp.conversation_id::text = substr(new.dedupe_key, 5)) then return null; end if; return new; end $$;
+create trigger notifications_skip_muted before insert on public.notifications for each row execute function public.skip_muted_message_notification();

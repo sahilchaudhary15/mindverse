@@ -8,7 +8,10 @@ import { parseVoice } from '../lib/voice.js';
 import { removeVoiceFile, sendVoiceNote } from '../services/voiceService.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, CheckCheck, CornerUpLeft, ImagePlus, MessageSquare, Pencil, Send, Smile, SquarePen, Trash2, X } from 'lucide-react';
+import { ArrowLeft, BellOff, Check, CheckCheck, Copy, CornerUpLeft, Forward, ImagePlus, MessageSquare, MoreVertical, Palette, Pencil, Pin, Search, Send, Smile, SquarePen, Trash2, X } from 'lucide-react';
+import ImageViewer from '../components/common/ImageViewer.jsx';
+import { useChatTheme } from '../hooks/useChatTheme.js';
+import { CHAT_THEMES } from '../lib/chatThemes.js';
 import Avatar from '../components/ui/Avatar.jsx';
 import Button from '../components/ui/Button.jsx';
 import Modal from '../components/ui/Modal.jsx';
@@ -28,7 +31,7 @@ import { fetchProfileByUsername } from '../services/profileService.js';
 import { globalSearch } from '../services/searchService.js';
 import { validateImage } from '../services/storageService.js';
 import {
-  REACTIONS, editMessage, deleteMessage, hideConversation, listConversations, listMessages, markConversationRead, reactToMessage, sendMessage, startConversation,
+  REACTIONS, editMessage, deleteMessage, hideConversation, listConversations, listMessages, markConversationRead, reactToMessage, searchMessages, sendMessage, setConversationPref, startConversation,
 } from '../services/messageService.js';
 
 const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -105,6 +108,36 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   const olderRef = useRef(false);
   const state = useAsync(() => listMessages(conv.conversation_id, limit), [conv.conversation_id, limit]);
   useEffect(() => { setLimit(100); }, [conv.conversation_id]);
+  const { themeId, theme, setTheme } = useChatTheme(me);
+  const [panel, setPanel] = useState(null); // 'theme' | 'search' | 'menu' | null
+  const [viewer, setViewer] = useState('');
+  const [fwd, setFwd] = useState(null);
+  const [q, setQ] = useState('');
+  const [hits, setHits] = useState(null);
+  const [jumpId, setJumpId] = useState(null);
+  const [queue, setQueue] = useState([]); // extra photos waiting to be sent
+  const [pinned, setPinned] = useState(!!conv.pinned_at);
+  const [muted, setMuted] = useState(!!conv.muted);
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) { setHits(null); return undefined; }
+    let live = true;
+    const t = setTimeout(() => {
+      searchMessages(conv.conversation_id, term).then((r) => live && setHits(r)).catch(() => live && setHits([]));
+    }, 300);
+    return () => { live = false; clearTimeout(t); };
+  }, [q, conv.conversation_id]);
+  const savePref = async (next) => {
+    const prev = { pinned, muted };
+    setPinned(next.pinned); setMuted(next.muted);
+    try {
+      await setConversationPref(conv.conversation_id, next);
+      onActivity();
+    } catch (err) {
+      setPinned(prev.pinned); setMuted(prev.muted);
+      toast(/set_conversation_pref|schema cache/i.test(err?.message || '') ? 'Pin and mute need the chat SQL to be run first.' : friendlyError(err), 'error');
+    }
+  };
   const [body, setBody] = useState('');
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
@@ -152,21 +185,28 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   );
 
   const pickFile = (e) => {
-    const f = e.target.files?.[0];
+    const picked = Array.from(e.target.files || []).slice(0, 6);
     e.target.value = '';
-    if (!f) return;
-    try {
-      validateImage(f, 'message-images');
-    } catch (err) {
-      toast(friendlyError(err), 'error');
-      return;
+    if (!picked.length) return;
+    const ok = [];
+    for (const f of picked) {
+      try {
+        validateImage(f, 'message-images');
+        ok.push(f);
+      } catch (err) {
+        toast(friendlyError(err), 'error');
+      }
     }
-    setFile(f);
-    setPreview(URL.createObjectURL(f));
+    if (!ok.length) return;
+    const [first, ...rest] = ok;
+    setFile(first);
+    setPreview(URL.createObjectURL(first));
+    setQueue(rest.map((f) => ({ file: f, url: URL.createObjectURL(f) })));
   };
   const clearFile = () => {
     setFile(null);
     setPreview('');
+    setQueue([]);
   };
 
   const [showStickers, setShowStickers] = useState(false);
@@ -238,7 +278,13 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
           setBody(sentText); setReplyTo(sentReply);
           throw err;
         }
-        if (file) { setReplyTo(null); clearFile(); setBody(''); notify(false); }
+        if (file) {
+          const extra = queue;
+          setReplyTo(null); clearFile(); setBody(''); notify(false);
+          for (const x of extra) {
+            try { await sendMessage(me, conv.conversation_id, { body: '', imageFile: x.file }); } catch (err) { toast(friendlyError(err), 'error'); break; }
+          }
+        }
         reload();
         onActivity();
       }
@@ -303,6 +349,38 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
     }
   };
 
+  const copyText = async (m) => {
+    setSelected(null);
+    const text = m.body || '';
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Copied', 'success');
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        toast('Copied', 'success');
+      } catch {
+        toast('Could not copy. Press and hold the text instead.', 'error');
+      }
+    }
+  };
+  const goTo = (id) => {
+    setPanel(null); setQ(''); setHits(null);
+    if (document.getElementById(`m-${id}`)) setJumpId(id);
+    else { olderRef.current = true; setLimit(1000); setJumpId(id); }
+  };
+  useEffect(() => {
+    if (!jumpId) return undefined;
+    const el = document.getElementById(`m-${jumpId}`);
+    if (!el) return undefined;
+    el.scrollIntoView({ block: 'center' });
+    el.classList.add('ring-2', 'ring-brand-purple', 'rounded-2xl');
+    const t = setTimeout(() => { el.classList.remove('ring-2', 'ring-brand-purple', 'rounded-2xl'); setJumpId(null); }, 1800);
+    return () => clearTimeout(t);
+  }, [jumpId, state.data?.length]);
+
   const list = state.data || [];
   const byId = new Map(list.map((x) => [x.id, x]));
   let lastDay = '';
@@ -323,12 +401,76 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
             )}
           </span>
         </Link>
-        <button type="button" onClick={hide} aria-label="Delete conversation" className="mv-muted hover:text-rose-500">
-          <Trash2 className="w-4 h-4" />
+        {(pinned || muted) && (
+          <span className="flex items-center gap-1 mv-muted" aria-hidden="true">
+            {pinned && <Pin className="w-3.5 h-3.5" />}
+            {muted && <BellOff className="w-3.5 h-3.5" />}
+          </span>
+        )}
+        <button type="button" onClick={() => setPanel(panel === 'search' ? null : 'search')} aria-label="Search in chat" className={cn('p-1.5 rounded-full', panel === 'search' ? 'text-brand-purple' : 'mv-muted')}>
+          <Search className="w-5 h-5" />
         </button>
+        <button type="button" onClick={() => setPanel(panel === 'theme' ? null : 'theme')} aria-label="Chat theme" className={cn('p-1.5 rounded-full', panel === 'theme' ? 'text-brand-purple' : 'mv-muted')}>
+          <Palette className="w-5 h-5" />
+        </button>
+        <div className="relative">
+          <button type="button" onClick={() => setPanel(panel === 'menu' ? null : 'menu')} aria-label="More options" aria-expanded={panel === 'menu'} className="p-1.5 rounded-full mv-muted">
+            <MoreVertical className="w-5 h-5" />
+          </button>
+          {panel === 'menu' && (
+            <div className="absolute right-0 top-full mt-1 z-20 w-52 mv-surface rounded-2xl p-1.5 shadow-lg">
+              <button type="button" onClick={() => { setPanel(null); savePref({ pinned: !pinned, muted }); }} className="w-full text-left text-sm px-3 py-2.5 rounded-xl hover:bg-brand-purple/10 inline-flex items-center gap-2">
+                <Pin className="w-4 h-4" /> {pinned ? 'Unpin chat' : 'Pin chat to top'}
+              </button>
+              <button type="button" onClick={() => { setPanel(null); savePref({ pinned, muted: !muted }); }} className="w-full text-left text-sm px-3 py-2.5 rounded-xl hover:bg-brand-purple/10 inline-flex items-center gap-2">
+                <BellOff className="w-4 h-4" /> {muted ? 'Unmute notifications' : 'Mute notifications'}
+              </button>
+              <button type="button" onClick={() => { setPanel(null); hide(); }} className="w-full text-left text-sm px-3 py-2.5 rounded-xl text-rose-500 hover:bg-rose-500/10 inline-flex items-center gap-2">
+                <Trash2 className="w-4 h-4" /> Delete chat
+              </button>
+            </div>
+          )}
+        </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 space-y-1.5" aria-live="polite">
+      {panel === 'theme' && (
+        <div className="border-b mv-border px-3 py-3">
+          <p className="text-xs font-bold mb-2">Chat theme <span className="font-normal mv-muted">(only you see this)</span></p>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {CHAT_THEMES.map((t) => (
+              <button key={t.id} type="button" onClick={() => setTheme(t.id)} aria-pressed={themeId === t.id} aria-label={t.label}
+                className={cn('shrink-0 w-[84px] rounded-xl overflow-hidden border-2 text-left', themeId === t.id ? 'border-brand-purple' : 'border-transparent')}>
+                <span className="block p-1.5 space-y-1" style={{ background: t.vars['--ct-bg'] }}>
+                  <span className="block h-3 w-3/4 rounded-lg" style={{ background: t.vars['--ct-theirs'], border: `1px solid ${t.vars['--ct-theirs-border']}` }} />
+                  <span className="block h-3 w-2/3 rounded-lg ml-auto" style={{ background: t.vars['--ct-mine'] }} />
+                </span>
+                <span className="block text-[11px] font-bold px-1.5 py-1 truncate">{t.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {panel === 'search' && (
+        <div className="border-b mv-border px-3 py-2">
+          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search in this chat…" aria-label="Search in this chat" maxLength={60}
+            className="w-full rounded-full mv-surface px-4 py-2 text-sm" />
+          {hits && (
+            <ul className="mt-2 max-h-52 overflow-y-auto space-y-1">
+              {hits.length === 0 && <li className="text-xs mv-muted px-2 py-1">No messages found.</li>}
+              {hits.map((h) => (
+                <li key={h.id}>
+                  <button type="button" onClick={() => goTo(h.id)} className="w-full text-left rounded-xl px-3 py-2 hover:bg-brand-purple/10">
+                    <span className="block text-[11px] mv-muted">{h.sender_id === me ? 'You' : `@${conv.other_username}`} · {dayLabel(h.created_at)} {clock(h.created_at)}</span>
+                    <span className="block text-sm truncate">{h.body}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 space-y-1.5 bg-[color:var(--ct-bg)] text-[color:var(--ct-text)]" style={theme.vars} aria-live="polite" onClick={() => panel === 'menu' && setPanel(null)}>
         {state.data && state.data.length >= limit && (
           <div className="text-center pb-2">
             <button type="button" disabled={state.loading} onClick={() => { olderRef.current = true; setLimit((n) => n + 100); }}
@@ -339,7 +481,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         )}
         {state.loading && !state.data && <Skeleton className="h-12" />}
         {state.error && <p className="text-sm text-rose-500">{state.error}</p>}
-        {state.data && list.length === 0 && <p className="text-center text-sm mv-muted py-10">Say hello to @{conv.other_username}.</p>}
+        {state.data && list.length === 0 && <p className="text-center text-sm opacity-70 py-10">Say hello to @{conv.other_username}.</p>}
         {list.map((m, i) => {
           const mine = m.sender_id === me;
           const day = dayLabel(m.created_at);
@@ -347,13 +489,13 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
           lastDay = day;
           const isLastMine = mine && !list.slice(i + 1).some((x) => x.sender_id === me);
           return (
-            <div key={m.id}>
-              {showDay && <p className="text-center text-[11px] mv-muted my-3">{day}</p>}
+            <div key={m.id} id={`m-${m.id}`}>
+              {showDay && <p className="text-center text-[11px] opacity-60 my-3">{day}</p>}
               <div className={cn('flex group', mine ? 'justify-end' : 'justify-start')}>
                 <div className="max-w-[80%] min-w-0">
                 <div
                   onClick={() => !m.deleted_at && setSelected(selected === m.id ? null : m.id)}
-                  className={cn('text-sm break-words [overflow-wrap:anywhere] cursor-pointer', parseSticker(m.body) && !m.deleted_at ? 'p-0' : cn('rounded-2xl px-3.5 py-2', mine ? 'bg-brand-gradient text-white rounded-br-md' : 'mv-surface rounded-bl-md'))}
+                  className={cn('text-sm break-words [overflow-wrap:anywhere] cursor-pointer', parseSticker(m.body) && !m.deleted_at ? 'p-0' : cn('rounded-2xl px-3.5 py-2', mine ? 'bg-[color:var(--ct-mine)] text-[color:var(--ct-mine-text)] rounded-br-md' : 'bg-[color:var(--ct-theirs)] text-[color:var(--ct-theirs-text)] border border-[color:var(--ct-theirs-border)] rounded-bl-md'))}
                 >
                   {m.reply_to && !m.deleted_at && (
                     <div className={cn('mb-1.5 rounded-lg border-l-2 px-2 py-1 text-xs', mine ? 'border-white/70 bg-white/15' : 'border-brand-purple bg-brand-purple/10')}>
@@ -362,16 +504,16 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                     </div>
                   )}
                   {m.image_url && !m.deleted_at && (
-                    <a href={m.image_url} target="_blank" rel="noreferrer noopener">
+                    <button type="button" onClick={(e) => { e.stopPropagation(); setViewer(m.image_url); }} aria-label="Open photo" className="block">
                       <img src={m.image_url} alt="Shared" loading="lazy" className="rounded-xl max-h-64 mb-1" />
-                    </a>
+                    </button>
                   )}
                   {m.image_path && !m.image_url && !m.deleted_at && <p className="text-xs opacity-70">Image unavailable</p>}
                   {m.deleted_at ? <p className="italic opacity-70">🚫 This message was deleted</p> : parseSticker(m.body) ? <Sticker sticker={parseSticker(m.body)} size={130} /> : parseVoice(m.body) ? <VoiceMessage path={parseVoice(m.body).path} secs={parseVoice(m.body).secs} /> : m.body && <LinkifiedText text={m.body} />}
-                  <p className={cn('text-[10px] mt-0.5 flex items-center gap-1', mine ? (parseSticker(m.body) && !m.deleted_at ? 'mv-muted justify-end' : 'text-white/70 justify-end') : 'mv-muted')}>
+                  <p className={cn('text-[10px] mt-0.5 flex items-center gap-1', mine ? (parseSticker(m.body) && !m.deleted_at ? 'opacity-60 justify-end' : 'opacity-75 justify-end') : 'opacity-60')}>
                     {clock(m.created_at)}
                     {m.edited_at && <span>· Edited</span>}
-                    {mine && (m.read_at ? <CheckCheck className="w-3 h-3" aria-label="Seen" /> : <Check className="w-3 h-3" aria-label="Sent" />)}
+                    {mine && (m.pending ? <Check className="w-3 h-3 opacity-50" aria-label="Sending" /> : m.read_at ? <CheckCheck className="w-3.5 h-3.5 text-sky-400" aria-label="Seen" /> : <Check className="w-3 h-3" aria-label="Sent" />)}
                   </p>
                 </div>
                 {m.reactions?.length > 0 && (
@@ -403,6 +545,16 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                     <button type="button" onClick={() => startReply(m)} className="text-xs inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-brand-purple/15">
                       <CornerUpLeft className="w-3.5 h-3.5" /> Reply
                     </button>
+                    {m.body && !parseVoice(m.body) && !String(m.id).startsWith('tmp-') && (
+                      <button type="button" onClick={() => copyText(m)} className="text-xs inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-brand-purple/15">
+                        <Copy className="w-3.5 h-3.5" /> Copy
+                      </button>
+                    )}
+                    {m.body && !parseVoice(m.body) && !String(m.id).startsWith('tmp-') && (
+                      <button type="button" onClick={() => { setSelected(null); setFwd(m); }} className="text-xs inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-brand-purple/15">
+                        <Forward className="w-3.5 h-3.5" /> Forward
+                      </button>
+                    )}
                     {mine && (
                       <button type="button" onClick={() => removeMsg(m)} className="text-xs inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10">
                         <Trash2 className="w-3.5 h-3.5" /> Delete
@@ -422,7 +574,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                   </span>
                 )}
               </div>
-              {isLastMine && m.read_at && <p className="text-[10px] mv-muted text-right mt-0.5">Seen {timeAgo(m.read_at)}</p>}
+              {isLastMine && m.read_at && <p className="text-[10px] opacity-60 text-right mt-0.5">Seen {timeAgo(m.read_at)}</p>}
             </div>
           );
         })}
@@ -443,16 +595,20 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
           </div>
         )}
         {preview && (
-          <div className="relative inline-block">
-            <img src={preview} alt="Attachment preview" className="h-20 rounded-xl" />
-            <button type="button" onClick={clearFile} aria-label="Remove image" className="absolute -top-2 -right-2 rounded-full bg-rose-600 text-white p-1">
-              <X className="w-3 h-3" />
-            </button>
+          <div className="flex items-center gap-2 overflow-x-auto">
+            <div className="relative inline-block shrink-0">
+              <img src={preview} alt="Attachment preview" className="h-20 rounded-xl" />
+              <button type="button" onClick={clearFile} aria-label="Remove all images" className="absolute -top-2 -right-2 rounded-full bg-rose-600 text-white p-1">
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+            {queue.map((x, i) => <img key={x.url} src={x.url} alt={`Attachment ${i + 2} preview`} className="h-20 rounded-xl shrink-0" />)}
+            {queue.length > 0 && <span className="text-xs mv-muted shrink-0">{queue.length + 1} photos, sent one by one</span>}
           </div>
         )}
         {showStickers && !editing && <StickerPicker onPick={sendSticker} />}
         <div className="flex items-end gap-1.5">
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={pickFile} />
+          <input ref={fileRef} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={pickFile} />
           {!editing && !recording && <Button type="button" variant="ghost" className="!px-2" aria-label="Stickers" icon={Smile} onClick={() => setShowStickers((v) => !v)} />}
           {!editing && !recording && <Button type="button" variant="ghost" className="!px-2" aria-label="Attach image" icon={ImagePlus} onClick={() => fileRef.current?.click()} />}
           {!editing && <VoiceRecorder disabled={sending} onSend={sendVoice} onRecordingChange={setRecording} />}
@@ -473,7 +629,45 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
           {!recording && <Button type="submit" icon={Send} className="!px-3" disabled={sending || (!body.trim() && !file)} aria-label="Send" />}
         </div>
       </form>
+      <ImageViewer src={viewer} onClose={() => setViewer('')} />
+      <ForwardModal message={fwd} me={me} currentId={conv.conversation_id} onClose={() => setFwd(null)} />
     </div>
+  );
+}
+
+/** Pick a chat to send a copy of a text message or sticker to. */
+function ForwardModal({ message, me, currentId, onClose }) {
+  const toast = useToast();
+  const convs = useAsync(listConversations, [], { enabled: !!message });
+  const [busy, setBusy] = useState('');
+  const go = async (c) => {
+    setBusy(c.conversation_id);
+    try {
+      await sendMessage(me, c.conversation_id, { body: message.body });
+      toast(`Forwarded to @${c.other_username}`, 'success');
+      onClose();
+    } catch (err) {
+      toast(friendlyError(err), 'error');
+    } finally {
+      setBusy('');
+    }
+  };
+  return (
+    <Modal open={!!message} onClose={onClose} title="Forward to…">
+      {!convs.data && <Skeleton className="h-12" />}
+      <ul className="space-y-1">
+        {(convs.data || []).map((c) => (
+          <li key={c.conversation_id}>
+            <button type="button" disabled={!!busy} onClick={() => go(c)} className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-brand-purple/10 disabled:opacity-50">
+              <Avatar name={c.other_username} src={c.other_avatar} size="sm" />
+              <span className="font-medium text-sm truncate flex-1">@{c.other_username}{c.conversation_id === currentId ? ' (this chat)' : ''}</span>
+              {busy === c.conversation_id && <span className="text-xs mv-muted">Sending…</span>}
+            </button>
+          </li>
+        ))}
+        {convs.data && convs.data.length === 0 && <li className="text-sm mv-muted p-2">No chats to forward to yet.</li>}
+      </ul>
+    </Modal>
   );
 }
 
@@ -583,7 +777,11 @@ export default function Messages() {
                     <OnlineAvatar online={isOnline(c.other_id)} name={c.other_username} src={c.other_avatar} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className={cn('text-sm truncate', c.unread > 0 ? 'font-bold' : 'font-medium')}>@{c.other_username}</span>
+                        <span className={cn('text-sm truncate inline-flex items-center gap-1', c.unread > 0 ? 'font-bold' : 'font-medium')}>
+                          @{c.other_username}
+                          {c.pinned_at && <Pin className="w-3 h-3 mv-muted shrink-0" aria-label="Pinned" />}
+                          {c.muted && <BellOff className="w-3 h-3 mv-muted shrink-0" aria-label="Muted" />}
+                        </span>
                         <span className="text-[11px] mv-muted shrink-0">{c.last_at ? timeAgo(c.last_at) : ''}</span>
                       </span>
                       <span className={cn('block text-xs truncate', c.unread > 0 ? '' : 'mv-muted')}>
