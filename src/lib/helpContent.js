@@ -51,8 +51,8 @@ export const GUIDE = [
   },
   {
     id: 'messages', emoji: '💬', title: 'Messages',
-    what: 'Private one-to-one chat.',
-    steps: ['Start a chat from someone\'s profile or from Messages.', 'Tap a message to reply, react, edit (within 24 hours) or delete it.', 'Use the smiley button for stickers and the picture button for photos.', 'You can see when someone is online or typing. This is optional in Settings.', 'Admins cannot read your chats. A message is visible to staff only if someone reports it.'],
+    what: 'Private one-to-one chats and group chats of up to 30 people.',
+    steps: ['Start a chat from someone\'s profile or from Messages.', 'Tap a message to reply, react, edit (within 24 hours) or delete it.', 'Use the smiley button for stickers and the picture button for photos.', 'Tap Group in Messages to make a group. You are the admin and can add or remove people, make other admins and rename it. Open Group info from the group name.', 'In a group, tap your message and choose Seen by to see who read it.', 'You can see when someone is online or typing. This is optional in Settings.', 'Admins cannot read your chats. A message is visible to staff only if someone reports it.'],
   },
   {
     id: 'privacy', emoji: '🔒', title: 'Privacy and safety',

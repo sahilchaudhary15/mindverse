@@ -883,7 +883,39 @@
   "In Settings you can pick your language and theme, choose who can message you, and hide your online status. Need help later? Open \"How it works\" from the menu.": "সেটিংসে ভাষা ও থিম বেছে নিন, কে আপনাকে মেসেজ করতে পারবে ঠিক করুন, আর অনলাইন স্ট্যাটাস লুকান। পরে সাহায্য লাগলে মেনু থেকে \"How it works\" খুলুন।",
   "Mystery Zone and Brain Arena": "মিস্ট্রি জোন ও ব্রেন অ্যারেনা",
   "Talk and share": "কথা বলুন ও শেয়ার করুন",
-  "You are in control": "নিয়ন্ত্রণ আপনার হাতে"
+  "You are in control": "নিয়ন্ত্রণ আপনার হাতে",
+  "Group": "গ্রুপ",
+  "New group": "নতুন গ্রুপ",
+  "Group name": "গ্রুপের নাম",
+  "Create group": "গ্রুপ বানান",
+  "Creating…": "তৈরি হচ্ছে…",
+  "Group created": "গ্রুপ তৈরি হয়েছে",
+  "Add people": "মানুষ যোগ করুন",
+  "Adding…": "যোগ হচ্ছে…",
+  "Group info": "গ্রুপের তথ্য",
+  "Leave group": "গ্রুপ ছাড়ুন",
+  "Rename group": "গ্রুপের নাম বদলান",
+  "Seen by": "কে দেখেছে",
+  "Seen by…": "কে দেখেছে…",
+  "Seen by everyone": "সবাই দেখেছে",
+  "No one has seen this yet.": "এখনও কেউ দেখেনি।",
+  "Make admin": "অ্যাডমিন বানান",
+  "Remove admin": "অ্যাডমিন সরান",
+  "Creator · Admin": "নির্মাতা · অ্যাডমিন",
+  "Say hello to the group.": "গ্রুপকে হ্যালো বলুন।",
+  "someone is typing…": "কেউ টাইপ করছে…",
+  "Added": "যোগ হয়েছে",
+  "Removed": "সরানো হয়েছে",
+  "Renamed": "নাম বদলানো হয়েছে",
+  "Made admin": "অ্যাডমিন করা হয়েছে",
+  "Admin removed": "অ্যাডমিন সরানো হয়েছে",
+  "You left the group": "আপনি গ্রুপ ছেড়েছেন",
+  "New people see messages from the time they join.": "নতুনরা যোগ দেওয়ার পরের মেসেজই দেখেন।",
+  "Messages are private between the people in the chat.": "মেসেজ শুধু চ্যাটের মানুষদের মধ্যে ব্যক্তিগত।",
+  "Group chat needs the group SQL to be run first.": "গ্রুপ চ্যাটের জন্য আগে গ্রুপ SQL চালাতে হবে।",
+  "Private one-to-one chats and group chats of up to 30 people.": "ব্যক্তিগত এক-এক চ্যাট এবং ৩০ জন পর্যন্ত গ্রুপ চ্যাট।",
+  "Tap Group in Messages to make a group. You are the admin and can add or remove people, make other admins and rename it. Open Group info from the group name.": "মেসেজে Group চেপে গ্রুপ বানান। আপনি অ্যাডমিন; মানুষ যোগ বা সরাতে, অন্যদের অ্যাডমিন বানাতে এবং নাম বদলাতে পারেন। গ্রুপের নামে চেপে Group info খুলুন।",
+  "In a group, tap your message and choose Seen by to see who read it.": "গ্রুপে নিজের মেসেজে ট্যাপ করে Seen by বেছে নিলে জানা যাবে কে পড়েছে।"
  },
  "p": [
   [
@@ -1093,6 +1125,26 @@
   [
    "Send to @{0}",
    "@{0} কে পাঠান"
+  ],
+  [
+   "{0} people · tap for info",
+   "{0} জন · তথ্যের জন্য ট্যাপ করুন"
+  ],
+  [
+   "{0} of 30 people",
+   "৩০ জনের মধ্যে {0} জন"
+  ],
+  [
+   "Add people ({0}/{1}). You are the admin.",
+   "মানুষ যোগ করুন ({0}/{1})। আপনি অ্যাডমিন।"
+  ],
+  [
+   "Add {0} people",
+   "{0} জনকে যোগ করুন"
+  ],
+  [
+   "Forwarded to {0}",
+   "{0}-কে ফরওয়ার্ড করা হয়েছে"
   ]
  ]
 }

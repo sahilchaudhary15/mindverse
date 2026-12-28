@@ -8,7 +8,8 @@ import { parseVoice } from '../lib/voice.js';
 import { removeVoiceFile, sendVoiceNote } from '../services/voiceService.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BellOff, Check, CheckCheck, Copy, CornerUpLeft, Forward, ImagePlus, MessageSquare, MoreVertical, Palette, Pencil, Pin, Search, Send, Smile, SquarePen, Trash2, X } from 'lucide-react';
+import { ArrowLeft, BellOff, Eye, Users, Check, CheckCheck, Copy, CornerUpLeft, Forward, ImagePlus, MessageSquare, MoreVertical, Palette, Pencil, Pin, Search, Send, Smile, SquarePen, Trash2, X } from 'lucide-react';
+import { GroupInfoModal, NewGroupModal, SeenByModal } from '../components/chat/GroupModals.jsx';
 import ImageViewer from '../components/common/ImageViewer.jsx';
 import { useChatTheme } from '../hooks/useChatTheme.js';
 import { CHAT_THEMES } from '../lib/chatThemes.js';
@@ -31,11 +32,14 @@ import { fetchProfileByUsername } from '../services/profileService.js';
 import { globalSearch } from '../services/searchService.js';
 import { validateImage } from '../services/storageService.js';
 import {
-  REACTIONS, editMessage, deleteMessage, hideConversation, listConversations, listMessages, markConversationRead, reactToMessage, searchMessages, sendMessage, setConversationPref, startConversation,
+  REACTIONS, editMessage, deleteMessage, groupMembers, hideConversation, listConversations, listMessages, markConversationRead, reactToMessage, searchMessages, sendMessage, setConversationPref, startConversation,
 } from '../services/messageService.js';
 
 const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
-const plainText = (t) => (parseSticker(t) ? '🏷️ Sticker' : parseVoice(t) ? '🎤 Voice message' : t);
+const SYS_RE = /^\[\[sys:([\s\S]*)\]\]$/;
+const parseSys = (t) => { const m = SYS_RE.exec(t || ''); return m ? m[1] : null; };
+const plainText = (t) => (parseSys(t) ?? (parseSticker(t) ? '🏷️ Sticker' : parseVoice(t) ? '🎤 Voice message' : t));
+const convName = (c) => (c.is_group ? c.group_name : `@${c.other_username}`);
 const snippet = (m) => (m.body ? plainText(m.body).slice(0, 80) : m.image_path ? '📷 Photo' : '');
 
 const clock = (d) => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -103,7 +107,13 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   const { refresh } = useBadges();
   const { isOnline, show } = usePresence();
   const { otherTyping, notify } = useTyping(conv.conversation_id, me, show);
-  const online = isOnline(conv.other_id);
+  const isGroup = !!conv.is_group;
+  const online = !isGroup && isOnline(conv.other_id);
+  const people = useAsync(() => (isGroup ? groupMembers(conv.conversation_id) : Promise.resolve([])), [conv.conversation_id, isGroup]);
+  const nameOf = (id) => people.data?.find((x) => x.user_id === id)?.username;
+  const [info, setInfo] = useState(false);
+  const [seenFor, setSeenFor] = useState(null);
+  const groupMembersNow = (people.data || []).filter((x) => x.is_member);
   const [limit, setLimit] = useState(100);
   const olderRef = useRef(false);
   const state = useAsync(() => listMessages(conv.conversation_id, limit), [conv.conversation_id, limit]);
@@ -149,8 +159,10 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   const endRef = useRef(null);
 
   const reload = state.reload;
+  const reloadPeople = people.reload;
   const sync = useCallback(async () => {
     await reload();
+    if (isGroup) reloadPeople();
     try {
       await markConversationRead(conv.conversation_id);
     } catch {
@@ -158,7 +170,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
     }
     refresh();
     onActivity();
-  }, [reload, conv.conversation_id, refresh, onActivity]);
+  }, [reload, reloadPeople, isGroup, conv.conversation_id, refresh, onActivity]);
 
   // Mark as read when opened, and again whenever a live event arrives.
   useEffect(() => {
@@ -339,7 +351,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   };
 
   const hide = async () => {
-    if (!window.confirm('Delete this conversation for you? The other person keeps their copy.')) return;
+    if (!window.confirm(isGroup ? 'Delete this chat for you? The group and other members keep their copy.' : 'Delete this conversation for you? The other person keeps their copy.')) return;
     try {
       await hideConversation(conv.conversation_id);
       toast('Conversation deleted for you', 'success');
@@ -390,6 +402,17 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         <button type="button" onClick={onBack} aria-label="Back to conversations" className="md:hidden opacity-70">
           <ArrowLeft className="w-5 h-5" />
         </button>
+        {isGroup ? (
+          <button type="button" onClick={() => setInfo(true)} className="flex items-center gap-3 min-w-0 flex-1 text-left" aria-label="Group info">
+            <Avatar name={conv.group_name} size="sm" />
+            <span className="min-w-0">
+              <span className="block font-semibold truncate">{conv.group_name}</span>
+              <span className={cn('block text-xs truncate', otherTyping ? 'text-brand-purple font-medium' : 'opacity-70')}>
+                {otherTyping ? 'someone is typing…' : `${conv.member_count || groupMembersNow.length} people · tap for info`}
+              </span>
+            </span>
+          </button>
+        ) : (
         <Link to={`/u/${conv.other_username}`} className="flex items-center gap-3 min-w-0 flex-1">
           <OnlineAvatar online={online} name={conv.other_username} src={conv.other_avatar} size="sm" />
           <span className="min-w-0">
@@ -401,6 +424,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
             )}
           </span>
         </Link>
+        )}
         {(pinned || muted) && (
           <span className="flex items-center gap-1 opacity-70" aria-hidden="true">
             {pinned && <Pin className="w-3.5 h-3.5" />}
@@ -419,6 +443,11 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
           </button>
           {panel === 'menu' && (
             <div className="absolute right-0 top-full mt-1 z-20 w-52 mv-surface rounded-2xl p-1.5 shadow-lg">
+              {isGroup && (
+                <button type="button" onClick={() => { setPanel(null); setInfo(true); }} className="w-full text-left text-sm px-3 py-2.5 rounded-xl hover:bg-brand-purple/10 inline-flex items-center gap-2">
+                  <Users className="w-4 h-4" /> Group info
+                </button>
+              )}
               <button type="button" onClick={() => { setPanel(null); savePref({ pinned: !pinned, muted }); }} className="w-full text-left text-sm px-3 py-2.5 rounded-xl hover:bg-brand-purple/10 inline-flex items-center gap-2">
                 <Pin className="w-4 h-4" /> {pinned ? 'Unpin chat' : 'Pin chat to top'}
               </button>
@@ -460,7 +489,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
               {hits.map((h) => (
                 <li key={h.id}>
                   <button type="button" onClick={() => goTo(h.id)} className="w-full text-left rounded-xl px-3 py-2 hover:bg-brand-purple/10">
-                    <span className="block text-[11px] opacity-70">{h.sender_id === me ? 'You' : `@${conv.other_username}`} · {dayLabel(h.created_at)} {clock(h.created_at)}</span>
+                    <span className="block text-[11px] opacity-70">{h.sender_id === me ? 'You' : `@${isGroup ? (nameOf(h.sender_id) || 'member') : conv.other_username}`} · {dayLabel(h.created_at)} {clock(h.created_at)}</span>
                     <span className="block text-sm truncate">{h.body}</span>
                   </button>
                 </li>
@@ -481,25 +510,38 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         )}
         {state.loading && !state.data && <Skeleton className="h-12" />}
         {state.error && <p className="text-sm text-rose-500">{state.error}</p>}
-        {state.data && list.length === 0 && <p className="text-center text-sm opacity-70 py-10">Say hello to @{conv.other_username}.</p>}
+        {state.data && list.length === 0 && <p className="text-center text-sm opacity-70 py-10">{isGroup ? 'Say hello to the group.' : `Say hello to @${conv.other_username}.`}</p>}
         {list.map((m, i) => {
           const mine = m.sender_id === me;
           const day = dayLabel(m.created_at);
           const showDay = day !== lastDay;
           lastDay = day;
           const isLastMine = mine && !list.slice(i + 1).some((x) => x.sender_id === me);
+          const sys = parseSys(m.body);
+          if (sys !== null) {
+            return (
+              <div key={m.id} id={`m-${m.id}`}>
+                {showDay && <p className="text-center text-[11px] opacity-60 my-3">{day}</p>}
+                <p className="text-center text-[11px] opacity-70 py-1"><span className="rounded-full border border-[color:var(--ct-theirs-border)] px-3 py-1 inline-block max-w-[90%] break-words">{sys}</span></p>
+              </div>
+            );
+          }
+          const prev = list[i - 1];
+          const showName = isGroup && !mine && (!prev || prev.sender_id !== m.sender_id || parseSys(prev.body) !== null || showDay);
+          const allSeen = isGroup && groupMembersNow.filter((x) => x.user_id !== me).length > 0 && groupMembersNow.filter((x) => x.user_id !== me).every((x) => x.last_read_at && new Date(x.last_read_at) >= new Date(m.created_at));
           return (
             <div key={m.id} id={`m-${m.id}`}>
               {showDay && <p className="text-center text-[11px] opacity-60 my-3">{day}</p>}
               <div className={cn('flex group', mine ? 'justify-end' : 'justify-start')}>
                 <div className="max-w-[80%] min-w-0">
+                {showName && <p className="text-[11px] font-bold text-brand-purple mb-0.5 ml-1 truncate">@{nameOf(m.sender_id) || 'Former member'}</p>}
                 <div
                   onClick={() => !m.deleted_at && setSelected(selected === m.id ? null : m.id)}
                   className={cn('text-sm break-words [overflow-wrap:anywhere] cursor-pointer', parseSticker(m.body) && !m.deleted_at ? 'p-0' : cn('rounded-2xl px-3.5 py-2', mine ? 'bg-[color:var(--ct-mine)] text-[color:var(--ct-mine-text)] rounded-br-md' : 'bg-[color:var(--ct-theirs)] text-[color:var(--ct-theirs-text)] border border-[color:var(--ct-theirs-border)] rounded-bl-md'))}
                 >
                   {m.reply_to && !m.deleted_at && (
                     <div className={cn('mb-1.5 rounded-lg border-l-2 px-2 py-1 text-xs', mine ? 'border-white/70 bg-white/15' : 'border-brand-purple bg-brand-purple/10')}>
-                      <p className="font-semibold">{byId.get(m.reply_to) ? (byId.get(m.reply_to).sender_id === me ? 'You' : `@${conv.other_username}`) : 'Earlier message'}</p>
+                      <p className="font-semibold">{byId.get(m.reply_to) ? (byId.get(m.reply_to).sender_id === me ? 'You' : `@${isGroup ? (nameOf(byId.get(m.reply_to).sender_id) || 'Former member') : conv.other_username}`) : 'Earlier message'}</p>
                       {byId.get(m.reply_to) && <p className="truncate opacity-90">{snippet(byId.get(m.reply_to))}</p>}
                     </div>
                   )}
@@ -513,7 +555,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                   <p className={cn('text-[10px] mt-0.5 flex items-center gap-1', mine ? (parseSticker(m.body) && !m.deleted_at ? 'opacity-60 justify-end' : 'opacity-75 justify-end') : 'opacity-60')}>
                     {clock(m.created_at)}
                     {m.edited_at && <span>· Edited</span>}
-                    {mine && (m.pending ? <Check className="w-3 h-3 opacity-50" aria-label="Sending" /> : m.read_at ? <CheckCheck className="w-3.5 h-3.5 text-sky-400" aria-label="Seen" /> : <Check className="w-3 h-3" aria-label="Sent" />)}
+                    {mine && (m.pending ? <Check className="w-3 h-3 opacity-50" aria-label="Sending" /> : (isGroup ? allSeen : m.read_at) ? <CheckCheck className="w-3.5 h-3.5 text-sky-400" aria-label="Seen" /> : <Check className="w-3 h-3" aria-label="Sent" />)}
                   </p>
                 </div>
                 {m.reactions?.length > 0 && (
@@ -555,6 +597,11 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                         <Forward className="w-3.5 h-3.5" /> Forward
                       </button>
                     )}
+                    {mine && isGroup && !String(m.id).startsWith('tmp-') && !m.deleted_at && (
+                      <button type="button" onClick={() => { setSelected(null); setSeenFor(m); }} className="text-xs inline-flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-brand-purple/15">
+                        <Eye className="w-3.5 h-3.5" /> Seen by
+                      </button>
+                    )}
                     {mine && (
                       <button type="button" onClick={() => removeMsg(m)} className="text-xs inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10">
                         <Trash2 className="w-3.5 h-3.5" /> Delete
@@ -574,7 +621,10 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                   </span>
                 )}
               </div>
-              {isLastMine && m.read_at && <p className="text-[10px] opacity-60 text-right mt-0.5">Seen {timeAgo(m.read_at)}</p>}
+              {isLastMine && !isGroup && m.read_at && <p className="text-[10px] opacity-60 text-right mt-0.5">Seen {timeAgo(m.read_at)}</p>}
+              {isLastMine && isGroup && !m.pending && !String(m.id).startsWith('tmp-') && (
+                <button type="button" onClick={() => setSeenFor(m)} className="block ml-auto text-[10px] opacity-60 mt-0.5 underline">{allSeen ? 'Seen by everyone' : 'Seen by…'}</button>
+              )}
             </div>
           );
         })}
@@ -586,7 +636,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
           <div className="flex items-center gap-2 rounded-xl bg-brand-purple/10 border-l-2 border-brand-purple px-3 py-1.5 text-xs">
             {editing ? <Pencil className="w-3.5 h-3.5 shrink-0" /> : <CornerUpLeft className="w-3.5 h-3.5 shrink-0" />}
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold">{editing ? 'Editing message' : (replyTo.sender_id === me ? 'Replying to yourself' : `Replying to @${conv.other_username}`)}</span>
+              <span className="block font-semibold">{editing ? 'Editing message' : (replyTo.sender_id === me ? 'Replying to yourself' : `Replying to @${isGroup ? (nameOf(replyTo.sender_id) || 'member') : conv.other_username}`)}</span>
               <span className="block truncate opacity-70">{snippet(editing || replyTo)}</span>
             </span>
             <button type="button" onClick={() => (editing ? cancelEdit() : setReplyTo(null))} aria-label={editing ? 'Cancel edit' : 'Cancel reply'} className="opacity-70">
@@ -630,6 +680,8 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         </div>
       </form>
       <ImageViewer src={viewer} onClose={() => setViewer('')} />
+      {isGroup && <GroupInfoModal open={info} onClose={() => setInfo(false)} conv={conv} me={me} members={people.data} reload={people.reload} onLeft={() => { setInfo(false); onHidden(); }} onChanged={onActivity} />}
+      {isGroup && <SeenByModal message={seenFor} onClose={() => setSeenFor(null)} />}
       <ForwardModal message={fwd} me={me} currentId={conv.conversation_id} onClose={() => setFwd(null)} />
     </div>
   );
@@ -644,7 +696,7 @@ function ForwardModal({ message, me, currentId, onClose }) {
     setBusy(c.conversation_id);
     try {
       await sendMessage(me, c.conversation_id, { body: message.body });
-      toast(`Forwarded to @${c.other_username}`, 'success');
+      toast(`Forwarded to ${convName(c)}`, 'success');
       onClose();
     } catch (err) {
       toast(friendlyError(err), 'error');
@@ -659,8 +711,8 @@ function ForwardModal({ message, me, currentId, onClose }) {
         {(convs.data || []).map((c) => (
           <li key={c.conversation_id}>
             <button type="button" disabled={!!busy} onClick={() => go(c)} className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-brand-purple/10 disabled:opacity-50">
-              <Avatar name={c.other_username} src={c.other_avatar} size="sm" />
-              <span className="font-medium text-sm truncate flex-1">@{c.other_username}{c.conversation_id === currentId ? ' (this chat)' : ''}</span>
+              <Avatar name={c.is_group ? c.group_name : c.other_username} src={c.other_avatar} size="sm" />
+              <span className="font-medium text-sm truncate flex-1">{convName(c)}{c.conversation_id === currentId ? ' (this chat)' : ''}</span>
               {busy === c.conversation_id && <span className="text-xs mv-muted">Sending…</span>}
             </button>
           </li>
@@ -705,6 +757,7 @@ export default function Messages() {
   const to = params.get('to');
   const convs = useAsync(listConversations, []);
   const [newChat, setNewChat] = useState(false);
+  const [newGroup, setNewGroup] = useState(false);
 
   const reload = convs.reload;
   useLiveEvent('messages', useCallback(() => reload(), [reload]));
@@ -747,9 +800,14 @@ export default function Messages() {
         <aside className={cn('border-r mv-border flex flex-col min-h-0', current && 'hidden md:flex')} aria-label="Conversations">
           <div className="flex items-center justify-between p-4 border-b mv-border">
             <h1 className="text-lg font-bold">Messages</h1>
-            <Button size="sm" variant="secondary" icon={SquarePen} onClick={() => setNewChat(true)} aria-label="New message">
-              New
-            </Button>
+            <span className="flex items-center gap-1.5">
+              <Button size="sm" variant="secondary" icon={Users} onClick={() => setNewGroup(true)} aria-label="New group">
+                Group
+              </Button>
+              <Button size="sm" variant="secondary" icon={SquarePen} onClick={() => setNewChat(true)} aria-label="New message">
+                New
+              </Button>
+            </span>
           </div>
           <div className="flex-1 overflow-y-auto">
             {convs.loading && !convs.data && (
@@ -774,11 +832,11 @@ export default function Messages() {
                     onClick={() => setParams({ c: c.conversation_id })}
                     className={cn('w-full text-left flex items-center gap-3 px-4 py-3 hover:bg-brand-purple/10', c.conversation_id === active && 'bg-brand-purple/15')}
                   >
-                    <OnlineAvatar online={isOnline(c.other_id)} name={c.other_username} src={c.other_avatar} />
+                    <OnlineAvatar online={!c.is_group && isOnline(c.other_id)} name={c.is_group ? c.group_name : c.other_username} src={c.other_avatar} />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
                         <span className={cn('text-sm truncate inline-flex items-center gap-1', c.unread > 0 ? 'font-bold' : 'font-medium')}>
-                          @{c.other_username}
+                          {convName(c)}
                           {c.pinned_at && <Pin className="w-3 h-3 mv-muted shrink-0" aria-label="Pinned" />}
                           {c.muted && <BellOff className="w-3 h-3 mv-muted shrink-0" aria-label="Muted" />}
                         </span>
@@ -815,10 +873,11 @@ export default function Messages() {
               onActivity={reload}
             />
           ) : (
-            <EmptyState icon={MessageSquare} title="Select a conversation" text="Messages are private between you and the other person." />
+            <EmptyState icon={MessageSquare} title="Select a conversation" text="Messages are private between the people in the chat." />
           )}
         </section>
       </div>
+      <NewGroupModal open={newGroup} onClose={() => setNewGroup(false)} onCreated={async (id) => { setNewGroup(false); await reload(); setParams({ c: id }); }} />
       <NewChat open={newChat} onClose={() => setNewChat(false)} onPick={pickNew} />
     </div>
   );

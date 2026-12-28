@@ -39,6 +39,18 @@ export async function searchMessages(conversationId, q) {
   return unwrap(Promise.resolve(res));
 }
 
+/* ---------- Group chats ---------- */
+export const createGroup = (name, memberIds) => unwrap(supabase.rpc('create_group', { p_name: name, p_members: memberIds }));
+export const groupAddMembers = (conversationId, memberIds) => unwrap(supabase.rpc('group_add_members', { p_conv: conversationId, p_members: memberIds }));
+export const groupRemoveMember = (conversationId, userId) => unwrap(supabase.rpc('group_remove_member', { p_conv: conversationId, p_user: userId }));
+export const groupLeave = (conversationId) => unwrap(supabase.rpc('group_leave', { p_conv: conversationId }));
+export const groupSetAdmin = (conversationId, userId, isAdmin) => unwrap(supabase.rpc('group_set_admin', { p_conv: conversationId, p_user: userId, p_admin: !!isAdmin }));
+export const groupRename = (conversationId, name) => unwrap(supabase.rpc('group_rename', { p_conv: conversationId, p_name: name }));
+/** Current members (with role and last-read time) plus past senders, so old messages still show a name. */
+export const groupMembers = (conversationId) => unwrap(supabase.rpc('group_members', { p_conv: conversationId }));
+/** Who has seen one of my messages in a group. */
+export const messageSeenBy = (messageId) => unwrap(supabase.rpc('message_seen_by', { p_message: messageId }));
+
 export async function getUnreadMessageCount() {
   const n = await unwrap(supabase.rpc('unread_message_count'));
   return Number(n || 0);

@@ -72,8 +72,8 @@ export default function SendToChatButton({ title, path, label = false, className
               <ul className="space-y-1 max-h-64 overflow-y-auto">
                 {rows.map((c) => (
                   <li key={c.conversation_id} className="flex items-center gap-3 rounded-xl px-2 py-1.5">
-                    <Avatar name={c.other_username} src={c.other_avatar} size="sm" />
-                    <span className="flex-1 min-w-0 truncate text-sm font-medium">@{c.other_username}</span>
+                    <Avatar name={c.is_group ? c.group_name : c.other_username} src={c.other_avatar} size="sm" />
+                    <span className="flex-1 min-w-0 truncate text-sm font-medium">{c.is_group ? c.group_name : `@${c.other_username}`}</span>
                     <Button size="sm" variant={sent[c.conversation_id] ? 'ghost' : 'secondary'} disabled={busyId === c.conversation_id || sent[c.conversation_id]} onClick={() => deliver(c.conversation_id, async () => c.conversation_id)}>
                       {sent[c.conversation_id] ? 'Sent' : 'Send'}
                     </Button>

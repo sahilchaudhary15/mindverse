@@ -756,7 +756,7 @@
   "Log in to follow people and see their posts here.": "உள்நுழைந்து மக்களைப் பின்தொடருங்கள், அவர்களின் பதிவுகளை இங்கே பாருங்கள்.",
   "Nothing here yet": "இங்கே இன்னும் எதுவும் இல்லை",
   "Follow people to see their posts here.": "மக்களைப் பின்தொடருங்கள், அவர்களின் பதிவுகள் இங்கே தெரியும்.",
-  "Find people": "நபர்களைத் தேடுங்கள்",
+  "Find people": "நபர்களைத் தேடு",
   "Today Challenge": "இன்றைய சவால்",
   "Would you rather… tap one!": "எது விரும்புவீர்கள்… ஒன்றைத் தொடுங்கள்!",
   "Think, play and have fun.": "சிந்திக்கவும், விளையாடவும், மகிழவும்.",
@@ -883,7 +883,39 @@
   "In Settings you can pick your language and theme, choose who can message you, and hide your online status. Need help later? Open \"How it works\" from the menu.": "செட்டிங்ஸில் மொழி, தீம் தேர்வு செய்யலாம்; யார் உங்களுக்கு செய்தி அனுப்பலாம் என்பதை முடிவு செய்யலாம்; ஆன்லைன் நிலையை மறைக்கலாம். பின்னர் உதவி தேவைப்பட்டால் மெனுவில் \"How it works\" திறக்கவும்.",
   "Mystery Zone and Brain Arena": "மிஸ்டரி ஸோன் மற்றும் பிரெயின் அரீனா",
   "Talk and share": "பேசுங்கள், பகிருங்கள்",
-  "You are in control": "கட்டுப்பாடு உங்கள் கையில்"
+  "You are in control": "கட்டுப்பாடு உங்கள் கையில்",
+  "Group": "குழு",
+  "New group": "புதிய குழு",
+  "Group name": "குழுவின் பெயர்",
+  "Create group": "குழுவை உருவாக்கு",
+  "Creating…": "உருவாக்குகிறது…",
+  "Group created": "குழு உருவானது",
+  "Add people": "நபர்களைச் சேர்",
+  "Adding…": "சேர்க்கிறது…",
+  "Group info": "குழு தகவல்",
+  "Leave group": "குழுவிலிருந்து வெளியேறு",
+  "Rename group": "குழு பெயரை மாற்று",
+  "Seen by": "யார் பார்த்தார்கள்",
+  "Seen by…": "யார் பார்த்தார்கள்…",
+  "Seen by everyone": "அனைவரும் பார்த்தார்கள்",
+  "No one has seen this yet.": "இதுவரை யாரும் பார்க்கவில்லை.",
+  "Make admin": "அட்மினாக்கு",
+  "Remove admin": "அட்மினை நீக்கு",
+  "Creator · Admin": "உருவாக்கியவர் · அட்மின்",
+  "Say hello to the group.": "குழுவிற்கு வணக்கம் சொல்லுங்கள்.",
+  "someone is typing…": "யாரோ தட்டச்சு செய்கிறார்…",
+  "Added": "சேர்க்கப்பட்டது",
+  "Removed": "நீக்கப்பட்டது",
+  "Renamed": "பெயர் மாற்றப்பட்டது",
+  "Made admin": "அட்மினாக்கப்பட்டது",
+  "Admin removed": "அட்மின் நீக்கப்பட்டது",
+  "You left the group": "நீங்கள் குழுவிலிருந்து வெளியேறினீர்கள்",
+  "New people see messages from the time they join.": "புதியவர்கள் சேர்ந்த பிறகு வரும் செய்திகளையே பார்ப்பார்கள்.",
+  "Messages are private between the people in the chat.": "செய்திகள் அரட்டையில் உள்ளவர்களுக்குள் மட்டுமே தனிப்பட்டவை.",
+  "Group chat needs the group SQL to be run first.": "குழு அரட்டைக்கு முதலில் குழு SQL இயக்க வேண்டும்.",
+  "Private one-to-one chats and group chats of up to 30 people.": "தனிப்பட்ட ஒருவருக்கு ஒருவர் அரட்டை மற்றும் 30 பேர் வரை குழு அரட்டை.",
+  "Tap Group in Messages to make a group. You are the admin and can add or remove people, make other admins and rename it. Open Group info from the group name.": "மெசேஜஸில் Group தட்டி குழு உருவாக்குங்கள். நீங்கள் அட்மின்; நபர்களைச் சேர்க்கவோ நீக்கவோ, மற்றவர்களை அட்மினாக்கவோ, பெயர் மாற்றவோ முடியும். குழுவின் பெயரைத் தட்டி Group info திறக்கவும்.",
+  "In a group, tap your message and choose Seen by to see who read it.": "குழுவில் உங்கள் செய்தியைத் தட்டி Seen by தேர்ந்தெடுத்தால் யார் படித்தார்கள் எனத் தெரியும்."
  },
  "p": [
   [
@@ -1093,6 +1125,26 @@
   [
    "Send to @{0}",
    "@{0}-க்கு அனுப்பு"
+  ],
+  [
+   "{0} people · tap for info",
+   "{0} பேர் · தகவலுக்கு தட்டவும்"
+  ],
+  [
+   "{0} of 30 people",
+   "30 இல் {0} பேர்"
+  ],
+  [
+   "Add people ({0}/{1}). You are the admin.",
+   "நபர்களைச் சேர்க்கவும் ({0}/{1}). நீங்கள் அட்மின்."
+  ],
+  [
+   "Add {0} people",
+   "{0} பேரைச் சேர்"
+  ],
+  [
+   "Forwarded to {0}",
+   "{0} க்கு அனுப்பப்பட்டது"
   ]
  ]
 }

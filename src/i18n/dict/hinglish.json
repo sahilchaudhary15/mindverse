@@ -883,7 +883,39 @@
   "In Settings you can pick your language and theme, choose who can message you, and hide your online status. Need help later? Open \"How it works\" from the menu.": "Settings mein apni language aur theme chuno, tay karo kaun tumhe message kar sakta hai, aur online status chhupao. Baad mein help chahiye to menu se \"How it works\" kholo.",
   "Mystery Zone and Brain Arena": "Mystery Zone aur Brain Arena",
   "Talk and share": "Baat karo aur share karo",
-  "You are in control": "Control tumhare haath mein"
+  "You are in control": "Control tumhare haath mein",
+  "Group": "Group",
+  "New group": "Naya group",
+  "Group name": "Group ka naam",
+  "Create group": "Group banao",
+  "Creating…": "Ban raha hai…",
+  "Group created": "Group ban gaya",
+  "Add people": "Log add karo",
+  "Adding…": "Add ho raha hai…",
+  "Group info": "Group info",
+  "Leave group": "Group chhodo",
+  "Rename group": "Group ka naam badlo",
+  "Seen by": "Kisne dekha",
+  "Seen by…": "Kisne dekha…",
+  "Seen by everyone": "Sabne dekha",
+  "No one has seen this yet.": "Abhi tak kisi ne nahi dekha.",
+  "Make admin": "Admin banao",
+  "Remove admin": "Admin hatao",
+  "Creator · Admin": "Creator · Admin",
+  "Say hello to the group.": "Group ko hello bolo.",
+  "someone is typing…": "koi type kar raha hai…",
+  "Added": "Add ho gaye",
+  "Removed": "Hata diya",
+  "Renamed": "Naam badal diya",
+  "Made admin": "Admin bana diya",
+  "Admin removed": "Admin hata diya",
+  "You left the group": "Tumne group chhod diya",
+  "New people see messages from the time they join.": "Naye log wahi messages dekhte hain jo unke judne ke baad aaye.",
+  "Messages are private between the people in the chat.": "Messages sirf chat ke logon ke beech private hain.",
+  "Group chat needs the group SQL to be run first.": "Group chat ke liye pehle group SQL chalana hoga.",
+  "Private one-to-one chats and group chats of up to 30 people.": "Private one-to-one chat aur 30 logon tak ke group chat.",
+  "Tap Group in Messages to make a group. You are the admin and can add or remove people, make other admins and rename it. Open Group info from the group name.": "Messages mein Group dabao aur group banao. Tum admin ho aur log add ya remove kar sakte ho, dusre admin bana sakte ho aur naam badal sakte ho. Group ke naam se Group info kholo.",
+  "In a group, tap your message and choose Seen by to see who read it.": "Group mein apne message par tap karke Seen by chuno, pata chalega kisne padha."
  },
  "p": [
   [
@@ -1093,6 +1125,26 @@
   [
    "Send to @{0}",
    "@{0} ko bhejein"
+  ],
+  [
+   "{0} people · tap for info",
+   "{0} log · info ke liye tap karo"
+  ],
+  [
+   "{0} of 30 people",
+   "30 mein se {0} log"
+  ],
+  [
+   "Add people ({0}/{1}). You are the admin.",
+   "Log add karo ({0}/{1}). Tum admin ho."
+  ],
+  [
+   "Add {0} people",
+   "{0} log add karo"
+  ],
+  [
+   "Forwarded to {0}",
+   "{0} ko forward kiya"
   ]
  ]
 }

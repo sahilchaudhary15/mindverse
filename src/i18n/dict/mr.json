@@ -883,7 +883,39 @@
   "In Settings you can pick your language and theme, choose who can message you, and hide your online status. Need help later? Open \"How it works\" from the menu.": "सेटिंग्जमध्ये भाषा आणि थीम निवडा, तुम्हाला कोण मेसेज करू शकते ते ठरवा, आणि ऑनलाइन स्टेटस लपवा. नंतर मदत हवी असल्यास मेनूमधून \"How it works\" उघडा.",
   "Mystery Zone and Brain Arena": "मिस्ट्री झोन आणि ब्रेन एरेना",
   "Talk and share": "बोला आणि शेअर करा",
-  "You are in control": "नियंत्रण तुमच्या हातात"
+  "You are in control": "नियंत्रण तुमच्या हातात",
+  "Group": "ग्रुप",
+  "New group": "नवीन ग्रुप",
+  "Group name": "ग्रुपचे नाव",
+  "Create group": "ग्रुप तयार करा",
+  "Creating…": "तयार होत आहे…",
+  "Group created": "ग्रुप तयार झाला",
+  "Add people": "लोक जोडा",
+  "Adding…": "जोडत आहे…",
+  "Group info": "ग्रुप माहिती",
+  "Leave group": "ग्रुप सोडा",
+  "Rename group": "ग्रुपचे नाव बदला",
+  "Seen by": "कोणी पाहिले",
+  "Seen by…": "कोणी पाहिले…",
+  "Seen by everyone": "सर्वांनी पाहिले",
+  "No one has seen this yet.": "अजून कोणीही पाहिले नाही.",
+  "Make admin": "अ‍ॅडमिन करा",
+  "Remove admin": "अ‍ॅडमिन काढा",
+  "Creator · Admin": "निर्माता · अ‍ॅडमिन",
+  "Say hello to the group.": "ग्रुपला हॅलो म्हणा.",
+  "someone is typing…": "कोणीतरी टाइप करत आहे…",
+  "Added": "जोडले",
+  "Removed": "काढले",
+  "Renamed": "नाव बदलले",
+  "Made admin": "अ‍ॅडमिन केले",
+  "Admin removed": "अ‍ॅडमिन काढले",
+  "You left the group": "तुम्ही ग्रुप सोडला",
+  "New people see messages from the time they join.": "नवीन लोक सामील झाल्यानंतरचे मेसेज पाहतात.",
+  "Messages are private between the people in the chat.": "मेसेज फक्त चॅटमधील लोकांमध्ये खाजगी आहेत.",
+  "Group chat needs the group SQL to be run first.": "ग्रुप चॅटसाठी आधी ग्रुप SQL चालवावे लागेल.",
+  "Private one-to-one chats and group chats of up to 30 people.": "खाजगी वन-टू-वन चॅट आणि 30 लोकांपर्यंतचे ग्रुप चॅट.",
+  "Tap Group in Messages to make a group. You are the admin and can add or remove people, make other admins and rename it. Open Group info from the group name.": "मेसेजेसमध्ये Group दाबून ग्रुप बनवा. तुम्ही अ‍ॅडमिन आहात; लोक जोडू किंवा काढू शकता, इतरांना अ‍ॅडमिन करू शकता आणि नाव बदलू शकता. ग्रुपच्या नावावरून Group info उघडा.",
+  "In a group, tap your message and choose Seen by to see who read it.": "ग्रुपमध्ये तुमच्या मेसेजवर टॅप करून Seen by निवडा, कोणी वाचले ते कळेल."
  },
  "p": [
   [
@@ -1093,6 +1125,26 @@
   [
    "Send to @{0}",
    "@{0} ला पाठवा"
+  ],
+  [
+   "{0} people · tap for info",
+   "{0} जण · माहितीसाठी टॅप करा"
+  ],
+  [
+   "{0} of 30 people",
+   "30 पैकी {0} जण"
+  ],
+  [
+   "Add people ({0}/{1}). You are the admin.",
+   "लोक जोडा ({0}/{1}). तुम्ही अ‍ॅडमिन आहात."
+  ],
+  [
+   "Add {0} people",
+   "{0} जणांना जोडा"
+  ],
+  [
+   "Forwarded to {0}",
+   "{0} ला फॉरवर्ड केले"
   ]
  ]
 }

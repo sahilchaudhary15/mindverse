@@ -1,0 +1,11 @@
+alter table public.conversations alter column user_a drop not null;
+alter table public.conversations alter column user_b drop not null;
+alter table public.conversations add column if not exists is_group boolean not null default false;
+alter table public.conversations add column if not exists name text;
+alter table public.conversations add column if not exists created_by uuid references public.profiles(id) on delete set null;
+alter table public.conversations add constraint conv_shape check (is_group or (user_a is not null and user_b is not null));
+alter table public.conversations add constraint conv_group_name check (not is_group or char_length(btrim(coalesce(name, ''))) between 1 and 40);
+alter table public.conversation_participants add column if not exists role text not null default 'member';
+alter table public.conversation_participants add column if not exists joined_at timestamptz not null default now();
+drop policy if exists conv_read on public.conversations;
+create policy conv_read on public.conversations for select to authenticated using (user_a = auth.uid() or user_b = auth.uid() or exists (select 1 from public.conversation_participants cp where cp.conversation_id = conversations.id and cp.user_id = auth.uid()));

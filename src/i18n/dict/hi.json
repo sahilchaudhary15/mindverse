@@ -756,7 +756,7 @@
   "Log in to follow people and see their posts here.": "लॉग इन करो, लोगों को फ़ॉलो करो और उनके पोस्ट यहाँ देखो।",
   "Nothing here yet": "यहाँ अभी कुछ नहीं",
   "Follow people to see their posts here.": "लोगों को फ़ॉलो करो, उनके पोस्ट यहाँ दिखेंगे।",
-  "Find people": "लोगों को खोजो",
+  "Find people": "लोग खोजें",
   "Today Challenge": "आज की चुनौती",
   "Would you rather… tap one!": "क्या पसंद करोगे… एक चुनो!",
   "Think, play and have fun.": "सोचो, खेलो और मज़े करो।",
@@ -883,7 +883,39 @@
   "In Settings you can pick your language and theme, choose who can message you, and hide your online status. Need help later? Open \"How it works\" from the menu.": "सेटिंग्स में अपनी भाषा और थीम चुनें, तय करें कि कौन आपको मैसेज कर सकता है, और ऑनलाइन स्टेटस छिपाएं। बाद में मदद चाहिए तो मेन्यू से \"How it works\" खोलें।",
   "Mystery Zone and Brain Arena": "मिस्ट्री ज़ोन और ब्रेन एरेना",
   "Talk and share": "बात करें और शेयर करें",
-  "You are in control": "कंट्रोल आपके हाथ में"
+  "You are in control": "कंट्रोल आपके हाथ में",
+  "Group": "ग्रुप",
+  "New group": "नया ग्रुप",
+  "Group name": "ग्रुप का नाम",
+  "Create group": "ग्रुप बनाएं",
+  "Creating…": "बन रहा है…",
+  "Group created": "ग्रुप बन गया",
+  "Add people": "लोग जोड़ें",
+  "Adding…": "जोड़ रहे हैं…",
+  "Group info": "ग्रुप की जानकारी",
+  "Leave group": "ग्रुप छोड़ें",
+  "Rename group": "ग्रुप का नाम बदलें",
+  "Seen by": "किसने देखा",
+  "Seen by…": "किसने देखा…",
+  "Seen by everyone": "सबने देखा",
+  "No one has seen this yet.": "अभी तक किसी ने नहीं देखा।",
+  "Make admin": "एडमिन बनाएं",
+  "Remove admin": "एडमिन हटाएं",
+  "Creator · Admin": "क्रिएटर · एडमिन",
+  "Say hello to the group.": "ग्रुप को हेलो बोलें।",
+  "someone is typing…": "कोई टाइप कर रहा है…",
+  "Added": "जोड़ दिए गए",
+  "Removed": "हटा दिया",
+  "Renamed": "नाम बदल दिया",
+  "Made admin": "एडमिन बना दिया",
+  "Admin removed": "एडमिन हटा दिया",
+  "You left the group": "आपने ग्रुप छोड़ दिया",
+  "New people see messages from the time they join.": "नए लोग जुड़ने के बाद के मैसेज ही देखते हैं।",
+  "Messages are private between the people in the chat.": "मैसेज सिर्फ चैट के लोगों के बीच निजी हैं।",
+  "Group chat needs the group SQL to be run first.": "ग्रुप चैट के लिए पहले ग्रुप SQL चलाना होगा।",
+  "Private one-to-one chats and group chats of up to 30 people.": "निजी वन-टू-वन चैट और 30 लोगों तक के ग्रुप चैट।",
+  "Tap Group in Messages to make a group. You are the admin and can add or remove people, make other admins and rename it. Open Group info from the group name.": "मैसेज में ग्रुप दबाकर ग्रुप बनाएं। आप एडमिन हैं और लोगों को जोड़ या हटा सकते हैं, दूसरे एडमिन बना सकते हैं और नाम बदल सकते हैं। ग्रुप के नाम से ग्रुप जानकारी खोलें।",
+  "In a group, tap your message and choose Seen by to see who read it.": "ग्रुप में अपने मैसेज पर टैप करके 'Seen by' चुनें, पता चलेगा किसने पढ़ा।"
  },
  "p": [
   [
@@ -1093,6 +1125,26 @@
   [
    "Send to @{0}",
    "@{0} को भेजें"
+  ],
+  [
+   "{0} people · tap for info",
+   "{0} लोग · जानकारी के लिए टैप करें"
+  ],
+  [
+   "{0} of 30 people",
+   "30 में से {0} लोग"
+  ],
+  [
+   "Add people ({0}/{1}). You are the admin.",
+   "लोग जोड़ें ({0}/{1})। आप एडमिन हैं।"
+  ],
+  [
+   "Add {0} people",
+   "{0} लोग जोड़ें"
+  ],
+  [
+   "Forwarded to {0}",
+   "{0} को फॉरवर्ड किया"
   ]
  ]
 }
