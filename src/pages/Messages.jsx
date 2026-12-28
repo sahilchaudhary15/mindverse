@@ -101,7 +101,10 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   const { isOnline, show } = usePresence();
   const { otherTyping, notify } = useTyping(conv.conversation_id, me, show);
   const online = isOnline(conv.other_id);
-  const state = useAsync(() => listMessages(conv.conversation_id), [conv.conversation_id]);
+  const [limit, setLimit] = useState(100);
+  const olderRef = useRef(false);
+  const state = useAsync(() => listMessages(conv.conversation_id, limit), [conv.conversation_id, limit]);
+  useEffect(() => { setLimit(100); }, [conv.conversation_id]);
   const [body, setBody] = useState('');
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
@@ -134,6 +137,11 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   useLiveEvent('messages', sync);
 
   useEffect(() => {
+    // Loading older messages must not jump the view to the bottom.
+    if (olderRef.current) {
+      olderRef.current = false;
+      return;
+    }
     endRef.current?.scrollIntoView({ block: 'end' });
   }, [state.data?.length, conv.conversation_id]);
   useEffect(
@@ -301,6 +309,14 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
       </header>
 
       <div className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4 space-y-1.5" aria-live="polite">
+        {state.data && state.data.length >= limit && (
+          <div className="text-center pb-2">
+            <button type="button" disabled={state.loading} onClick={() => { olderRef.current = true; setLimit((n) => n + 100); }}
+              className="text-xs font-bold text-brand-purple rounded-full mv-surface px-4 py-1.5 disabled:opacity-50">
+              {state.loading ? 'Loading…' : 'Load older messages'}
+            </button>
+          </div>
+        )}
         {state.loading && !state.data && <Skeleton className="h-12" />}
         {state.error && <p className="text-sm text-rose-500">{state.error}</p>}
         {state.data && list.length === 0 && <p className="text-center text-sm mv-muted py-10">Say hello to @{conv.other_username}.</p>}
