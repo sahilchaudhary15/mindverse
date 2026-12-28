@@ -216,14 +216,32 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         state.setData((rows) => (rows || []).map((x) => (x.id === editing.id ? { ...x, body: text, edited_at: new Date().toISOString() } : x)));
         toast('Message updated', 'success');
         setEditing(null);
+        setBody(''); notify(false);
+        reload();
+        onActivity();
       } else {
-        await sendMessage(me, conv.conversation_id, { body, imageFile: file, replyTo: replyTo?.id || null });
-        setReplyTo(null);
-        clearFile();
+        // Text messages appear in the chat at once and are confirmed by the server a moment later.
+        const sentText = body;
+        const sentReply = replyTo;
+        const tempId = `tmp-${Date.now()}`;
+        if (!file) {
+          state.setData((rows) => [...(rows || []), {
+            id: tempId, conversation_id: conv.conversation_id, sender_id: me, body: sentText.trim(),
+            created_at: new Date().toISOString(), reactions: [], reply_to: sentReply?.id || null, pending: true,
+          }]);
+          setBody(''); setReplyTo(null); notify(false);
+        }
+        try {
+          await sendMessage(me, conv.conversation_id, { body: sentText, imageFile: file, replyTo: sentReply?.id || null });
+        } catch (err) {
+          state.setData((rows) => (rows || []).filter((x) => x.id !== tempId));
+          setBody(sentText); setReplyTo(sentReply);
+          throw err;
+        }
+        if (file) { setReplyTo(null); clearFile(); setBody(''); notify(false); }
+        reload();
+        onActivity();
       }
-      setBody(''); notify(false);
-      reload();
-      onActivity();
     } catch (err) {
       toast(friendlyError(err), 'error');
     } finally {
@@ -233,6 +251,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
 
   const react = async (m, emoji) => {
     setSelected(null);
+    if (String(m.id).startsWith('tmp-')) return;
     try {
       await reactToMessage(m.id, emoji);
       await reload();
@@ -242,6 +261,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   };
   const removeMsg = async (m) => {
     setSelected(null);
+    if (String(m.id).startsWith('tmp-')) return;
     if (!window.confirm('Delete this message for everyone? This cannot be undone.')) return;
     try {
       await deleteMessage(m.id);
@@ -461,14 +481,22 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
 function useVisibleHeight() {
   useEffect(() => {
     const vv = window.visualViewport;
-    const set = () => document.documentElement.style.setProperty('--vvh', `${Math.round(vv ? vv.height : window.innerHeight)}px`);
+    const root = document.documentElement;
+    const set = () => {
+      root.style.setProperty('--vvh', `${Math.round(vv ? vv.height : window.innerHeight)}px`);
+      // Some phones slide the visible area down when the keyboard's clipboard bar opens: follow it.
+      root.style.setProperty('--vvt', `${Math.round(vv ? vv.offsetTop : 0)}px`);
+    };
     set();
     vv?.addEventListener('resize', set);
+    vv?.addEventListener('scroll', set);
     window.addEventListener('resize', set);
     return () => {
       vv?.removeEventListener('resize', set);
+      vv?.removeEventListener('scroll', set);
       window.removeEventListener('resize', set);
-      document.documentElement.style.removeProperty('--vvh');
+      root.style.removeProperty('--vvh');
+      root.style.removeProperty('--vvt');
     };
   }, []);
 }
@@ -520,7 +548,7 @@ export default function Messages() {
   };
 
   return (
-    <div className={cn('max-w-5xl w-full min-w-0', current && 'max-md:fixed max-md:inset-x-0 max-md:top-0 max-md:z-[45] max-md:h-[var(--vvh,100dvh)] max-md:bg-[color:var(--bg)]')}>
+    <div className={cn('max-w-5xl w-full min-w-0', current && 'max-md:fixed max-md:inset-x-0 max-md:top-[var(--vvt,0px)] max-md:z-[45] max-md:h-[var(--vvh,100dvh)] max-md:bg-[color:var(--bg)]')}>
       <div className="mv-surface rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-[320px_minmax(0,1fr)] max-md:h-full max-md:rounded-none h-[calc(100vh-11rem)] h-[calc(100dvh-11rem)] lg:h-[calc(100dvh-9rem)] min-h-[420px]">
         <aside className={cn('border-r mv-border flex flex-col min-h-0', current && 'hidden md:flex')} aria-label="Conversations">
           <div className="flex items-center justify-between p-4 border-b mv-border">
