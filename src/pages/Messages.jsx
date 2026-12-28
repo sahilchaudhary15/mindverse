@@ -385,9 +385,9 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   const byId = new Map(list.map((x) => [x.id, x]));
   let lastDay = '';
   return (
-    <div className="flex flex-col h-full min-h-0 min-w-0">
-      <header className="flex items-center gap-3 border-b mv-border px-3 py-3">
-        <button type="button" onClick={onBack} aria-label="Back to conversations" className="md:hidden mv-muted">
+    <div className="flex flex-col h-full min-h-0 min-w-0 bg-[color:var(--ct-bg)] text-[color:var(--ct-text)]" style={theme.vars}>
+      <header className="flex items-center gap-3 border-b border-[color:var(--ct-theirs-border)] px-3 py-3">
+        <button type="button" onClick={onBack} aria-label="Back to conversations" className="md:hidden opacity-70">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <Link to={`/u/${conv.other_username}`} className="flex items-center gap-3 min-w-0 flex-1">
@@ -402,19 +402,19 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
           </span>
         </Link>
         {(pinned || muted) && (
-          <span className="flex items-center gap-1 mv-muted" aria-hidden="true">
+          <span className="flex items-center gap-1 opacity-70" aria-hidden="true">
             {pinned && <Pin className="w-3.5 h-3.5" />}
             {muted && <BellOff className="w-3.5 h-3.5" />}
           </span>
         )}
-        <button type="button" onClick={() => setPanel(panel === 'search' ? null : 'search')} aria-label="Search in chat" className={cn('p-1.5 rounded-full', panel === 'search' ? 'text-brand-purple' : 'mv-muted')}>
+        <button type="button" onClick={() => setPanel(panel === 'search' ? null : 'search')} aria-label="Search in chat" className={cn('p-1.5 rounded-full', panel === 'search' ? 'text-brand-purple' : 'opacity-70')}>
           <Search className="w-5 h-5" />
         </button>
-        <button type="button" onClick={() => setPanel(panel === 'theme' ? null : 'theme')} aria-label="Chat theme" className={cn('p-1.5 rounded-full', panel === 'theme' ? 'text-brand-purple' : 'mv-muted')}>
+        <button type="button" onClick={() => setPanel(panel === 'theme' ? null : 'theme')} aria-label="Chat theme" className={cn('p-1.5 rounded-full', panel === 'theme' ? 'text-brand-purple' : 'opacity-70')}>
           <Palette className="w-5 h-5" />
         </button>
         <div className="relative">
-          <button type="button" onClick={() => setPanel(panel === 'menu' ? null : 'menu')} aria-label="More options" aria-expanded={panel === 'menu'} className="p-1.5 rounded-full mv-muted">
+          <button type="button" onClick={() => setPanel(panel === 'menu' ? null : 'menu')} aria-label="More options" aria-expanded={panel === 'menu'} className="p-1.5 rounded-full opacity-70">
             <MoreVertical className="w-5 h-5" />
           </button>
           {panel === 'menu' && (
@@ -434,8 +434,8 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
       </header>
 
       {panel === 'theme' && (
-        <div className="border-b mv-border px-3 py-3">
-          <p className="text-xs font-bold mb-2">Chat theme <span className="font-normal mv-muted">(only you see this)</span></p>
+        <div className="border-b border-[color:var(--ct-theirs-border)] px-3 py-3">
+          <p className="text-xs font-bold mb-2">Chat theme <span className="font-normal opacity-70">(only you see this)</span></p>
           <div className="flex gap-2 overflow-x-auto pb-1">
             {CHAT_THEMES.map((t) => (
               <button key={t.id} type="button" onClick={() => setTheme(t.id)} aria-pressed={themeId === t.id} aria-label={t.label}
@@ -451,16 +451,16 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         </div>
       )}
       {panel === 'search' && (
-        <div className="border-b mv-border px-3 py-2">
+        <div className="border-b border-[color:var(--ct-theirs-border)] px-3 py-2">
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search in this chat…" aria-label="Search in this chat" maxLength={60}
-            className="w-full rounded-full mv-surface px-4 py-2 text-sm" />
+            className="w-full rounded-full bg-[color:var(--ct-theirs)] text-[color:var(--ct-theirs-text)] border border-[color:var(--ct-theirs-border)] px-4 py-2 text-sm focus:outline-none focus-visible:!ring-0 focus-visible:!ring-offset-0" />
           {hits && (
             <ul className="mt-2 max-h-52 overflow-y-auto space-y-1">
-              {hits.length === 0 && <li className="text-xs mv-muted px-2 py-1">No messages found.</li>}
+              {hits.length === 0 && <li className="text-xs opacity-70 px-2 py-1">No messages found.</li>}
               {hits.map((h) => (
                 <li key={h.id}>
                   <button type="button" onClick={() => goTo(h.id)} className="w-full text-left rounded-xl px-3 py-2 hover:bg-brand-purple/10">
-                    <span className="block text-[11px] mv-muted">{h.sender_id === me ? 'You' : `@${conv.other_username}`} · {dayLabel(h.created_at)} {clock(h.created_at)}</span>
+                    <span className="block text-[11px] opacity-70">{h.sender_id === me ? 'You' : `@${conv.other_username}`} · {dayLabel(h.created_at)} {clock(h.created_at)}</span>
                     <span className="block text-sm truncate">{h.body}</span>
                   </button>
                 </li>
@@ -581,15 +581,15 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={send} className="border-t mv-border p-3 space-y-2">
+      <form onSubmit={send} className="border-t border-[color:var(--ct-theirs-border)] px-2.5 py-2 space-y-1.5">
         {(replyTo || editing) && (
           <div className="flex items-center gap-2 rounded-xl bg-brand-purple/10 border-l-2 border-brand-purple px-3 py-1.5 text-xs">
             {editing ? <Pencil className="w-3.5 h-3.5 shrink-0" /> : <CornerUpLeft className="w-3.5 h-3.5 shrink-0" />}
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{editing ? 'Editing message' : (replyTo.sender_id === me ? 'Replying to yourself' : `Replying to @${conv.other_username}`)}</span>
-              <span className="block truncate mv-muted">{snippet(editing || replyTo)}</span>
+              <span className="block truncate opacity-70">{snippet(editing || replyTo)}</span>
             </span>
-            <button type="button" onClick={() => (editing ? cancelEdit() : setReplyTo(null))} aria-label={editing ? 'Cancel edit' : 'Cancel reply'} className="mv-muted">
+            <button type="button" onClick={() => (editing ? cancelEdit() : setReplyTo(null))} aria-label={editing ? 'Cancel edit' : 'Cancel reply'} className="opacity-70">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -603,7 +603,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
               </button>
             </div>
             {queue.map((x, i) => <img key={x.url} src={x.url} alt={`Attachment ${i + 2} preview`} className="h-20 rounded-xl shrink-0" />)}
-            {queue.length > 0 && <span className="text-xs mv-muted shrink-0">{queue.length + 1} photos, sent one by one</span>}
+            {queue.length > 0 && <span className="text-xs opacity-70 shrink-0">{queue.length + 1} photos, sent one by one</span>}
           </div>
         )}
         {showStickers && !editing && <StickerPicker onPick={sendSticker} />}
@@ -624,7 +624,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
             placeholder="Message…"
             aria-label="Message"
             onFocus={() => setTimeout(() => endRef.current?.scrollIntoView({ block: 'end' }), 350)}
-            className="flex-1 min-w-0 w-full mv-surface rounded-xl px-3 py-2.5 text-base leading-snug resize-none min-h-[44px] max-h-32 focus:border-brand-purple"
+            className="flex-1 min-w-0 w-full bg-[color:var(--ct-theirs)] text-[color:var(--ct-theirs-text)] placeholder:opacity-60 border border-[color:var(--ct-theirs-border)] rounded-2xl px-3 py-2.5 text-base leading-snug resize-none min-h-[44px] max-h-32 focus:outline-none focus-visible:!ring-0 focus-visible:!ring-offset-0 focus:border-[color:var(--ct-mine)]"
           />}
           {!recording && <Button type="submit" icon={Send} className="!px-3" disabled={sending || (!body.trim() && !file)} aria-label="Send" />}
         </div>
