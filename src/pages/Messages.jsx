@@ -729,18 +729,52 @@ function useVisibleHeight() {
     const vv = window.visualViewport;
     const root = document.documentElement;
     const set = () => {
-      root.style.setProperty('--vvh', `${Math.round(vv ? vv.height : window.innerHeight)}px`);
-      // Some phones slide the visible area down when the keyboard's clipboard bar opens: follow it.
-      root.style.setProperty('--vvt', `${Math.round(vv ? vv.offsetTop : 0)}px`);
+      const h = Math.round(vv ? vv.height : window.innerHeight);
+      const top = Math.round(vv ? vv.offsetTop : 0);
+      root.style.setProperty('--vvh', `${h}px`);
+      // Some phones (Samsung keyboards with the clipboard / suggestion bar) slide the visible area: follow it.
+      root.style.setProperty('--vvt', `${top}px`);
+      // Samsung can also scroll the page itself up; the chat is fixed, so put the page back.
+      if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
     };
+    // The clipboard bar can open or close without any resize event, so measure again around focus changes
+    // and keep checking while a text box is focused.
+    let timers = [];
+    let poll = null;
+    const burst = () => {
+      timers.forEach(clearTimeout);
+      timers = [0, 80, 200, 400, 800].map((ms) => setTimeout(set, ms));
+    };
+    const onFocusIn = (e) => {
+      if (!/^(TEXTAREA|INPUT)$/.test(e.target?.tagName || '')) return;
+      burst();
+      clearInterval(poll);
+      poll = setInterval(set, 350);
+    };
+    const onFocusOut = () => {
+      burst();
+      clearInterval(poll);
+      poll = null;
+    };
+    const prevOverscroll = document.body.style.overscrollBehavior;
+    document.body.style.overscrollBehavior = 'none';
     set();
     vv?.addEventListener('resize', set);
     vv?.addEventListener('scroll', set);
     window.addEventListener('resize', set);
+    window.addEventListener('orientationchange', burst);
+    document.addEventListener('focusin', onFocusIn);
+    document.addEventListener('focusout', onFocusOut);
     return () => {
+      timers.forEach(clearTimeout);
+      clearInterval(poll);
       vv?.removeEventListener('resize', set);
       vv?.removeEventListener('scroll', set);
       window.removeEventListener('resize', set);
+      window.removeEventListener('orientationchange', burst);
+      document.removeEventListener('focusin', onFocusIn);
+      document.removeEventListener('focusout', onFocusOut);
+      document.body.style.overscrollBehavior = prevOverscroll;
       root.style.removeProperty('--vvh');
       root.style.removeProperty('--vvt');
     };
