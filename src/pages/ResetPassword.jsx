@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../components/layout/AuthLayout.jsx';
-import Card from '../components/ui/Card.jsx';
 import Button from '../components/ui/Button.jsx';
 import { Input } from '../components/ui/Input.jsx';
 import { FullPageLoader } from '../routes/ProtectedRoute.jsx';
@@ -24,14 +23,14 @@ export default function ResetPassword() {
   // The page only works when opened from the emailed recovery link.
   if (!isAuthed || !isRecovery) {
     return (
-      <AuthLayout>
-        <Card className="text-center">
+      <AuthLayout line1="Almost there," line2="new password!">
+        <div className="text-center">
           <h1 className="text-xl font-bold mb-2">Link invalid or expired</h1>
           <p className="text-sm mv-muted mb-4">Request a new password reset link to continue.</p>
           <Link to="/forgot-password">
             <Button className="w-full">Request a new link</Button>
           </Link>
-        </Card>
+        </div>
       </AuthLayout>
     );
   }
@@ -55,8 +54,8 @@ export default function ResetPassword() {
   };
 
   return (
-    <AuthLayout>
-      <Card>
+    <AuthLayout line1="Almost there," line2="new password!">
+      <div>
         <h1 className="text-xl font-bold mb-1">Choose a new password</h1>
         <p className="text-sm mv-muted mb-5">Pick something you have not used elsewhere.</p>
         <form onSubmit={submit} className="space-y-4" noValidate>
@@ -66,7 +65,7 @@ export default function ResetPassword() {
             {busy ? 'Saving…' : 'Update password'}
           </Button>
         </form>
-      </Card>
+      </div>
     </AuthLayout>
   );
 }

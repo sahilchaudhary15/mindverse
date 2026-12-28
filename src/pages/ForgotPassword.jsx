@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MailCheck } from 'lucide-react';
 import AuthLayout from '../components/layout/AuthLayout.jsx';
-import Card from '../components/ui/Card.jsx';
 import Button from '../components/ui/Button.jsx';
 import { Input } from '../components/ui/Input.jsx';
 import { friendlyError } from '../lib/api.js';
@@ -34,8 +33,8 @@ export default function ForgotPassword() {
   };
 
   return (
-    <AuthLayout>
-      <Card>
+    <AuthLayout line1="No worries," line2="let's reset it">
+      <div>
         {sent ? (
           <div className="text-center">
             <MailCheck className="w-10 h-10 mx-auto mb-3 text-brand-purple" />
@@ -61,7 +60,7 @@ export default function ForgotPassword() {
             Back to sign in
           </Link>
         </p>
-      </Card>
+      </div>
     </AuthLayout>
   );
 }

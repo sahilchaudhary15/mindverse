@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { MailCheck } from 'lucide-react';
 import AuthLayout from '../components/layout/AuthLayout.jsx';
-import Card from '../components/ui/Card.jsx';
 import Button from '../components/ui/Button.jsx';
 import { Input } from '../components/ui/Input.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -89,8 +88,8 @@ export default function Login({ mode = 'login' }) {
 
   if (pendingEmail) {
     return (
-      <AuthLayout>
-        <Card className="text-center">
+      <AuthLayout line1="Check your" line2="inbox!">
+        <div className="text-center">
           <MailCheck className="w-10 h-10 mx-auto mb-3 text-brand-purple" />
           <h1 className="text-xl font-bold mb-2">Verify your email</h1>
           <p className="text-sm mv-muted mb-5">
@@ -114,15 +113,15 @@ export default function Login({ mode = 'login' }) {
           <Link to="/login" onClick={() => setPendingEmail('')} className="text-sm text-brand-purple font-medium">
             Back to sign in
           </Link>
-        </Card>
+        </div>
       </AuthLayout>
     );
   }
 
   return (
-    <AuthLayout>
-      <Card>
-        <h1 className="text-xl font-bold mb-1">{isSignup ? 'Create your account' : 'Welcome back'}</h1>
+    <AuthLayout line1="Hey," line2={isSignup ? 'join the fun!' : 'welcome back!'}>
+      <div>
+        <h1 className="text-xl font-bold mb-1">{isSignup ? 'Create your account' : 'Log in'}</h1>
         <p className="text-sm mv-muted mb-5">
           {isSignup ? 'Join the community of curious minds.' : 'Sign in to continue exploring.'}
         </p>
@@ -142,7 +141,7 @@ export default function Login({ mode = 'login' }) {
           <Input label="Password" name="password" type="password" value={form.password} onChange={set('password')} error={errors.password} autoComplete={isSignup ? 'new-password' : 'current-password'} />
           {!isSignup && (
             <div className="text-right -mt-2">
-              <Link to="/forgot-password" className="text-xs text-brand-purple font-medium">
+              <Link to="/forgot-password" className="text-sm text-brand-blue font-bold">
                 Forgot password?
               </Link>
             </div>
@@ -170,7 +169,7 @@ export default function Login({ mode = 'login' }) {
             </div>
           )}
           <Button type="submit" className="w-full" size="lg" disabled={busy}>
-            {busy ? 'Please wait…' : isSignup ? 'Sign up' : 'Sign in'}
+            {busy ? 'Please wait…' : isSignup ? 'Create account' : 'Let me in'}
           </Button>
         </form>
         <p className="text-sm mv-muted text-center mt-4">
@@ -179,7 +178,7 @@ export default function Login({ mode = 'login' }) {
             {isSignup ? 'Sign in' : 'Create an account'}
           </Link>
         </p>
-      </Card>
+      </div>
     </AuthLayout>
   );
 }
