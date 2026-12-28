@@ -45,7 +45,7 @@ function Hero() {
   const { user, profile, isAuthed } = useAuth();
   const xp = useAsync(() => fetchXp(user.id), [user?.id], { enabled: isAuthed });
   return (
-    <Card className="animate-fade-up bg-brand-gradient/10">
+    <Card className="animate-fade-up bg-brand-purple/10">
       {isAuthed ? (
         <>
           <h1 className="text-2xl font-bold mb-1">

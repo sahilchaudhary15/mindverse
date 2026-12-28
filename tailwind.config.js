@@ -20,15 +20,17 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['"Space Grotesk"', 'Inter', 'sans-serif'],
+        sans: ['Nunito', 'system-ui', 'sans-serif'],
+        display: ['"Bricolage Grotesque"', 'Nunito', 'sans-serif'],
       },
       boxShadow: {
-        glow: '0 0 24px rgb(var(--brand-1) / 0.35)',
-        'glow-blue': '0 0 24px rgb(var(--brand-3) / 0.3)',
+        // A flat, slightly raised "sticker" edge instead of a glow.
+        glow: '0 3px 0 0 rgb(var(--brand-2) / 0.45)',
+        'glow-blue': '0 3px 0 0 rgb(var(--brand-3) / 0.45)',
       },
       backgroundImage: {
-        'brand-gradient': 'linear-gradient(135deg, rgb(var(--grad-1)) 0%, rgb(var(--grad-2)) 55%, rgb(var(--grad-3)) 100%)',
+        // One solid accent colour (no gradient). The name stays so every screen picks it up.
+        'brand-gradient': 'linear-gradient(rgb(var(--brand-1)), rgb(var(--brand-1)))',
       },
       keyframes: {
         fadeUp: {

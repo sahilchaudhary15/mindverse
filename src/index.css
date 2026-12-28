@@ -3,41 +3,41 @@
 @tailwind utilities;
 
 :root {
-  /* Light theme: warm cream with copper and slate accents */
-  --bg: #fbf6f0;
-  --surface: #ffffff;
-  --surface-2: #f5ece2;
-  --border: #e6d8c8;
-  --text: #2b2118;
-  --muted: #7b6b5b;
-  --brand-1: 194 86 26;    /* copper: main accent */
-  --brand-2: 163 67 17;    /* deep copper */
-  --brand-3: 63 98 112;    /* slate teal */
-  --brand-4: 79 115 133;
-  --grad-1: 217 117 47;
-  --grad-2: 184 81 27;
-  --grad-3: 74 107 124;
-  --wm-1: 58 42 28;        /* wordmark colours */
-  --wm-2: 194 86 26;
+  /* Light theme: warm cream paper, tangerine accent, teal as the second colour */
+  --bg: #fdf6ec;
+  --surface: #fffdf8;
+  --surface-2: #f8ead7;
+  --border: #ecd8bd;
+  --text: #33261b;
+  --muted: #85705c;
+  --brand-1: 226 88 46;    /* tangerine: main accent */
+  --brand-2: 184 58 24;    /* deep tangerine */
+  --brand-3: 38 140 132;   /* teal */
+  --brand-4: 61 165 155;
+  --grad-1: 226 88 46;
+  --grad-2: 226 88 46;
+  --grad-3: 226 88 46;
+  --wm-1: 51 38 27;        /* wordmark colours */
+  --wm-2: 226 88 46;
 }
 
 .dark {
-  /* Dark theme: near black with orange glow, like the logo */
-  --bg: #050608;
-  --surface: #0e1013;
-  --surface-2: #171a1f;
-  --border: #2a2c31;
-  --text: #f3ece4;
-  --muted: #a39a90;
-  --brand-1: 232 136 58;   /* orange: main accent */
-  --brand-2: 207 106 40;
-  --brand-3: 143 167 179;  /* slate */
-  --brand-4: 95 124 138;
-  --grad-1: 233 137 60;
-  --grad-2: 207 106 40;
-  --grad-3: 95 124 138;
-  --wm-1: 243 230 214;
-  --wm-2: 232 136 58;
+  /* Dark theme: warm charcoal, not pure black */
+  --bg: #1d1916;
+  --surface: #28221e;
+  --surface-2: #332c26;
+  --border: #473d35;
+  --text: #f7ede1;
+  --muted: #b5a596;
+  --brand-1: 250 126 78;   /* tangerine */
+  --brand-2: 224 98 52;
+  --brand-3: 98 196 184;   /* teal */
+  --brand-4: 70 168 156;
+  --grad-1: 250 126 78;
+  --grad-2: 250 126 78;
+  --grad-3: 250 126 78;
+  --wm-1: 247 237 225;
+  --wm-2: 250 126 78;
 }
 
 @layer base {
@@ -55,17 +55,8 @@
     color: var(--text);
     transition: background-color 0.25s ease, color 0.25s ease;
   }
-  .dark body {
-    background-image: radial-gradient(ellipse at 20% -10%, rgb(var(--brand-1) / 0.16), transparent 50%),
-      radial-gradient(ellipse at 90% 0%, rgb(var(--brand-3) / 0.12), transparent 45%);
-    background-attachment: fixed;
-  }
-  body {
-    background-image: radial-gradient(ellipse at 15% -10%, rgb(var(--brand-1) / 0.08), transparent 50%);
-    background-attachment: fixed;
-  }
   h1, h2, h3, h4 {
-    @apply font-display;
+    @apply font-display tracking-tight;
   }
   :focus-visible {
     @apply outline-none ring-2 ring-brand-purple ring-offset-2;
@@ -76,7 +67,7 @@
 @layer components {
   .mv-surface {
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1.5px solid var(--border);
   }
   .mv-surface-2 {
     background: var(--surface-2);
@@ -88,14 +79,10 @@
     border-color: var(--border);
   }
   .text-gradient {
-    @apply bg-brand-gradient bg-clip-text text-transparent;
+    color: rgb(var(--brand-1));
   }
-  /* cream to copper, matching the MINDVERSE logo */
   .text-gradient-warm {
-    background-image: linear-gradient(90deg, rgb(var(--wm-1)) 0%, rgb(var(--wm-1)) 45%, rgb(var(--wm-2)) 62%, rgb(var(--brand-2)) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: rgb(var(--brand-1));
   }
 }
 

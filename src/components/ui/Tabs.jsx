@@ -12,7 +12,7 @@ export default function Tabs({ tabs, value, onChange, className }) {
             aria-selected={active}
             onClick={() => onChange(t.id)}
             className={cn(
-              'whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-all',
+              'whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-bold transition-all',
               active ? 'bg-brand-gradient text-white shadow-glow' : 'mv-surface mv-muted hover:border-brand-purple'
             )}
           >

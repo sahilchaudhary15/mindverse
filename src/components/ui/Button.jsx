@@ -1,7 +1,7 @@
 import { cn } from '../../lib/utils.js';
 
 const VARIANTS = {
-  primary: 'bg-brand-gradient text-white shadow-glow hover:brightness-110',
+  primary: 'bg-brand-purple text-white shadow-glow hover:-translate-y-px active:translate-y-px active:shadow-none',
   secondary: 'mv-surface hover:border-brand-purple',
   ghost: 'hover:bg-brand-purple/10',
   danger: 'bg-rose-600 text-white hover:bg-rose-500',
@@ -20,7 +20,7 @@ export default function Button({
   return (
     <Tag
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-all duration-200 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none',
+        'inline-flex items-center justify-center gap-2 rounded-full font-bold transition-all duration-200 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none',
         VARIANTS[variant],
         SIZES[size],
         className

@@ -4,7 +4,7 @@ export default function Card({ as: Tag = 'div', hover = false, className, childr
   return (
     <Tag
       className={cn(
-        'mv-surface rounded-2xl p-5 transition-all duration-300',
+        'mv-surface rounded-3xl p-5 transition-all duration-200',
         hover && 'hover:-translate-y-0.5 hover:border-brand-purple hover:shadow-glow',
         className
       )}
