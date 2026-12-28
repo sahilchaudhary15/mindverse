@@ -1,46 +1,51 @@
+import { Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
+import { lazyPage } from './lib/lazyPage.js';
 import AppShell from './components/layout/AppShell.jsx';
 import { AdminRoute, ProtectedRoute } from './routes/ProtectedRoute.jsx';
 import { isSupabaseConfigured } from './lib/supabaseClient.js';
 import ConfigMissing from './pages/ConfigMissing.jsx';
-import Create from './pages/Create.jsx';
-import ForgotPassword from './pages/ForgotPassword.jsx';
-import Guidelines from './pages/Guidelines.jsx';
-import Feedback from './pages/Feedback.jsx';
-import Help from './pages/Help.jsx';
-import { PrivacyPolicy, TermsOfService } from './pages/Legal.jsx';
+const Create = lazyPage(() => import('./pages/Create.jsx'));
+const ForgotPassword = lazyPage(() => import('./pages/ForgotPassword.jsx'));
+const Guidelines = lazyPage(() => import('./pages/Guidelines.jsx'));
+const Feedback = lazyPage(() => import('./pages/Feedback.jsx'));
+const Help = lazyPage(() => import('./pages/Help.jsx'));
+const PrivacyPolicy = lazyPage(() => import('./pages/Legal.jsx'), 'PrivacyPolicy');
+const TermsOfService = lazyPage(() => import('./pages/Legal.jsx'), 'TermsOfService');
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
-import Messages from './pages/Messages.jsx';
+const Messages = lazyPage(() => import('./pages/Messages.jsx'));
 import NotFound from './pages/NotFound.jsx';
-import Notifications from './pages/Notifications.jsx';
-import PostDetail from './pages/PostDetail.jsx';
-import Profile from './pages/Profile.jsx';
-import ResetPassword from './pages/ResetPassword.jsx';
-import Saved from './pages/Saved.jsx';
-import Search from './pages/Search.jsx';
-import Settings from './pages/Settings.jsx';
-import AdminDashboard from './pages/admin/AdminDashboard.jsx';
-import BrainArena from './pages/arena/BrainArena.jsx';
-import QuizRunner from './pages/arena/QuizRunner.jsx';
-import CommunityDetail, { CommunityRedirect } from './pages/communities/CommunityDetail.jsx';
-import Communities from './pages/communities/Communities.jsx';
-import Discovery from './pages/discovery/Discovery.jsx';
-import DiscoveryDetail from './pages/discovery/DiscoveryDetail.jsx';
-import MysteryDetail from './pages/mystery/MysteryDetail.jsx';
-import MysteryZone from './pages/mystery/MysteryZone.jsx';
-import MultiverseMap from './pages/whatif/MultiverseMap.jsx';
-import PathPage from './pages/whatif/PathPage.jsx';
-import ScenarioDetail from './pages/whatif/ScenarioDetail.jsx';
-import AskHome from './pages/ask/AskHome.jsx';
-import AskDetail from './pages/ask/AskDetail.jsx';
-import WhatIfUniverse from './pages/whatif/WhatIfUniverse.jsx';
+const Notifications = lazyPage(() => import('./pages/Notifications.jsx'));
+const PostDetail = lazyPage(() => import('./pages/PostDetail.jsx'));
+const Profile = lazyPage(() => import('./pages/Profile.jsx'));
+const ResetPassword = lazyPage(() => import('./pages/ResetPassword.jsx'));
+const Saved = lazyPage(() => import('./pages/Saved.jsx'));
+const Search = lazyPage(() => import('./pages/Search.jsx'));
+const Settings = lazyPage(() => import('./pages/Settings.jsx'));
+const AdminDashboard = lazyPage(() => import('./pages/admin/AdminDashboard.jsx'));
+const BrainArena = lazyPage(() => import('./pages/arena/BrainArena.jsx'));
+const QuizRunner = lazyPage(() => import('./pages/arena/QuizRunner.jsx'));
+const CommunityDetail = lazyPage(() => import('./pages/communities/CommunityDetail.jsx'));
+const CommunityRedirect = lazyPage(() => import('./pages/communities/CommunityDetail.jsx'), 'CommunityRedirect');
+const Communities = lazyPage(() => import('./pages/communities/Communities.jsx'));
+const Discovery = lazyPage(() => import('./pages/discovery/Discovery.jsx'));
+const DiscoveryDetail = lazyPage(() => import('./pages/discovery/DiscoveryDetail.jsx'));
+const MysteryDetail = lazyPage(() => import('./pages/mystery/MysteryDetail.jsx'));
+const MysteryZone = lazyPage(() => import('./pages/mystery/MysteryZone.jsx'));
+const MultiverseMap = lazyPage(() => import('./pages/whatif/MultiverseMap.jsx'));
+const PathPage = lazyPage(() => import('./pages/whatif/PathPage.jsx'));
+const ScenarioDetail = lazyPage(() => import('./pages/whatif/ScenarioDetail.jsx'));
+const AskHome = lazyPage(() => import('./pages/ask/AskHome.jsx'));
+const AskDetail = lazyPage(() => import('./pages/ask/AskDetail.jsx'));
+const WhatIfUniverse = lazyPage(() => import('./pages/whatif/WhatIfUniverse.jsx'));
 
 const guard = (el) => <ProtectedRoute>{el}</ProtectedRoute>;
 
 export default function App() {
   if (!isSupabaseConfigured) return <ConfigMissing />;
   return (
+    <Suspense fallback={null}>
     <Routes>
       <Route path="/login" element={<Login mode="login" />} />
       <Route path="/signup" element={<Login mode="signup" />} />
@@ -96,5 +101,6 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }

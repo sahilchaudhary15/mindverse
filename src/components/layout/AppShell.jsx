@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import Sidebar from './Sidebar.jsx';
@@ -19,7 +20,9 @@ export default function AppShell() {
         <TopBar />
         <main className="flex-1 px-4 md:px-8 py-6 pb-28 lg:pb-10 max-w-6xl w-full mx-auto">
           <ErrorBoundary resetKey={pathname}>
-            <Outlet />
+            <Suspense fallback={<div className="py-16 text-center text-sm mv-muted" role="status">Loading…</div>}>
+              <Outlet />
+            </Suspense>
           </ErrorBoundary>
         </main>
       </div>

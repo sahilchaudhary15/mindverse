@@ -18,8 +18,14 @@ export function useAsync(loader, deps = [], { enabled = true } = {}) {
       const data = await loaderRef.current();
       if (id === runId.current) setState({ data, loading: false, error: null });
     } catch (err) {
-      if (id === runId.current) setState({ data: null, loading: false, error: friendlyError(err) });
+      // A refresh that fails (slow or dropped connection) keeps what is already on screen.
+      if (id === runId.current) setState((s) => ({ data: s.data, loading: false, error: s.data ? null : friendlyError(err) }));
     }
+  }, []);
+
+  // Replace the data directly, e.g. to show a change at once while the server copy reloads.
+  const setData = useCallback((fn) => {
+    setState((s) => ({ ...s, data: typeof fn === 'function' ? fn(s.data) : fn }));
   }, []);
 
   useEffect(() => {
@@ -34,5 +40,5 @@ export function useAsync(loader, deps = [], { enabled = true } = {}) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, ...deps]);
 
-  return { ...state, reload: run };
+  return { ...state, reload: run, setData };
 }

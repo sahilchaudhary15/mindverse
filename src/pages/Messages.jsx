@@ -202,7 +202,10 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
     setSending(true);
     try {
       if (editing) {
+        const text = body.trim();
         await editMessage(editing.id, body);
+        // Show the new text straight away; the full reload below only confirms it.
+        state.setData((rows) => (rows || []).map((x) => (x.id === editing.id ? { ...x, body: text, edited_at: new Date().toISOString() } : x)));
         toast('Message updated', 'success');
         setEditing(null);
       } else {
@@ -211,7 +214,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         clearFile();
       }
       setBody(''); notify(false);
-      await reload();
+      reload();
       onActivity();
     } catch (err) {
       toast(friendlyError(err), 'error');

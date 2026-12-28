@@ -92,8 +92,20 @@ export const deleteMessage = (messageId) => unwrap(supabase.rpc('delete_message'
 export const editMessage = (messageId, body) => {
   const text = sanitize(body, 2000);
   if (!text) throw new AppError('Write a message or attach an image.');
-  return unwrap(supabase.rpc('edit_message', { p_message: messageId, p_body: text }));
+  return retryOnce(() => unwrap(supabase.rpc('edit_message', { p_message: messageId, p_body: text })));
 };
+
+// A dropped connection on a slow phone network is retried once; real errors (not allowed, too long) are not.
+async function retryOnce(fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    const msg = String(err?.message || err || '');
+    if (!/fetch|network|timeout|timed out|failed to load/i.test(msg)) throw err;
+    await new Promise((r) => setTimeout(r, 600));
+    return fn();
+  }
+}
 
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
