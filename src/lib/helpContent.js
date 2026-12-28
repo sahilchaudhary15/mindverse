@@ -1,6 +1,6 @@
 // Plain-language guide to MINDVERSE, used by the Help page and the welcome tour.
 export const TOUR = [
-  { emoji: '🧠', title: 'Welcome to MINDVERSE', text: 'Games, mysteries, "what if" worlds and quick polls, with friends to chat with. Not a boring study app. It is fun first, and you learn without noticing!' },
+  { emoji: '🧠', title: 'Welcome to MINDVERSE', text: 'Games, mysteries, questions and answers, and quick polls, with friends to chat with. Not a boring study app. It is fun first, and you learn without noticing!' },
   { emoji: '🔭', title: 'Explore', text: 'Home shows posts from the community. Discovery has amazing facts and topics. Use the search icon to find people, posts and topics.' },
   { emoji: '❓', title: 'Just Ask', text: 'Got a doubt or a curious question? Ask it and other people from the community answer. You pick the Best answer. Home has Latest and Following tabs.' },
   { emoji: '🕵️', title: 'Mystery Zone and Brain Arena', text: 'Solve mysteries with clues and hints. Play quizzes in Brain Arena to earn XP, level up and unlock achievements.' },
