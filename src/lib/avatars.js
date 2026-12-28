@@ -1,6 +1,8 @@
 // Ready-made profile pictures: an animal on a coloured background.
 // A preset is stored in profiles.avatar_url as "preset:<animal>-<colour>", so no upload is needed.
-export const ANIMALS = ['🦊', '🐼', '🦉', '🐯', '🦦', '🐺', '🐨', '🦅', '🐬', '🦋', '🐙', '🦄'];
+export const ANIMALS = ['🦊', '🐼', '🦉', '🐯', '🦦', '🐺', '🐨', '🦅', '🐬', '🦋', '🐙', '🦄',
+  // More characters. New ones are only ever added at the end so saved avatars keep their look.
+  '🐱', '🐶', '🐰', '🐻', '🦁', '🐸', '🐵', '🐧', '🦖', '🐲', '🦈', '🐢', '🦜', '🐝', '🦔', '🐹', '🦥', '🦩', '🐳', '🦝', '🐮', '🐷', '🐔', '🦇', '👽', '🤖', '👻', '🧙', '🥷', '🧛', '🚀', '⚡'];
 export const COLORS = [
   ['#e8883a', '#5f7c8a'],
   ['#ec4899', '#f97316'],
@@ -10,6 +12,12 @@ export const COLORS = [
   ['#8b5cf6', '#ec4899'],
   ['#14b8a6', '#84cc16'],
   ['#6366f1', '#06b6d4'],
+  ['#f43f5e', '#fb923c'],
+  ['#0ea5e9', '#a855f7'],
+  ['#22c55e', '#eab308'],
+  ['#1e293b', '#6366f1'],
+  ['#d946ef', '#3b82f6'],
+  ['#f97316', '#facc15'],
 ];
 
 const PREFIX = 'preset:';
