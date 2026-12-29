@@ -1,203 +1,75 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Brain, Flame, Orbit, Puzzle, Sparkles } from 'lucide-react';
-import Badge from '../components/ui/Badge.jsx';
+import { Zap } from 'lucide-react';
 import Button from '../components/ui/Button.jsx';
-import Card from '../components/ui/Card.jsx';
-import XPBar from '../components/brain/XPBar.jsx';
 import FeedTabs from '../components/home/FeedTabs.jsx';
 import TodayChallenge from '../components/home/TodayChallenge.jsx';
-import DailyMissions from '../components/brain/DailyMissions.jsx';
-import LoadState from '../components/common/LoadState.jsx';
-import DiscoveryCard from '../components/discovery/DiscoveryCard.jsx';
-import PostCard from '../components/social/PostCard.jsx';
-import SuggestedUsers from '../components/social/SuggestedUsers.jsx';
-import ScenarioCard from '../components/whatif/ScenarioCard.jsx';
-import { QuizCard } from './arena/BrainArena.jsx';
-import { typeLabel } from './mystery/MysteryZone.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useAsync } from '../hooks/useAsync.js';
-import { DISCOVERY_CATS, personalizedDiscoveries, trendingDiscoveries } from '../services/discoveryService.js';
+import { levelFromXp, xpForLevel } from '../lib/constants.js';
 import { fetchXp } from '../services/profileService.js';
-import { listMyProgress, listMysteries } from '../services/mysteryService.js';
-import { listQuizzes, pickDailyQuiz } from '../services/quizService.js';
-import { trendingPosts } from '../services/postService.js';
-import { listScenarios } from '../services/whatIfService.js';
 
-function Section({ icon: Icon, title, to, children }) {
+const HEX = 'polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)';
+
+function Hero() {
+  const { user, profile, isAuthed } = useAuth();
+  const xpState = useAsync(() => fetchXp(user.id), [user?.id], { enabled: isAuthed });
+  const xp = xpState.data?.total_xp ?? 0;
+  const level = levelFromXp(xp);
+  const floor = xpForLevel(level);
+  const next = xpForLevel(level + 1);
+  const pct = Math.min(100, Math.round(((xp - floor) / Math.max(1, next - floor)) * 100));
   return (
-    <section className="space-y-3" aria-label={title}>
-      <div className="flex items-center justify-between">
-        <h2 className="font-semibold flex items-center gap-2">
-          <Icon className="w-4 h-4 text-brand-purple" /> {title}
-        </h2>
-        {to && (
-          <Link to={to} className="text-sm text-brand-purple inline-flex items-center gap-1">
-            See all <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        )}
-      </div>
-      {children}
+    <section
+      className="animate-fade-up relative overflow-hidden rounded-[28px] p-6 text-white shadow-lg"
+      style={{ background: 'linear-gradient(135deg, #2b1a2e 0%, #3a1c17 55%, #5a2a14 100%)' }}
+    >
+      <div className="pointer-events-none absolute -right-10 -top-10 w-56 h-56 rounded-full opacity-40 blur-3xl" style={{ background: '#ff7a1a' }} aria-hidden="true" />
+      {isAuthed ? (
+        <div className="relative">
+          <h1 className="text-2xl font-bold leading-tight">Welcome back,</h1>
+          <p className="text-2xl font-bold text-gradient break-all">@{profile?.username}</p>
+          <p className="text-sm text-white/70 mt-1 mb-5">What will you play today?</p>
+          <div className="flex items-center gap-4 mb-3">
+            <div className="relative w-16 h-[72px] shrink-0 grid place-items-center" aria-label={`Level ${level}`}>
+              <div className="absolute inset-0 bg-amber-400" style={{ clipPath: HEX }} />
+              <div className="absolute inset-[3px] bg-[#7a2c10]" style={{ clipPath: HEX }} />
+              <span className="relative font-display font-extrabold text-3xl">{level}</span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xl font-bold">Level {level}</p>
+              <p className="text-sm text-white/75 inline-flex items-center gap-1"><Zap className="w-4 h-4 text-amber-300" /> {xp.toLocaleString()} XP total</p>
+            </div>
+            <span className="rounded-full bg-orange-500/80 px-3 py-1 text-sm font-bold tabular-nums">{pct}%</span>
+          </div>
+          <div className="h-3 rounded-full bg-white/20 overflow-hidden" role="progressbar" aria-label="Progress to next level" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-500" style={{ width: `${Math.max(pct, 4)}%` }} />
+          </div>
+          <div className="flex justify-between mt-1.5 text-xs text-white/70 tabular-nums">
+            <span>{floor} XP</span>
+            <span className="font-semibold">{Math.max(0, next - xp)} XP to Level {level + 1}</span>
+            <span>{next} XP</span>
+          </div>
+        </div>
+      ) : (
+        <div className="relative">
+          <h1 className="text-3xl font-bold mb-2">Think, play and have fun.</h1>
+          <p className="text-white/75 mb-4 max-w-xl">Games, mysteries, questions and quick polls, with friends to chat with. Jump in and play!</p>
+          <div className="flex gap-2">
+            <Button as={Link} to="/signup">Join MINDVERSE</Button>
+            <Button as={Link} to="/ask" variant="secondary">Start exploring</Button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
 
-function Hero() {
-  const { user, profile, isAuthed } = useAuth();
-  const xp = useAsync(() => fetchXp(user.id), [user?.id], { enabled: isAuthed });
-  return (
-    <Card className="animate-fade-up bg-brand-purple/10">
-      {isAuthed ? (
-        <>
-          <h1 className="text-2xl font-bold mb-1">
-            Welcome back, <span className="text-gradient">@{profile?.username}</span>
-          </h1>
-          <p className="mv-muted text-sm mb-4">What will you play today?</p>
-          <XPBar xp={xp.data?.total_xp ?? 0} />
-        </>
-      ) : (
-        <>
-          <h1 className="text-3xl font-bold mb-2">
-            <span className="text-gradient">Think, play and have fun.</span>
-          </h1>
-          <p className="mv-muted mb-4 max-w-xl">Games, mysteries, questions and quick polls, with friends to chat with. Jump in and play!</p>
-          <div className="flex gap-2">
-            <Button as={Link} to="/signup">
-              Join MINDVERSE
-            </Button>
-            <Button as={Link} to="/ask" variant="secondary">
-              Start exploring
-            </Button>
-          </div>
-        </>
-      )}
-    </Card>
-  );
-}
-
-function ForYou({ personal }) {
-  const { isAuthed } = useAuth();
-  const trending = useAsync(() => trendingDiscoveries(3), [], { enabled: !isAuthed });
-  const state = isAuthed ? personal : trending;
-  const mapped = { ...state, data: state.data ? (isAuthed ? state.data.items : state.data) : null };
-  return (
-    <Section icon={Sparkles} title={isAuthed && personal.data?.personalized ? 'Discoveries for you' : 'Trending discoveries'} to="/discovery">
-      <LoadState state={mapped} rows={1} skeletonClass="h-32" isEmpty={(d) => d.length === 0} empty={{ icon: Sparkles, title: 'Nothing to show yet' }}>
-        {(items) => (
-          <div className="grid gap-4 sm:grid-cols-3">
-            {items.map((d) => (
-              <DiscoveryCard key={d.id} item={d} />
-            ))}
-          </div>
-        )}
-      </LoadState>
-    </Section>
-  );
-}
-
-function Challenges() {
-  const { user, isAuthed } = useAuth();
-  const quizzes = useAsync(listQuizzes, []);
-  const mysteries = useAsync(() => listMysteries(), []);
-  const prog = useAsync(() => listMyProgress(user.id), [user?.id], { enabled: isAuthed });
-  const daily = quizzes.data ? pickDailyQuiz(quizzes.data) : null;
-  const next = (mysteries.data || []).find((m) => !prog.data?.[m.id]?.solved && !prog.data?.[m.id]?.gaveUp) || null;
-  return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <Section icon={Brain} title="Brain Arena" to="/brain-arena">
-        <LoadState state={quizzes} rows={1} skeletonClass="h-28" isEmpty={() => !daily} empty={{ icon: Brain, title: 'No quizzes yet' }}>
-          {() => <QuizCard quiz={daily} featured />}
-        </LoadState>
-      </Section>
-      <Section icon={Puzzle} title="Mystery challenge" to="/mysteries">
-        <LoadState state={mysteries} rows={1} skeletonClass="h-28" isEmpty={(d) => d.length === 0} empty={{ icon: Puzzle, title: 'No mysteries yet' }}>
-          {() =>
-            next ? (
-              <Card as={Link} to={`/mysteries/${next.id}`} hover className="block">
-                <div className="flex gap-1.5 mb-2">
-                  <Badge tone="purple">{typeLabel(next.category)}</Badge>
-                  <Badge tone="amber">{next.difficulty}</Badge>
-                </div>
-                <h3 className="font-semibold">{next.title}</h3>
-                <p className="text-sm mv-muted line-clamp-2 mt-1">{next.story}</p>
-              </Card>
-            ) : (
-              <Card className="text-sm">You have solved or revealed every mystery. New ones are coming.</Card>
-            )
-          }
-        </LoadState>
-      </Section>
-    </div>
-  );
-}
-
 export default function Home() {
-  const { user, isAuthed } = useAuth();
-  const personal = useAsync(() => personalizedDiscoveries(user.id, 3), [user?.id], { enabled: isAuthed });
-  const picked = personal.data?.categories || [];
-  const cats = [...DISCOVERY_CATS].sort((x, y) => Number(picked.includes(y.id)) - Number(picked.includes(x.id)));
-  const featured = useAsync(() => listScenarios({ featuredOnly: true, limit: 3 }), []);
-  const trending = useAsync(() => trendingPosts(5), []);
-
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <Hero />
       <TodayChallenge />
-
-      {/* The feed comes first: Trending, Following and Just Ask. */}
       <FeedTabs />
-
-      {/* Everything else sits below the feed. */}
-      <div className="border-t mv-border pt-6 space-y-8">
-        <h2 className="text-xl font-bold">Explore more</h2>
-        <Section icon={Orbit} title="Featured What If" to="/what-if">
-          <LoadState state={featured} rows={1} skeletonClass="h-32" isEmpty={(d) => d.length === 0} empty={{ icon: Orbit, title: 'No featured scenarios yet' }}>
-            {(items) => (
-              <div className="grid gap-4 sm:grid-cols-2">
-                {items.slice(0, 2).map((s) => (
-                  <ScenarioCard key={s.id} scenario={s} />
-                ))}
-              </div>
-            )}
-          </LoadState>
-        </Section>
-        <Challenges />
-        <ForYou personal={personal} />
-        <div className="grid gap-6 md:grid-cols-2">
-          <DailyMissions />
-          <SuggestedUsers />
-          <Card>
-            <h2 className="font-semibold mb-3 flex items-center gap-2">
-              <Flame className="w-4 h-4 text-rose-500" /> Trending discussions
-            </h2>
-            <LoadState state={trending} rows={3} skeletonClass="h-10" isEmpty={(d) => d.length === 0} empty={{ title: 'Nothing trending yet' }}>
-              {(rows) => (
-                <ul className="space-y-2">
-                  {rows.map((t) => (
-                    <li key={t.id}>
-                      <Link to={`/post/${t.id}`} className="block rounded-xl px-3 py-2 hover:bg-brand-purple/10">
-                        <p className="text-sm font-medium line-clamp-2">{t.title}</p>
-                        <p className="text-xs mv-muted">
-                          @{t.author_username} · {t.comment_count} comments · {t.like_count} likes
-                        </p>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </LoadState>
-          </Card>
-          <Card>
-            <h2 className="font-semibold mb-3">{picked.length ? 'Recommended categories' : 'Browse categories'}</h2>
-            <div className="flex flex-wrap gap-2">
-              {cats.map((c) => (
-                <Link key={c.id} to={`/discovery?category=${c.id}`} className="mv-surface rounded-full px-3 py-1 text-sm hover:border-brand-purple">
-                  {c.label}
-                </Link>
-              ))}
-            </div>
-          </Card>
-        </div>
-      </div>
     </div>
   );
 }

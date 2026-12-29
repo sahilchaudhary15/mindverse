@@ -944,7 +944,8 @@
   "Choose your interests to get started.": "शुरू करने के लिए अपनी रुचियां चुनें।",
   "Love": "प्यार",
   "Sad": "उदास",
-  "Funny": "मज़ेदार"
+  "Funny": "मज़ेदार",
+  "New discovery posts": "नई डिस्कवरी पोस्ट"
  },
  "p": [
   [
@@ -1202,6 +1203,10 @@
   [
    "@{0} shared a new post",
    "@{0} ने नई पोस्ट शेयर की"
+  ],
+  [
+   "@{0} shared a new discovery",
+   "@{0} ने नई डिस्कवरी शेयर की"
   ]
  ]
 }

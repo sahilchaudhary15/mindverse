@@ -944,7 +944,8 @@
   "Choose your interests to get started.": "Shuru karne ke liye apne interests chuno.",
   "Love": "Pyaar",
   "Sad": "Udaas",
-  "Funny": "Mazedaar"
+  "Funny": "Mazedaar",
+  "New discovery posts": "Naye discovery posts"
  },
  "p": [
   [
@@ -1202,6 +1203,10 @@
   [
    "@{0} shared a new post",
    "@{0} ne nayi post share ki"
+  ],
+  [
+   "@{0} shared a new discovery",
+   "@{0} ne nayi discovery share ki"
   ]
  ]
 }

@@ -33,6 +33,8 @@ const ICON = {
   challenge: Trophy,
   community: Users,
   system: Sparkles,
+  discovery: Sparkles,
+  post: Sparkles,
   question: Sparkles,
   theory: MessageCircle,
 };

@@ -64,6 +64,7 @@ export const NOTIFICATION_PREF_FIELDS = [
   { key: 'likes', label: 'Likes' },
   { key: 'comments', label: 'Comments and replies' },
   { key: 'posts', label: 'New posts from people I follow' },
+  { key: 'discoveries', label: 'New discovery posts' },
   { key: 'mentions', label: 'Mentions' },
   { key: 'messages', label: 'New messages' },
   { key: 'challenges', label: 'Challenges and achievements' },
@@ -80,7 +81,7 @@ export const savePreferences = async (userId, prefs) => {
   const { error } = await supabase.from('notification_preferences').upsert({ user_id: userId, ...clean });
   if (!error) return null;
   // The "posts" column only exists after the post-notification SQL has been run: save the rest without it.
-  const { posts, ...rest } = clean; // eslint-disable-line no-unused-vars
+  const { posts, discoveries, ...rest } = clean; // eslint-disable-line no-unused-vars
   return unwrap(supabase.from('notification_preferences').upsert({ user_id: userId, ...rest }));
 };
 
@@ -124,6 +125,8 @@ export function describe(n) {
       return `${who} replied to your comment`;
     case 'post':
       return `${who} shared a new post`;
+    case 'discovery':
+      return `${who} shared a new discovery`;
     case 'mention':
       return `${who} mentioned you`;
     case 'message':
