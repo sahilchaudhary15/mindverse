@@ -63,6 +63,7 @@ export const NOTIFICATION_PREF_FIELDS = [
   { key: 'follows', label: 'New followers and follow requests' },
   { key: 'likes', label: 'Likes' },
   { key: 'comments', label: 'Comments and replies' },
+  { key: 'posts', label: 'New posts from people I follow' },
   { key: 'mentions', label: 'Mentions' },
   { key: 'messages', label: 'New messages' },
   { key: 'challenges', label: 'Challenges and achievements' },
@@ -74,9 +75,13 @@ export async function getPreferences(userId) {
   return { ...defaults, ...(row || {}) };
 }
 
-export const savePreferences = (userId, prefs) => {
+export const savePreferences = async (userId, prefs) => {
   const clean = Object.fromEntries(NOTIFICATION_PREF_FIELDS.map((f) => [f.key, !!prefs[f.key]]));
-  return unwrap(supabase.from('notification_preferences').upsert({ user_id: userId, ...clean }));
+  const { error } = await supabase.from('notification_preferences').upsert({ user_id: userId, ...clean });
+  if (!error) return null;
+  // The "posts" column only exists after the post-notification SQL has been run: save the rest without it.
+  const { posts, ...rest } = clean; // eslint-disable-line no-unused-vars
+  return unwrap(supabase.from('notification_preferences').upsert({ user_id: userId, ...rest }));
 };
 
 // ---------------------------------------------------------------------- routing
@@ -117,6 +122,8 @@ export function describe(n) {
       return `${who} commented on your ${n.target_type === 'theory' ? 'theory' : 'content'}`;
     case 'reply':
       return `${who} replied to your comment`;
+    case 'post':
+      return `${who} shared a new post`;
     case 'mention':
       return `${who} mentioned you`;
     case 'message':

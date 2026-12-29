@@ -925,7 +925,8 @@
   "Sound effects": "সাউন্ড ইফেক্ট",
   "Short sounds for right and wrong answers, level ups and taps. Saved on this phone.": "সঠিক-ভুল উত্তর, লেভেল আপ ও ট্যাপে ছোট শব্দ। এই ফোনে সেভ থাকে।",
   "Vibration": "ভাইব্রেশন",
-  "A small buzz on answers and taps. Not every phone or browser supports it.": "উত্তর ও ট্যাপে হালকা কাঁপুনি। সব ফোন বা ব্রাউজারে কাজ করে না।"
+  "A small buzz on answers and taps. Not every phone or browser supports it.": "উত্তর ও ট্যাপে হালকা কাঁপুনি। সব ফোন বা ব্রাউজারে কাজ করে না।",
+  "New posts from people I follow": "আমি যাদের ফলো করি তাদের নতুন পোস্ট"
  },
  "p": [
   [
@@ -1179,6 +1180,10 @@
   [
    "Level up! You reached Level {0}",
    "লেভেল আপ! আপনি লেভেল {0}-এ পৌঁছেছেন"
+  ],
+  [
+   "@{0} shared a new post",
+   "@{0} নতুন পোস্ট শেয়ার করেছেন"
   ]
  ]
 }

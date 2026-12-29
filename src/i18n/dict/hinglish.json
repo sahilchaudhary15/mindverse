@@ -925,7 +925,8 @@
   "Sound effects": "Sound effects",
   "Short sounds for right and wrong answers, level ups and taps. Saved on this phone.": "Sahi aur galat jawab, level up aur tap par chhoti awaazein. Is phone par save rehta hai.",
   "Vibration": "Vibration",
-  "A small buzz on answers and taps. Not every phone or browser supports it.": "Jawab aur tap par halka sa buzz. Har phone ya browser mein nahi chalta."
+  "A small buzz on answers and taps. Not every phone or browser supports it.": "Jawab aur tap par halka sa buzz. Har phone ya browser mein nahi chalta.",
+  "New posts from people I follow": "Jinhe main follow karta hoon unki nayi posts"
  },
  "p": [
   [
@@ -1179,6 +1180,10 @@
   [
    "Level up! You reached Level {0}",
    "Level up! Tum Level {0} par pahunch gaye"
+  ],
+  [
+   "@{0} shared a new post",
+   "@{0} ne nayi post share ki"
   ]
  ]
 }

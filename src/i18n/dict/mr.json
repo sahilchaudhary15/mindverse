@@ -925,7 +925,8 @@
   "Sound effects": "आवाजाचे इफेक्ट्स",
   "Short sounds for right and wrong answers, level ups and taps. Saved on this phone.": "बरोबर-चूक उत्तरे, लेव्हल अप आणि टॅपवर छोटे आवाज. याच फोनवर सेव्ह राहते.",
   "Vibration": "कंपन",
-  "A small buzz on answers and taps. Not every phone or browser supports it.": "उत्तरे आणि टॅपवर हलके कंपन. सर्व फोन किंवा ब्राउझरमध्ये चालत नाही."
+  "A small buzz on answers and taps. Not every phone or browser supports it.": "उत्तरे आणि टॅपवर हलके कंपन. सर्व फोन किंवा ब्राउझरमध्ये चालत नाही.",
+  "New posts from people I follow": "मी फॉलो करतो त्यांच्या नवीन पोस्ट"
  },
  "p": [
   [
@@ -1179,6 +1180,10 @@
   [
    "Level up! You reached Level {0}",
    "लेव्हल अप! तुम्ही लेव्हल {0} वर पोहोचलात"
+  ],
+  [
+   "@{0} shared a new post",
+   "@{0} ने नवीन पोस्ट शेअर केली"
   ]
  ]
 }

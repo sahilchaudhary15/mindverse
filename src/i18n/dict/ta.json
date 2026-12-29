@@ -925,7 +925,8 @@
   "Sound effects": "ஒலி விளைவுகள்",
   "Short sounds for right and wrong answers, level ups and taps. Saved on this phone.": "சரி, தவறான பதில்கள், லெவல் அப், தட்டல்களுக்கு சிறிய ஒலிகள். இந்த ஃபோனில் சேமிக்கப்படும்.",
   "Vibration": "அதிர்வு",
-  "A small buzz on answers and taps. Not every phone or browser supports it.": "பதில்கள், தட்டல்களில் சிறிய அதிர்வு. எல்லா ஃபோன்/உலாவிகளிலும் வேலை செய்யாது."
+  "A small buzz on answers and taps. Not every phone or browser supports it.": "பதில்கள், தட்டல்களில் சிறிய அதிர்வு. எல்லா ஃபோன்/உலாவிகளிலும் வேலை செய்யாது.",
+  "New posts from people I follow": "நான் பின்தொடர்பவர்களின் புதிய பதிவுகள்"
  },
  "p": [
   [
@@ -1179,6 +1180,10 @@
   [
    "Level up! You reached Level {0}",
    "லெவல் அப்! நீங்கள் லெவல் {0} ஐ அடைந்தீர்கள்"
+  ],
+  [
+   "@{0} shared a new post",
+   "@{0} புதிய பதிவைப் பகிர்ந்தார்"
   ]
  ]
 }
