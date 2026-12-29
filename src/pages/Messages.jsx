@@ -43,7 +43,7 @@ const plainText = (t) => (parseSys(t) ?? (parseSticker(t) ? '🏷️ Sticker' : 
 const convName = (c) => (c.is_group ? c.group_name : `@${c.other_username}`);
 const snippet = (m) => (m.body ? plainText(m.body).slice(0, 80) : m.image_path ? '📷 Photo' : '');
 
-const clock = (d) => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const clock = (d) => new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
 const dayLabel = (d) => {
   const x = new Date(d);
   const t = new Date();
