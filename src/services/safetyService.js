@@ -45,6 +45,8 @@ export const REACTIONS = [
   { id: 'mind_blown', label: 'Mind blown', emoji: '🤯' },
   { id: 'curious', label: 'Curious', emoji: '🤔' },
   { id: 'inspiring', label: 'Inspiring', emoji: '✨' },
+  { id: 'love', label: 'Love', emoji: '🩷' },
+  { id: 'sad', label: 'Sad', emoji: '😢' },
 ];
 
 /** { [reaction]: { count, mine } } for one post. */
