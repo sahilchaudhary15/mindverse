@@ -7,6 +7,7 @@ import LoadState from '../common/LoadState.jsx';
 import PostCard from '../social/PostCard.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
+import Leaderboard from '../brain/Leaderboard.jsx';
 import InterestPicker from './InterestPicker.jsx';
 import { followingFeed, forYouFeed, listRecentPosts } from '../../services/postService.js';
 
@@ -15,6 +16,7 @@ const TABS = [
   { id: 'foryou', label: 'For You' },
   { id: 'trending', label: 'Latest' },
   { id: 'following', label: 'Following' },
+  { id: 'leaderboard', label: 'Leaderboard' },
 ];
 
 // Newest posts first, so it is clear when each post was made.
@@ -110,7 +112,7 @@ function ForYou() {
   );
 }
 
-/** Home feed with three buttons: Latest and Following. Just Ask has its own page. */
+/** Home feed with four buttons: Latest and Following. Just Ask has its own page. */
 export default function FeedTabs() {
   const [tab, setTabState] = useState(() => {
     try {
@@ -133,6 +135,7 @@ export default function FeedTabs() {
         {tab === 'foryou' && <ForYou />}
         {tab === 'trending' && <Latest />}
         {tab === 'following' && <Following />}
+        {tab === 'leaderboard' && <Leaderboard limit={20} />}
       </div>
     </section>
   );
