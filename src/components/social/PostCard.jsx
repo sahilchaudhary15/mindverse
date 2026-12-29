@@ -26,16 +26,16 @@ export default function PostCard({ post, canDelete = false, canEdit = false, onD
   const bodyParts = splitSticker(post.body);
   const { user } = useAuth();
   const author = post.author;
-  const titleEl = <h3 className="font-semibold mb-1">{post.title}</h3>;
+  const titleEl = <h3 className="text-lg font-bold mb-1 leading-snug">{post.title}</h3>;
   return (
-    <Card className="animate-fade-up">
+    <Card className="animate-fade-up !rounded-[28px] !p-4">
       <div className="flex items-center gap-3 mb-3">
-        <Avatar name={author?.username || '?'} src={author?.avatar_url} size="sm" />
+        <Avatar name={author?.username || '?'} src={author?.avatar_url} size="md" />
         <div className="min-w-0 flex-1">
           {preview ? (
-            <span className="text-sm font-semibold">@{author?.username}</span>
+            <span className="text-base font-bold">@{author?.username}</span>
           ) : (
-            <Link to={`/u/${author?.username}`} className="text-sm font-semibold hover:text-brand-purple">
+            <Link to={`/u/${author?.username}`} className="text-base font-bold hover:text-brand-purple">
               @{author?.username}
             </Link>
           )}
@@ -65,7 +65,7 @@ export default function PostCard({ post, canDelete = false, canEdit = false, onD
         </p>
       )}
       {bodyParts.sticker && <Sticker sticker={bodyParts.sticker} size={150} className="mt-2" />}
-      {post.image_url && <img src={post.image_url} alt="" loading="lazy" className="mt-3 rounded-xl max-h-96 w-full object-cover" />}
+      {post.image_url && <img src={post.image_url} alt="" loading="lazy" className="mt-3 rounded-2xl max-h-[28rem] w-full object-cover" />}
       {post.type === 'poll' && (preview ? <PollView previewOptions={post.poll_options || []} /> : <PollView postId={post.id} />)}
       {post.category && <p className="text-xs mv-muted mt-3">#{post.category}</p>}
       {!preview && (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Zap } from 'lucide-react';
+import { Flame } from 'lucide-react';
 import Card from '../ui/Card.jsx';
 import useRequireAuth from '../common/useRequireAuth.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -49,10 +49,10 @@ export default function TodayChallenge() {
 
   const total = results ? results[0] + results[1] : 0;
   return (
-    <Card className="animate-fade-up">
+    <Card className="animate-fade-up !rounded-[28px] !p-5 border-orange-300/40" style={{ background: 'linear-gradient(135deg, rgba(255,122,26,0.14), rgba(255,184,77,0.08))' }}>
       <div className="flex items-center gap-2 mb-1">
-        <Zap className="w-5 h-5 text-brand-purple" />
-        <h2 className="font-bold">Today Challenge</h2>
+        <Flame className="w-6 h-6 text-orange-500" />
+        <h2 className="text-lg font-bold">Today Challenge</h2>
       </div>
       <p className="text-sm mv-muted mb-3">Would you rather… tap one!</p>
       <div className="grid gap-2 sm:grid-cols-2">
@@ -66,7 +66,7 @@ export default function TodayChallenge() {
               disabled={busy}
               onClick={() => vote(i)}
               aria-pressed={picked}
-              className={`relative overflow-hidden text-left rounded-2xl border px-4 py-3 text-sm font-medium transition active:scale-[.98] ${picked ? 'border-brand-purple' : 'border-[rgb(var(--border))] hover:border-brand-purple/60'}`}
+              className={`relative overflow-hidden text-left rounded-2xl border-2 px-4 py-3.5 text-base font-semibold mv-surface transition active:scale-[.98] ${picked ? 'border-brand-purple' : 'border-[rgb(var(--border))] hover:border-brand-purple/60'}`}
             >
               {mine !== null && <span aria-hidden className="absolute inset-y-0 left-0 bg-brand-purple/20" style={{ width: `${pct}%` }} />}
               <span className="relative flex items-center justify-between gap-2">
