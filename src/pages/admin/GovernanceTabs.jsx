@@ -52,6 +52,8 @@ function Stat({ label, value, tone }) {
   );
 }
 
+const fmtDateTime = (d) => new Date(d).toLocaleString('en-US', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
+
 export function Overview({ goto }) {
   const state = useAsync(admin.getStats, []);
   return (
@@ -614,7 +616,7 @@ export function AuditTab() {
                   <span className="font-medium">@{r.actor_name || 'unknown'}</span> · {r.action}
                   {r.details?.summary ? ` · ${r.details.summary}` : ''}
                   {r.details?.reason ? ` · “${r.details.reason}”` : ''}
-                  <span className="block text-xs mv-muted">{new Date(r.created_at).toLocaleString()}</span>
+                  <span className="block text-xs mv-muted">{fmtDateTime(r.created_at)}</span>
                 </li>
               ))}
             </ul>
@@ -627,7 +629,7 @@ export function AuditTab() {
               {rows.map((r) => (
                 <li key={r.id} className="mv-surface rounded-xl px-4 py-2.5 text-sm">
                   <span className="font-medium">@{r.actor_name || 'unknown'}</span> · {String(r.action).replaceAll('_', ' ')} · {r.target_type}
-                  <span className="block text-xs mv-muted">“{r.reason}” · {new Date(r.created_at).toLocaleString()}</span>
+                  <span className="block text-xs mv-muted">“{r.reason}” · {fmtDateTime(r.created_at)}</span>
                 </li>
               ))}
             </ul>
