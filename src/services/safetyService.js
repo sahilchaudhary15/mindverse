@@ -41,7 +41,7 @@ export const savePrivacy = (me, { is_private, message_policy, interaction_policy
 
 // -------------------------------------------------------------------- reactions
 export const REACTIONS = [
-  { id: 'insightful', label: 'Insightful', emoji: '💡' },
+  { id: 'haha', label: 'Funny', emoji: '😂' },
   { id: 'mind_blown', label: 'Mind blown', emoji: '🤯' },
   { id: 'curious', label: 'Curious', emoji: '🤔' },
   { id: 'inspiring', label: 'Inspiring', emoji: '✨' },
