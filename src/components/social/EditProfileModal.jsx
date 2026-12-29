@@ -3,10 +3,10 @@ import { Camera, Shuffle } from 'lucide-react';
 import Modal from '../ui/Modal.jsx';
 import Avatar from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
-import { Input, Textarea } from '../ui/Input.jsx';
+import { Input, Select, Textarea } from '../ui/Input.jsx';
 import { friendlyError } from '../../lib/api.js';
 import { USERNAME_RE } from '../../services/authService.js';
-import { updateProfile } from '../../services/profileService.js';
+import { GENDERS, getGender, saveGender, updateProfile } from '../../services/profileService.js';
 import { ANIMALS, COLORS, isPreset, parsePreset, presetCode, randomPreset } from '../../lib/avatars.js';
 import { randomUsername } from '../../lib/randomName.js';
 import { validateImage } from '../../services/storageService.js';
@@ -21,6 +21,9 @@ export default function EditProfileModal({ open, onClose, profile, onSaved }) {
   const [colorIdx, setColorIdx] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [gender, setGender] = useState('');
+  const [showGender, setShowGender] = useState(false);
+  const [genderReady, setGenderReady] = useState(false);
 
   const currentCode = preset || (isPreset(profile.avatar_url) ? profile.avatar_url : presetCode(0, colorIdx));
 
@@ -32,6 +35,8 @@ export default function EditProfileModal({ open, onClose, profile, onSaved }) {
       setFile(null);
       setPreset(undefined);
       setError('');
+      setGenderReady(false);
+      getGender(profile.id).then((g) => { setGender(g?.gender || ''); setShowGender(!!g?.show_public); setGenderReady(true); });
       const m = /^preset:\d+-(\d+)$/.exec(profile.avatar_url || '');
       setColorIdx(m ? Number(m[1]) % COLORS.length : 0);
     }
@@ -74,6 +79,7 @@ export default function EditProfileModal({ open, onClose, profile, onSaved }) {
         currentAvatarUrl: profile.avatar_url,
         avatarPreset: preset,
       });
+      if (genderReady) await saveGender(profile.id, gender, showGender);
       onSaved(updated);
     } catch (err) {
       setError(friendlyError(err));
@@ -167,6 +173,15 @@ export default function EditProfileModal({ open, onClose, profile, onSaved }) {
           </button>
         </div>
         <Textarea label="Bio" name="bio" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={300} rows={3} />
+        <div>
+          <Select label="Gender (optional)" name="gender" value={gender} onChange={(e) => setGender(e.target.value)} options={GENDERS} />
+          {gender && (
+            <label className="flex items-center justify-between gap-3 mt-2 text-sm cursor-pointer">
+              <span>Show on my profile<span className="block text-xs mv-muted">Off means only you can see it.</span></span>
+              <input type="checkbox" role="switch" checked={showGender} onChange={(e) => setShowGender(e.target.checked)} className="w-5 h-5 accent-[rgb(var(--brand-1))]" />
+            </label>
+          )}
+        </div>
         {error && (
           <p role="alert" className="text-sm text-rose-500">
             {error}

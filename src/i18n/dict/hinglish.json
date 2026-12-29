@@ -926,7 +926,14 @@
   "Short sounds for right and wrong answers, level ups and taps. Saved on this phone.": "Sahi aur galat jawab, level up aur tap par chhoti awaazein. Is phone par save rehta hai.",
   "Vibration": "Vibration",
   "A small buzz on answers and taps. Not every phone or browser supports it.": "Jawab aur tap par halka sa buzz. Har phone ya browser mein nahi chalta.",
-  "New posts from people I follow": "Jinhe main follow karta hoon unki nayi posts"
+  "New posts from people I follow": "Jinhe main follow karta hoon unki nayi posts",
+  "Gender (optional)": "Gender (zaroori nahi)",
+  "Prefer not to say": "Batana nahi chahta",
+  "Male": "Male",
+  "Female": "Female",
+  "Other": "Other",
+  "Show on my profile": "Meri profile par dikhao",
+  "Off means only you can see it.": "Off rakhoge to sirf tum dekh sakte ho."
  },
  "p": [
   [

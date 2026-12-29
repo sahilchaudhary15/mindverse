@@ -27,6 +27,7 @@ import {
   fetchCounts,
   fetchProfileByUsername,
   fetchXp,
+  getGender,
 } from '../services/profileService.js';
 import { getFollowStatus, listFollowers, listFollowing, removeFollower } from '../services/followService.js';
 import { blockUser, unblockUser } from '../services/safetyService.js';
@@ -57,6 +58,7 @@ export default function Profile() {
   const isOwn = !!id && id === user?.id;
   const on = { enabled: !!id };
   const counts = useAsync(() => fetchCounts(id), [id], on);
+  const genderQ = useAsync(() => getGender(id), [id], on);
   const xp = useAsync(() => fetchXp(id), [id], on);
   const badges = useAsync(() => fetchAchievements(id), [id], on);
   const posts = useAsync(() => listPostsByAuthor(id), [id], on);
@@ -123,6 +125,7 @@ export default function Profile() {
     setProfile(updated);
     setEditing(false);
     toast('Profile updated', 'success');
+    genderQ.reload();
     if (paramName && updated.username !== paramName) navigate(`/u/${updated.username}`, { replace: true });
     else reload();
   };
@@ -144,6 +147,7 @@ export default function Profile() {
               {profile.role !== 'user' && <Badge tone="amber">{profile.role}</Badge>}
               {profile.is_banned && <Badge tone="rose">suspended</Badge>}
               {profile.is_private && <Badge tone="neutral" icon={Lock}>private</Badge>}
+              {genderQ.data?.gender && (isOwn || genderQ.data.show_public) && <Badge tone="neutral">{({ male: 'Male', female: 'Female', other: 'Other' })[genderQ.data.gender]}{isOwn && !genderQ.data.show_public ? ' (only you)' : ''}</Badge>}
               {rel.data?.followedBy && <Badge tone="blue">Follows you</Badge>}
               {rel.data?.following && rel.data?.followedBy && <Badge tone="emerald">Mutual</Badge>}
             </div>

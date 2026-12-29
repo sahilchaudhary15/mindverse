@@ -58,6 +58,30 @@ export async function isFollowing(me, target) {
   return n > 0;
 }
 
+export const GENDERS = [
+  { value: '', label: 'Prefer not to say' },
+  { value: 'male', label: 'Male' },
+  { value: 'female', label: 'Female' },
+  { value: 'other', label: 'Other' },
+];
+
+/** A person's gender, only when they chose to show it (or it is me). Returns null when unset, hidden or not set up yet. */
+export async function getGender(userId) {
+  const { data, error } = await supabase.from('user_gender').select('gender, show_public').eq('user_id', userId).maybeSingle();
+  return error ? null : data;
+}
+
+/** gender '' removes it. Throws a plain error if the gender SQL has not been run yet. */
+export async function saveGender(userId, gender, showPublic) {
+  if (!gender) {
+    const { error } = await supabase.from('user_gender').delete().eq('user_id', userId);
+    if (error) throw error;
+    return;
+  }
+  const { error } = await supabase.from('user_gender').upsert({ user_id: userId, gender, show_public: !!showPublic, updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
 export const fetchXp = (id) => unwrap(supabase.from('user_xp').select('*').eq('user_id', id).maybeSingle());
 
 export async function fetchAchievements(id) {

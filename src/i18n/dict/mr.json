@@ -926,7 +926,14 @@
   "Short sounds for right and wrong answers, level ups and taps. Saved on this phone.": "बरोबर-चूक उत्तरे, लेव्हल अप आणि टॅपवर छोटे आवाज. याच फोनवर सेव्ह राहते.",
   "Vibration": "कंपन",
   "A small buzz on answers and taps. Not every phone or browser supports it.": "उत्तरे आणि टॅपवर हलके कंपन. सर्व फोन किंवा ब्राउझरमध्ये चालत नाही.",
-  "New posts from people I follow": "मी फॉलो करतो त्यांच्या नवीन पोस्ट"
+  "New posts from people I follow": "मी फॉलो करतो त्यांच्या नवीन पोस्ट",
+  "Gender (optional)": "लिंग (ऐच्छिक)",
+  "Prefer not to say": "सांगायचे नाही",
+  "Male": "पुरुष",
+  "Female": "महिला",
+  "Other": "इतर",
+  "Show on my profile": "माझ्या प्रोफाइलवर दाखवा",
+  "Off means only you can see it.": "बंद ठेवल्यास फक्त तुम्हीच पाहू शकता."
  },
  "p": [
   [
