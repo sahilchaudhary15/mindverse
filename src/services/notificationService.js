@@ -67,7 +67,7 @@ export const NOTIFICATION_PREF_FIELDS = [
   { key: 'discoveries', label: 'New discovery posts' },
   { key: 'mentions', label: 'Mentions' },
   { key: 'messages', label: 'New messages' },
-  { key: 'challenges', label: 'Challenges and achievements' },
+  { key: 'challenges', label: 'Challenges, new quizzes, new mysteries and achievements' },
 ];
 
 export async function getPreferences(userId) {
@@ -101,7 +101,10 @@ export async function resolveLink(n) {
       return c ? `/communities/${c.slug}` : '/communities';
     }
     case 'challenge':
+    case 'new_quiz':
       return '/brain-arena';
+    case 'new_mystery':
+      return `/mysteries/${n.target_id}`;
     default:
       return legacyLink(n);
   }
@@ -127,6 +130,10 @@ export function describe(n) {
       return `${who} shared a new post`;
     case 'discovery':
       return `${who} shared a new discovery`;
+    case 'new_quiz':
+      return 'A new quiz is live in Brain Arena';
+    case 'new_mystery':
+      return 'A new mystery is waiting for you';
     case 'mention':
       return `${who} mentioned you`;
     case 'message':

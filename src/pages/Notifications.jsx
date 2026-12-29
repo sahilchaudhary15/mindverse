@@ -34,6 +34,8 @@ const ICON = {
   community: Users,
   system: Sparkles,
   discovery: Sparkles,
+  new_quiz: Trophy,
+  new_mystery: Sparkles,
   post: Sparkles,
   question: Sparkles,
   theory: MessageCircle,
