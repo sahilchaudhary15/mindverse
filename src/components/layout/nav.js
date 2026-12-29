@@ -25,6 +25,7 @@ export const SECONDARY_NAV = [
 
 export const ADMIN_NAV = { to: '/admin', label: 'Admin', icon: Shield };
 
-// Phone bottom bar: four destinations and a "More" sheet that holds the rest.
-export const MOBILE_PRIMARY = [MAIN_NAV[0], MAIN_NAV[1], MAIN_NAV[2], MAIN_NAV[5]];
-export const MOBILE_MORE = [MAIN_NAV[3], MAIN_NAV[4], ...SECONDARY_NAV];
+// Phone bottom bar: five destinations (Messages included, so it is always in view) and a "More" sheet for the rest.
+const MESSAGES_NAV = SECONDARY_NAV.find((i) => i.to === '/messages');
+export const MOBILE_PRIMARY = [MAIN_NAV[0], MAIN_NAV[1], MAIN_NAV[2], MAIN_NAV[5], MESSAGES_NAV];
+export const MOBILE_MORE = [MAIN_NAV[3], MAIN_NAV[4], ...SECONDARY_NAV.filter((i) => i.to !== '/messages')];

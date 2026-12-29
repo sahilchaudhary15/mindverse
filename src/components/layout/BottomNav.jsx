@@ -15,7 +15,7 @@ export default function BottomNav() {
   const badges = useBadges();
   const { pathname } = useLocation();
   const moreActive = MOBILE_MORE.some((i) => pathname.startsWith(i.to)) || pathname.startsWith('/admin');
-  const unread = (badges.messages || 0) + (badges.notifications || 0);
+  const unread = badges.notifications || 0;
   const items = [...MOBILE_MORE, ...(isStaff ? [ADMIN_NAV] : [])];
 
   return (
@@ -33,13 +33,16 @@ export default function BottomNav() {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[10px] font-medium transition-colors',
+                  'flex-1 min-w-0 flex flex-col items-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-medium transition-colors',
                   isActive ? 'text-brand-purple' : 'mv-muted'
                 )
               }
             >
-              <Icon className="w-5 h-5" />
-              {item.short || item.label}
+              <span className="relative">
+                <Icon className="w-5 h-5" />
+                {item.badge && isAuthed && <UnreadDot kind={item.badge} className="absolute -top-1.5 -right-2.5" />}
+              </span>
+              <span className="max-w-full truncate">{item.short || item.label}</span>
             </NavLink>
           );
         })}
@@ -47,7 +50,7 @@ export default function BottomNav() {
           type="button"
           onClick={() => setMore(true)}
           aria-label="More"
-          className={cn('relative flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[10px] font-medium', moreActive ? 'text-brand-purple' : 'mv-muted')}
+          className={cn('relative flex-1 min-w-0 flex flex-col items-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-medium', moreActive ? 'text-brand-purple' : 'mv-muted')}
         >
           <MoreHorizontal className="w-5 h-5" />
           More
