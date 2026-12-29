@@ -933,7 +933,15 @@
   "Female": "মহিলা",
   "Other": "অন্যান্য",
   "Show on my profile": "আমার প্রোফাইলে দেখান",
-  "Off means only you can see it.": "বন্ধ থাকলে শুধু আপনি দেখতে পারবেন।"
+  "Off means only you can see it.": "বন্ধ থাকলে শুধু আপনি দেখতে পারবেন।",
+  "For You": "আপনার জন্য",
+  "Choose interests": "আগ্রহ বেছে নিন",
+  "Your interests": "আপনার আগ্রহ",
+  "Pick what you like. For You will show more of it.": "যা পছন্দ তা বেছে নিন। আপনার জন্য-তে সেটাই বেশি দেখাবে।",
+  "Fun & Entertainment": "মজা ও বিনোদন",
+  "A feed made for you": "আপনার জন্য বানানো ফিড",
+  "Log in to see posts picked for your interests.": "আপনার আগ্রহের পোস্ট দেখতে লগ ইন করুন।",
+  "Choose your interests to get started.": "শুরু করতে আগ্রহ বেছে নিন।"
  },
  "p": [
   [

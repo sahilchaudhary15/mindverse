@@ -933,7 +933,15 @@
   "Female": "பெண்",
   "Other": "மற்றவை",
   "Show on my profile": "என் சுயவிவரத்தில் காட்டு",
-  "Off means only you can see it.": "அணைத்தால் நீங்கள் மட்டுமே பார்க்கலாம்."
+  "Off means only you can see it.": "அணைத்தால் நீங்கள் மட்டுமே பார்க்கலாம்.",
+  "For You": "உங்களுக்காக",
+  "Choose interests": "விருப்பங்களைத் தேர்வு செய்",
+  "Your interests": "உங்கள் விருப்பங்கள்",
+  "Pick what you like. For You will show more of it.": "பிடித்ததைத் தேர்வு செய். உங்களுக்காக அதை அதிகம் காட்டும்.",
+  "Fun & Entertainment": "வேடிக்கை மற்றும் பொழுதுபோக்கு",
+  "A feed made for you": "உங்களுக்காக உருவான ஃபீட்",
+  "Log in to see posts picked for your interests.": "உங்கள் விருப்ப பதிவுகளைப் பார்க்க உள்நுழை.",
+  "Choose your interests to get started.": "தொடங்க விருப்பங்களைத் தேர்வு செய்."
  },
  "p": [
   [

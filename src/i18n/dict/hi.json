@@ -933,7 +933,15 @@
   "Female": "महिला",
   "Other": "अन्य",
   "Show on my profile": "मेरी प्रोफाइल पर दिखाएं",
-  "Off means only you can see it.": "बंद रखने पर सिर्फ आप देख सकते हैं।"
+  "Off means only you can see it.": "बंद रखने पर सिर्फ आप देख सकते हैं।",
+  "For You": "आपके लिए",
+  "Choose interests": "रुचियां चुनें",
+  "Your interests": "आपकी रुचियां",
+  "Pick what you like. For You will show more of it.": "जो पसंद है वह चुनें। आपके लिए में वही ज़्यादा दिखेगा।",
+  "Fun & Entertainment": "मज़ा और मनोरंजन",
+  "A feed made for you": "आपके लिए बना फ़ीड",
+  "Log in to see posts picked for your interests.": "अपनी रुचि की पोस्ट देखने के लिए लॉग इन करें।",
+  "Choose your interests to get started.": "शुरू करने के लिए अपनी रुचियां चुनें।"
  },
  "p": [
   [

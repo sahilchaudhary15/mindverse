@@ -17,6 +17,7 @@ export const DISCOVERY_CATEGORIES = [
   'Nature',
   'General Knowledge',
   'Interesting Discoveries',
+  'Fun & Entertainment',
 ];
 
 export const DIFFICULTIES = ['Easy', 'Medium', 'Hard'];

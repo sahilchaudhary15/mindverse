@@ -128,3 +128,19 @@ export async function followingFeed(userId, limit = 10) {
   const posts = await unwrap(supabase.from('posts').select(SELECT).in('author_id', ids).order('created_at', { ascending: false }).limit(limit));
   return { ids, posts };
 }
+
+/** Personalised feed: ranked on the server from interests, activity and follows. */
+export async function forYouFeed(limit = 10) {
+  const rows = await unwrap(supabase.rpc('for_you_feed', { p_limit: limit, p_offset: 0 }));
+  return getPostsByIds((rows || []).map((r) => r.id));
+}
+
+export const getMyInterests = async (userId) => {
+  const rows = await unwrap(supabase.from('user_interests').select('category').eq('user_id', userId));
+  return rows.map((r) => r.category);
+};
+
+export async function saveMyInterests(userId, categories) {
+  await unwrap(supabase.from('user_interests').delete().eq('user_id', userId));
+  if (categories.length) await unwrap(supabase.from('user_interests').insert(categories.map((category) => ({ user_id: userId, category }))));
+}

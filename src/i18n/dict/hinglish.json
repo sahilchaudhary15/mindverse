@@ -933,7 +933,15 @@
   "Female": "Female",
   "Other": "Other",
   "Show on my profile": "Meri profile par dikhao",
-  "Off means only you can see it.": "Off rakhoge to sirf tum dekh sakte ho."
+  "Off means only you can see it.": "Off rakhoge to sirf tum dekh sakte ho.",
+  "For You": "Aapke Liye",
+  "Choose interests": "Interests chuno",
+  "Your interests": "Aapke interests",
+  "Pick what you like. For You will show more of it.": "Jo pasand hai wo chuno. For You mein wahi zyada dikhega.",
+  "Fun & Entertainment": "Fun aur Entertainment",
+  "A feed made for you": "Aapke liye bana feed",
+  "Log in to see posts picked for your interests.": "Apne interests ki posts dekhne ke liye login karo.",
+  "Choose your interests to get started.": "Shuru karne ke liye apne interests chuno."
  },
  "p": [
   [
