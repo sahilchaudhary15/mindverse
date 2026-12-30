@@ -970,7 +970,12 @@
   "days": "நாட்கள்",
   "hours": "மணி",
   "min": "நிமி",
-  "sec": "விநா"
+  "sec": "விநா",
+  "Festive theme: On": "பண்டிகை தீம்: ஆன்",
+  "Festive theme: Off": "பண்டிகை தீம்: ஆஃப்",
+  "New Year theme": "புத்தாண்டு தீம்",
+  "Festive purple and gold colours": "பண்டிகை ஊதா மற்றும் தங்க நிறங்கள்",
+  "A limited-time New Year 2027 look. It goes away by itself on 7 January.": "குறுகிய கால புத்தாண்டு 2027 தோற்றம். ஜனவரி 7 அன்று தானாக நீங்கும்."
  },
  "p": [
   [

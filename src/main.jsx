@@ -10,7 +10,10 @@ import { BadgeProvider } from './context/BadgeContext.jsx';
 import { LanguageProvider } from './i18n/LanguageContext.jsx';
 import Splash from './components/layout/Splash.jsx';
 import ErrorBoundary from './components/common/ErrorBoundary.jsx';
+import { applyNyTheme } from './lib/newYear.js';
 import './index.css';
+
+applyNyTheme();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

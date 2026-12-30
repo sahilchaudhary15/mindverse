@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { PartyPopper } from 'lucide-react';
 import { celebrate, fx } from '../../lib/feedback.js';
-import { countdownParts, isBeforeNewYear, isNewYearEvent } from '../../lib/newYear.js';
+import { applyNyTheme, countdownParts, isBeforeNewYear, isNewYearEvent, nyThemeWanted, setNyTheme } from '../../lib/newYear.js';
 
 const SEEN = 'mv_ny27_seen';
 
@@ -18,6 +18,8 @@ function Box({ v, label }) {
 export default function NewYearBanner() {
   const [now, setNow] = useState(Date.now());
   const before = isBeforeNewYear(now);
+  const [themeOn, setThemeOn] = useState(nyThemeWanted());
+  useEffect(() => { applyNyTheme(); }, [now]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), before ? 1000 : 60000);
@@ -65,6 +67,14 @@ export default function NewYearBanner() {
             <p className="text-sm text-white/85 mt-1">Send the special New Year stickers in chat and posts. This event ends on 6 January.</p>
           </>
         )}
+        <button
+          type="button"
+          onClick={() => { const v = !themeOn; setThemeOn(v); setNyTheme(v); }}
+          aria-pressed={themeOn}
+          className="mt-3 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold active:scale-95 transition"
+        >
+          {themeOn ? 'Festive theme: On' : 'Festive theme: Off'}
+        </button>
       </div>
     </section>
   );

@@ -16,3 +16,16 @@ export function countdownParts(now = Date.now()) {
     seconds: Math.floor((left % 60000) / 1000),
   };
 }
+
+// Festive colours. On while the event runs, unless the person turned it off. Never survives the event.
+const KEY = 'mv_ny_theme';
+export const nyThemeWanted = () => {
+  try { return localStorage.getItem(KEY) !== '0'; } catch { return true; }
+};
+export function applyNyTheme() {
+  document.documentElement.classList.toggle('ny', isNewYearEvent() && nyThemeWanted());
+}
+export function setNyTheme(on) {
+  try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* ignore */ }
+  applyNyTheme();
+}

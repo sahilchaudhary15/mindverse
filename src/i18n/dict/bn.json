@@ -970,7 +970,12 @@
   "days": "দিন",
   "hours": "ঘণ্টা",
   "min": "মিনিট",
-  "sec": "সেকেন্ড"
+  "sec": "সেকেন্ড",
+  "Festive theme: On": "উৎসবের থিম: চালু",
+  "Festive theme: Off": "উৎসবের থিম: বন্ধ",
+  "New Year theme": "নতুন বছরের থিম",
+  "Festive purple and gold colours": "উৎসবের বেগুনি ও সোনালি রঙ",
+  "A limited-time New Year 2027 look. It goes away by itself on 7 January.": "সীমিত সময়ের নতুন বছর 2027 লুক। ৭ জানুয়ারি নিজে থেকেই সরে যাবে।"
  },
  "p": [
   [

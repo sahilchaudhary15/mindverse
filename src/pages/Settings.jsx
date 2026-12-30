@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, Lock, Volume2, MessageSquare, Settings as SettingsIcon, ShieldOff } from 'lucide-react';
+import { Bell, Lock, PartyPopper, Volume2, MessageSquare, Settings as SettingsIcon, ShieldOff } from 'lucide-react';
+import { isNewYearEvent, nyThemeWanted, setNyTheme } from '../lib/newYear.js';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import Card from '../components/ui/Card.jsx';
 import Button from '../components/ui/Button.jsx';
@@ -220,6 +221,22 @@ function SoundAndVibration() {
   );
 }
 
+function NewYearThemeCard() {
+  const [on, setOn] = useState(nyThemeWanted());
+  if (!isNewYearEvent()) return null;
+  return (
+    <Card className="space-y-1" id="newyear-theme">
+      <h2 className="font-semibold flex items-center gap-2"><PartyPopper className="w-4 h-4 text-brand-purple" /> New Year theme</h2>
+      <Toggle
+        checked={on}
+        onChange={(v) => { setOn(v); setNyTheme(v); }}
+        label="Festive purple and gold colours"
+        hint="A limited-time New Year 2027 look. It goes away by itself on 7 January."
+      />
+    </Card>
+  );
+}
+
 export default function Settings() {
   const { hash } = useLocation();
   useEffect(() => {
@@ -228,6 +245,7 @@ export default function Settings() {
   return (
     <div className="max-w-2xl space-y-5">
       <PageHeader icon={SettingsIcon} title="Privacy & safety" subtitle="Control who can find you, message you and interact with your content." />
+      <NewYearThemeCard />
       <Card className="space-y-2" id="language">
         <h2 className="font-display font-semibold">Language</h2>
         <p className="text-sm mv-muted">Choose the language for the whole app. Your choice is remembered on this phone.</p>
