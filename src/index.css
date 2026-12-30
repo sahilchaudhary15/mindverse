@@ -55,6 +55,18 @@
     color: var(--text);
     transition: background-color 0.25s ease, color 0.25s ease;
   }
+  /* No accidental text selection or copy menu when tapping words. Typing fields still work normally. */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  input, textarea, select, [contenteditable='true'], .allow-select {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
   h1, h2, h3, h4 {
     @apply font-display tracking-tight;
   }
