@@ -950,7 +950,15 @@
   "A new mystery is waiting for you": "ஒரு புதிய மர்மம் உங்களுக்காக காத்திருக்கிறது",
   "Challenges, new quizzes, new mysteries and achievements": "சவால்கள், புதிய வினாடி வினாக்கள், மர்மங்கள் மற்றும் சாதனைகள்",
   "Follow a few people and we will show their friends here.": "சிலரைப் பின்தொடருங்கள், அவர்களின் நண்பர்கள் இங்கே தெரியும்.",
-  "Finish missions to earn extra XP every day.": "தினமும் பணிகளை முடித்து கூடுதல் XP பெறுங்கள்."
+  "Finish missions to earn extra XP every day.": "தினமும் பணிகளை முடித்து கூடுதல் XP பெறுங்கள்.",
+  "Creators": "படைப்பாளர்கள்",
+  "Thinkers": "சிந்தனையாளர்கள்",
+  "Ranked by number of posts.": "பதிவுகளின் எண்ணிக்கை அடிப்படையில்.",
+  "Ranked by quizzes completed plus mysteries solved.": "முடித்த வினாடி வினா மற்றும் தீர்த்த மர்மங்கள் அடிப்படையில்.",
+  "My badge shelf": "என் பேட்ஜ்கள்",
+  "Dedicated": "அர்ப்பணிப்பு",
+  "You are in first place!": "நீங்கள் முதலிடத்தில்!",
+  "You are not ranked here yet. Earn some points to join the board.": "நீங்கள் இன்னும் தரவரிசையில் இல்லை. புள்ளிகள் பெறுங்கள்."
  },
  "p": [
   [
@@ -1212,6 +1220,10 @@
   [
    "@{0} shared a new discovery",
    "@{0} புதிய பதிவைப் பகிர்ந்தார்"
+  ],
+  [
+   "{0} {1} more to reach rank {2}",
+   "தரவரிசை {2}-ஐ அடைய {0} {1} மேலும் தேவை"
   ]
  ]
 }

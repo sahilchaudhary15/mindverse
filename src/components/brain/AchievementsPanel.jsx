@@ -1,9 +1,12 @@
-import { Award, Lock } from 'lucide-react';
+import { Award, Crown, Flame, Lock, Megaphone, Shield, Star, Trophy } from 'lucide-react';
 import Card from '../ui/Card.jsx';
 import LoadState from '../common/LoadState.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { timeAgo } from '../../lib/utils.js';
 import { ACHIEVEMENT_CATEGORIES, listAchievementProgress } from '../../services/gamificationService.js';
+
+const ICONS = { megaphone: Megaphone, trophy: Trophy, star: Star, shield: Shield, flame: Flame, crown: Crown };
+const iconFor = (name) => ICONS[name] || Award;
 
 /** All achievements grouped by category, with progress toward the locked ones. */
 export default function AchievementsPanel({ userId }) {
@@ -15,6 +18,22 @@ export default function AchievementsPanel({ userId }) {
           <p className="text-sm mv-muted">
             {all.filter((a) => a.earnedAt).length} of {all.length} unlocked
           </p>
+          {all.some((a) => a.earnedAt) && (
+            <div className="mv-surface rounded-3xl p-4" aria-label="Badge shelf">
+              <p className="text-xs font-semibold mv-muted mb-3">My badge shelf</p>
+              <div className="flex flex-wrap gap-3">
+                {all.filter((a) => a.earnedAt).map((a) => {
+                  const I = iconFor(a.icon);
+                  return (
+                    <div key={a.id} className="w-16 text-center" title={a.description}>
+                      <span className="mx-auto grid place-items-center w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-glow"><I className="w-6 h-6" /></span>
+                      <span className="block text-[10px] font-semibold mt-1 leading-tight">{a.name}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           {ACHIEVEMENT_CATEGORIES.map((cat) => {
             const items = all.filter((a) => a.category === cat.id);
             if (!items.length) return null;
@@ -27,7 +46,7 @@ export default function AchievementsPanel({ userId }) {
                     return (
                       <Card key={a.id} className={`flex items-start gap-3 ${a.earnedAt ? '' : 'opacity-80'}`}>
                         <span className={`rounded-xl p-2.5 ${a.earnedAt ? 'bg-brand-gradient text-white shadow-glow' : 'mv-surface-2 mv-muted'}`}>
-                          {a.earnedAt ? <Award className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
+                          {a.earnedAt ? (() => { const I = iconFor(a.icon); return <I className="w-5 h-5" />; })() : <Lock className="w-5 h-5" />}
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-sm">{a.name}</p>

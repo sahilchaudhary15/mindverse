@@ -950,7 +950,15 @@
   "A new mystery is waiting for you": "एक नवीन रहस्य तुमची वाट पाहत आहे",
   "Challenges, new quizzes, new mysteries and achievements": "आव्हाने, नवीन क्विझ, नवीन रहस्ये आणि यश",
   "Follow a few people and we will show their friends here.": "काही जणांना फॉलो करा, त्यांचे मित्र इथे दिसतील.",
-  "Finish missions to earn extra XP every day.": "रोज मिशन पूर्ण करा आणि जास्त XP मिळवा."
+  "Finish missions to earn extra XP every day.": "रोज मिशन पूर्ण करा आणि जास्त XP मिळवा.",
+  "Creators": "क्रिएटर्स",
+  "Thinkers": "विचारवंत",
+  "Ranked by number of posts.": "पोस्टच्या संख्येनुसार क्रमवारी.",
+  "Ranked by quizzes completed plus mysteries solved.": "पूर्ण क्विझ आणि सोडवलेली रहस्ये यानुसार क्रमवारी.",
+  "My badge shelf": "माझे बॅज",
+  "Dedicated": "समर्पित",
+  "You are in first place!": "तुम्ही पहिल्या स्थानी आहात!",
+  "You are not ranked here yet. Earn some points to join the board.": "तुम्ही अजून क्रमवारीत नाही. पॉइंट्स मिळवा."
  },
  "p": [
   [
@@ -1212,6 +1220,10 @@
   [
    "@{0} shared a new discovery",
    "@{0} ने नवीन पोस्ट शेअर केली"
+  ],
+  [
+   "{0} {1} more to reach rank {2}",
+   "क्रमांक {2} गाठण्यासाठी आणखी {0} {1} हवे"
   ]
  ]
 }

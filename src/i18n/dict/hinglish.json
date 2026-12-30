@@ -950,7 +950,15 @@
   "A new mystery is waiting for you": "Ek naya mystery aapka intezaar kar raha hai",
   "Challenges, new quizzes, new mysteries and achievements": "Challenges, naye quizzes, naye mysteries aur achievements",
   "Follow a few people and we will show their friends here.": "Kuch logon ko follow karo, unke friends yahan dikhenge.",
-  "Finish missions to earn extra XP every day.": "Roz missions poore karo aur extra XP kamao."
+  "Finish missions to earn extra XP every day.": "Roz missions poore karo aur extra XP kamao.",
+  "Creators": "Creators",
+  "Thinkers": "Thinkers",
+  "Ranked by number of posts.": "Posts ki ginti ke hisaab se rank.",
+  "Ranked by quizzes completed plus mysteries solved.": "Quizzes aur solve kiye mysteries ke hisaab se rank.",
+  "My badge shelf": "Mere badges",
+  "Dedicated": "Dedicated",
+  "You are in first place!": "Aap pehle number par ho!",
+  "You are not ranked here yet. Earn some points to join the board.": "Aap abhi yahan rank me nahi ho. Points kamao aur board me aao."
  },
  "p": [
   [
@@ -1212,6 +1220,10 @@
   [
    "@{0} shared a new discovery",
    "@{0} ne nayi discovery share ki"
+  ],
+  [
+   "{0} {1} more to reach rank {2}",
+   "Rank {2} tak pahunchne ke liye {0} {1} aur chahiye"
   ]
  ]
 }
