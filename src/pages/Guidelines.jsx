@@ -49,6 +49,7 @@ const SECTIONS = [
     title: 'Staying safe',
     points: [
       'Block anyone who bothers you. They will not be able to follow, message or interact with you.',
+      'Do not share your own private information, such as your phone number, home address, email, school or social media accounts, in posts, comments, your bio or public chats.',
       'Never share your password. MINDVERSE staff will never ask for it.',
       'MINDVERSE does not ask you to pay anyone or install anything. Report anyone who does.',
     ],
