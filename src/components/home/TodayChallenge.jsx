@@ -6,7 +6,8 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { friendlyError } from '../../lib/api.js';
 import { todayChallenge } from '../../lib/dailyChallenges.js';
-import { castVote, getMyVote, getResults } from '../../services/challengeService.js';
+import { fx } from '../../lib/feedback.js';
+import { castVote, claimChallengeWins, getMyVote, getResults } from '../../services/challengeService.js';
 
 /** Today Challenge: a quick "this or that" question with live results after you vote. */
 export default function TodayChallenge() {
@@ -17,6 +18,14 @@ export default function TodayChallenge() {
   const [mine, setMine] = useState(null);
   const [results, setResults] = useState(null);
   const [busy, setBusy] = useState(false);
+
+  // Winning side of an earlier day pays 5 XP, once per day, decided on the server.
+  useEffect(() => {
+    if (!isAuthed) return;
+    claimChallengeWins().then((xp) => {
+      if (xp > 0) { fx.success(); toast('You were with the majority in Today Challenge. +5 XP!', 'success'); }
+    }).catch(() => {});
+  }, [isAuthed, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let alive = true;
@@ -77,6 +86,7 @@ export default function TodayChallenge() {
           );
         })}
       </div>
+      <p className="text-xs mv-muted mt-2">{mine === null ? 'Join the winning side tomorrow and earn 5 XP.' : ''}</p>
       {mine !== null && <p className="text-xs mv-muted mt-2">{total} {total === 1 ? 'vote' : 'votes'} so far. Come back tomorrow for a new one!</p>}
     </Card>
   );

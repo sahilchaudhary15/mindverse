@@ -16,3 +16,9 @@ export async function getResults(day) {
   (rows || []).forEach((r) => { out[r.choice] = Number(r.votes); });
   return out;
 }
+
+/** XP for past days where I was on the winning side. The server decides; the number is only for the toast. */
+export async function claimChallengeWins() {
+  const { data, error } = await supabase.rpc('claim_challenge_wins');
+  return error ? 0 : Number(data) || 0;
+}
