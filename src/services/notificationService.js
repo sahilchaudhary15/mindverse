@@ -95,6 +95,7 @@ export async function resolveLink(n) {
     case 'follow_request':
       return '/notifications?tab=requests';
     case 'message':
+    case 'message_reaction':
       return `/messages?c=${n.target_id}`;
     case 'community': {
       const c = await unwrap(supabase.from('communities').select('slug').eq('id', n.target_id).maybeSingle());
@@ -138,6 +139,8 @@ export function describe(n) {
       return `${who} mentioned you`;
     case 'message':
       return `${who} sent you a message`;
+    case 'message_reaction':
+      return `${who} reacted to your message`;
     case 'challenge':
       return 'You unlocked a new achievement';
     case 'community':

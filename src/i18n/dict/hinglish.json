@@ -1226,6 +1226,10 @@
   [
    "{0} {1} more to reach rank {2}",
    "Rank {2} tak pahunchne ke liye {0} {1} aur chahiye"
+  ],
+  [
+   "@{0} reacted to your message",
+   "@{0} ne aapke message pe reaction diya"
   ]
  ]
 }

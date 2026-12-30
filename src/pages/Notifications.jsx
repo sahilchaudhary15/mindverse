@@ -30,6 +30,7 @@ const ICON = {
   reply: MessageCircle,
   mention: AtSign,
   message: MessageSquare,
+  message_reaction: Heart,
   challenge: Trophy,
   community: Users,
   system: Sparkles,
