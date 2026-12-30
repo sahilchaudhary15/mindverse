@@ -21,8 +21,8 @@ export default function AchievementsPanel({ userId }) {
               <p className="text-xs font-semibold mv-muted mb-3">My badge shelf</p>
               <div className="flex flex-wrap gap-3">
                 {all.filter((a) => a.earnedAt).map((a) => (
-                  <div key={a.id} className="w-16 text-center flex flex-col items-center" title={a.description}>
-                    <AchievementBadge slug={a.slug} size={52} />
+                  <div key={a.id} className="w-14 text-center flex flex-col items-center" title={a.description}>
+                    <AchievementBadge slug={a.slug} size={38} />
                     <span className="block text-[10px] font-semibold mt-1 leading-tight">{a.name}</span>
                   </div>
                 ))}
@@ -40,7 +40,7 @@ export default function AchievementsPanel({ userId }) {
                     const pct = a.threshold ? Math.round((a.progress / a.threshold) * 100) : 0;
                     return (
                       <Card key={a.id} className={`flex items-start gap-3 ${a.earnedAt ? '' : 'opacity-80'}`}>
-                        <AchievementBadge slug={a.slug} locked={!a.earnedAt} size={46} />
+                        <AchievementBadge slug={a.slug} locked={!a.earnedAt} size={36} />
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-sm">{a.name}</p>
                           <p className="text-xs mv-muted">{a.description}</p>
