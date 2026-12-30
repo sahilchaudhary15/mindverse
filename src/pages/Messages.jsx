@@ -153,6 +153,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
   const [sending, setSending] = useState(false);
+  const sendLock = useRef(false);
   const [replyTo, setReplyTo] = useState(null);
   const [editing, setEditing] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -259,7 +260,8 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
 
   const send = async (e) => {
     e.preventDefault();
-    if (sending || (!body.trim() && !file && !editing)) return;
+    if (sendLock.current || sending || (!body.trim() && !file && !editing)) return;
+    sendLock.current = true;
     setSending(true);
     try {
       if (editing) {
@@ -306,6 +308,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
       toast(friendlyError(err), 'error');
     } finally {
       setSending(false);
+      sendLock.current = false;
     }
   };
 
@@ -669,7 +672,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
             value={body}
             onChange={(e) => { setBody(e.target.value); notify(e.target.value.length > 0); e.target.style.height = 'auto'; e.target.style.height = `${Math.min(e.target.scrollHeight, 128)}px`; }}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) send(e);
+              if (e.key === 'Enter' && !e.shiftKey && !e.repeat && !e.nativeEvent?.isComposing) send(e);
             }}
             rows={1}
             maxLength={2000}

@@ -7,6 +7,7 @@ import BottomNav from './BottomNav.jsx';
 import ErrorBoundary from '../common/ErrorBoundary.jsx';
 import WelcomeTour from '../common/WelcomeTour.jsx';
 import Confetti from '../common/Confetti.jsx';
+import { prefetchPages } from '../../lib/lazyPage.js';
 import LevelWatcher from '../common/LevelWatcher.jsx';
 
 export default function AppShell() {
@@ -14,6 +15,11 @@ export default function AppShell() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+
+  useEffect(() => {
+    const t = setTimeout(prefetchPages, 1200);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
     <div className="min-h-screen flex">
