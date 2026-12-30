@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { fx } from '../../lib/feedback.js';
 import { isNewYearEvent } from '../../lib/newYear.js';
 
 const EMOJI = ['✨', '🎉', '⭐', '🎊', '🥳', '✨', '💫'];
@@ -36,14 +37,45 @@ export default function NewYearSparkles() {
       };
     });
   }, []);
+  const [gone, setGone] = useState({});
+  const [bursts, setBursts] = useState([]);
+
+  // Tap a sparkle and it bursts like a cracker, then a new one drops in a few seconds later.
+  const pop = useCallback((i, b, e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const id = `${i}-${Date.now()}`;
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const colors = b.confetti ? [b.color, '#fbbf24', '#fff'] : COLORS;
+    const parts = Array.from({ length: 16 }, (_, k) => {
+      const ang = (k / 16) * Math.PI * 2 + Math.random() * 0.4;
+      const dist = 36 + Math.random() * 46;
+      return { dx: Math.cos(ang) * dist, dy: Math.sin(ang) * dist, c: colors[k % colors.length], s: 4 + Math.random() * 4 };
+    });
+    fx.pop();
+    setBursts((list) => [...list, { id, x, y, parts }]);
+    setGone((g) => ({ ...g, [i]: true }));
+    setTimeout(() => setBursts((list) => list.filter((q) => q.id !== id)), 900);
+    setTimeout(() => setGone((g) => ({ ...g, [i]: false })), 6000);
+  }, []);
+
   if (!on) return null;
   return (
     <div className="ny-sparkles" aria-hidden="true">
+      {bursts.map((q) => (
+        <span key={q.id} className="ny-burst" style={{ left: q.x, top: q.y }}>
+          {q.parts.map((p, k) => (
+            <i key={k} style={{ '--dx': `${p.dx}px`, '--dy': `${p.dy}px`, width: p.s, height: p.s, background: p.c }} />
+          ))}
+        </span>
+      ))}
       {bits.map((b, i) => (
         <span
           key={i}
+          onPointerDown={(e) => { e.stopPropagation(); pop(i, b, e); }}
           className={b.confetti ? 'ny-bit' : 'ny-emoji'}
           style={{
+            display: gone[i] ? 'none' : undefined,
             left: b.left,
             animationDelay: b.delay,
             animationDuration: b.dur,

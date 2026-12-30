@@ -65,6 +65,11 @@ export function celebrate() {
 }
 
 export const fx = {
+  /** Firecracker pop: a short crackle and a buzz. */
+  pop() {
+    vibrate([12, 30, 10]);
+    tones([[1200, 0, 0.03], [320, 0.02, 0.06], [900, 0.07, 0.03], [220, 0.09, 0.08]], { type: 'square', gain: 0.03 });
+  },
   /** Light tap: like, follow, send. */
   tap() {
     vibrate(8);
