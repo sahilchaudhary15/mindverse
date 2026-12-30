@@ -31,6 +31,7 @@ const CommunityRedirect = lazyPage(() => import('./pages/communities/CommunityDe
 const Communities = lazyPage(() => import('./pages/communities/Communities.jsx'));
 const Discovery = lazyPage(() => import('./pages/discovery/Discovery.jsx'));
 const DiscoveryDetail = lazyPage(() => import('./pages/discovery/DiscoveryDetail.jsx'));
+const Missions = lazyPage(() => import('./pages/Missions.jsx'));
 const MysteryDetail = lazyPage(() => import('./pages/mystery/MysteryDetail.jsx'));
 const MysteryZone = lazyPage(() => import('./pages/mystery/MysteryZone.jsx'));
 const MultiverseMap = lazyPage(() => import('./pages/whatif/MultiverseMap.jsx'));
@@ -65,6 +66,7 @@ export default function App() {
         <Route path="what-if/:slug" element={<ScenarioDetail />} />
         <Route path="what-if/:slug/path/:branchId" element={<PathPage />} />
 
+        <Route path="missions" element={<Missions />} />
         <Route path="mysteries" element={<MysteryZone />} />
         <Route path="mysteries/:id" element={<MysteryDetail />} />
 
