@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { X, ZoomIn, ZoomOut } from 'lucide-react';
 
 const MIN = 1;
 const MAX = 5;
@@ -108,9 +108,6 @@ export default function ImageViewer({ src, onClose }) {
           <button type="button" onClick={() => step(1)} disabled={t.s >= MAX} aria-label="Zoom in" className="p-2 rounded-full bg-white/10 disabled:opacity-40">
             <ZoomIn className="w-5 h-5" />
           </button>
-          <a href={src} download target="_blank" rel="noreferrer noopener" aria-label="Open or download" className="p-2 rounded-full bg-white/10">
-            <Download className="w-5 h-5" />
-          </a>
           <button type="button" onClick={onClose} aria-label="Close" className="p-2 rounded-full bg-white/10">
             <X className="w-5 h-5" />
           </button>
@@ -131,8 +128,9 @@ export default function ImageViewer({ src, onClose }) {
           src={src}
           alt="Shared photo"
           draggable={false}
+          onContextMenu={(e) => e.preventDefault()}
           className="max-w-full max-h-full object-contain"
-          style={{ transform: `translate(${t.x}px, ${t.y}px) scale(${t.s})`, transition: pts.current.size ? 'none' : 'transform .15s ease-out' }}
+          style={{ WebkitTouchCallout: 'none', transform: `translate(${t.x}px, ${t.y}px) scale(${t.s})`, transition: pts.current.size ? 'none' : 'transform .15s ease-out' }}
         />
       </div>
     </div>

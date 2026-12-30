@@ -70,7 +70,7 @@ export default function PostCard({ post, canDelete = false, canEdit = false, onD
       {bodyParts.sticker && <Sticker sticker={bodyParts.sticker} size={150} className="mt-2" />}
       {post.image_url && (
         <button type="button" onClick={() => setViewer(post.image_url)} aria-label="Open photo" className="block w-full mt-3">
-          <img src={post.image_url} alt="" loading="lazy" className="rounded-2xl max-h-[28rem] w-full object-cover" />
+          <img src={post.image_url} alt="" loading="lazy" draggable={false} onContextMenu={(e) => e.preventDefault()} style={{ WebkitTouchCallout: 'none' }} className="rounded-2xl max-h-[28rem] w-full object-cover" />
         </button>
       )}
       <ImageViewer src={viewer} onClose={() => setViewer('')} />

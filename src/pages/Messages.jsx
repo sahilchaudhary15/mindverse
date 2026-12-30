@@ -552,7 +552,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
                   )}
                   {m.image_url && !m.deleted_at && (
                     <button type="button" onClick={(e) => { e.stopPropagation(); setViewer(m.image_url); }} aria-label="Open photo" className="block">
-                      <img src={m.image_url} alt="Shared" loading="lazy" className="rounded-xl max-h-64 mb-1" />
+                      <img src={m.image_url} alt="Shared" loading="lazy" draggable={false} onContextMenu={(e) => e.preventDefault()} style={{ WebkitTouchCallout: 'none' }} className="rounded-xl max-h-64 mb-1" />
                     </button>
                   )}
                   {m.image_path && !m.image_url && !m.deleted_at && <p className="text-xs opacity-70">Image unavailable</p>}
