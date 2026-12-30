@@ -93,7 +93,7 @@ export default function Leaderboard({ limit = 20, compact = false }) {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold">You</p>
             {me.data.above_score != null && me.data.above_score >= me.data.score && (
-              <p className="text-xs mv-muted">{me.data.above_score - me.data.score + 1} {unit} more to reach rank {me.data.rank - 1}</p>
+              <p className="text-xs mv-muted">{`${me.data.above_score - me.data.score + 1} ${unit} more to reach rank ${me.data.rank - 1}`}</p>
             )}
             {me.data.rank === 1 && <p className="text-xs mv-muted">You are in first place!</p>}
           </div>
