@@ -1,4 +1,4 @@
-// "Today Challenge": one quick this-or-that question a day. Same question for everyone (by UTC day).
+// "Today Challenge": one quick this-or-that question a day. Same question for everyone (the day changes at midnight India time).
 export const CHALLENGES = [
   ['Be able to fly', 'Be invisible'],
   ['Never use social media again', 'Never watch a movie again'],
@@ -42,7 +42,8 @@ export const CHALLENGES = [
   ['Invent something that changes the world', 'Discover something that changes science'],
 ];
 
-export const dayNumber = (now = new Date()) => Math.floor(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) / 86400000);
+// India time (UTC+5:30), so a new challenge starts at 12:00 AM IST.
+export const dayNumber = (now = new Date()) => Math.floor((now.getTime() + 19800000) / 86400000);
 
 export function todayChallenge(now = new Date()) {
   const day = dayNumber(now);
