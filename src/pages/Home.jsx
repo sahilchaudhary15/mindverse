@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Zap } from 'lucide-react';
 import Button from '../components/ui/Button.jsx';
+import NewYearBanner from '../components/home/NewYearBanner.jsx';
 import FeedTabs from '../components/home/FeedTabs.jsx';
 import TodayChallenge from '../components/home/TodayChallenge.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -67,6 +68,7 @@ function Hero() {
 export default function Home() {
   return (
     <div className="space-y-6">
+      <NewYearBanner />
       <Hero />
       <TodayChallenge />
       <FeedTabs />

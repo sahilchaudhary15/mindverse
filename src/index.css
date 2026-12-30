@@ -90,3 +90,9 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }
+
+/* New Year 2027 event: falling sparkles (mounted only while the event is on) */
+.ny-sparkles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.ny-sparkles span { position: absolute; top: -8%; opacity: 0; animation-name: ny-fall; animation-iteration-count: infinite; animation-timing-function: linear; }
+@keyframes ny-fall { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 10% { opacity: .9; } 90% { opacity: .8; } 100% { transform: translateY(115vh) rotate(240deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ny-sparkles { display: none; } }

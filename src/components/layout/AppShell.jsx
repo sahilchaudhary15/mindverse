@@ -8,6 +8,7 @@ import ErrorBoundary from '../common/ErrorBoundary.jsx';
 import WelcomeTour from '../common/WelcomeTour.jsx';
 import Confetti from '../common/Confetti.jsx';
 import { prefetchPages } from '../../lib/lazyPage.js';
+import NewYearSparkles from '../common/NewYearSparkles.jsx';
 import LevelWatcher from '../common/LevelWatcher.jsx';
 
 export default function AppShell() {
@@ -38,6 +39,7 @@ export default function AppShell() {
       <WelcomeTour />
       <Confetti />
       <LevelWatcher />
+      <NewYearSparkles />
     </div>
   );
 }

@@ -1,7 +1,13 @@
 import { PACKS, STICKERS } from './stickerData.js';
+import { NY_STICKERS } from './stickerDataNY.js';
+import { isNewYearEvent } from './newYear.js';
 
-const BY_ID = new Map(STICKERS.map((s) => [s.id, s]));
+// Every sticker ever sent stays readable; only the picker hides the New Year pack once the event is over.
+const BY_ID = new Map([...STICKERS, ...NY_STICKERS].map((s) => [s.id, s]));
 export { PACKS, STICKERS };
+
+export const activePacks = () => (isNewYearEvent() ? [{ id: 'newyear', label: 'New Year 🎉' }, ...PACKS] : PACKS);
+export const stickersInPack = (id) => (id === 'newyear' ? (isNewYearEvent() ? NY_STICKERS : []) : STICKERS.filter((s) => s.pack === id));
 
 /** A sticker is sent as plain text like [[sticker:thappad]], so no database change is needed. */
 export const stickerToken = (id) => `[[sticker:${id}]]`;
