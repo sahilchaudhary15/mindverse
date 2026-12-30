@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageCircle, Pencil, Trash2, Users } from 'lucide-react';
 import Card from '../ui/Card.jsx';
@@ -10,6 +11,7 @@ import SendToChatButton from './SendToChatButton.jsx';
 import PollView from './PollView.jsx';
 import ReactionBar from './ReactionBar.jsx';
 import ReportButton from '../common/ReportButton.jsx';
+import ImageViewer from '../common/ImageViewer.jsx';
 import Sticker from '../common/Sticker.jsx';
 import { splitSticker } from '../../lib/stickers.js';
 import RichText from '../common/RichText.jsx';
@@ -23,6 +25,7 @@ const TONE = { discovery: 'blue', poll: 'amber', theory: 'fuchsia', post: 'purpl
  * `detail` shows the full body and skips the link to the detail page.
  */
 export default function PostCard({ post, canDelete = false, canEdit = false, onDelete, onEdit, preview = false, detail = false }) {
+  const [viewer, setViewer] = useState('');
   const bodyParts = splitSticker(post.body);
   const { user } = useAuth();
   const author = post.author;
@@ -65,7 +68,12 @@ export default function PostCard({ post, canDelete = false, canEdit = false, onD
         </p>
       )}
       {bodyParts.sticker && <Sticker sticker={bodyParts.sticker} size={150} className="mt-2" />}
-      {post.image_url && <img src={post.image_url} alt="" loading="lazy" className="mt-3 rounded-2xl max-h-[28rem] w-full object-cover" />}
+      {post.image_url && (
+        <button type="button" onClick={() => setViewer(post.image_url)} aria-label="Open photo" className="block w-full mt-3">
+          <img src={post.image_url} alt="" loading="lazy" className="rounded-2xl max-h-[28rem] w-full object-cover" />
+        </button>
+      )}
+      <ImageViewer src={viewer} onClose={() => setViewer('')} />
       {post.type === 'poll' && (preview ? <PollView previewOptions={post.poll_options || []} /> : <PollView postId={post.id} />)}
       {post.category && <p className="text-xs mv-muted mt-3">#{post.category}</p>}
       {!preview && (
