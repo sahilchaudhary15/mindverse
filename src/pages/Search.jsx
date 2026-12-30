@@ -12,6 +12,8 @@ import Skeleton from '../components/ui/Skeleton.jsx';
 import { Select } from '../components/ui/Input.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useAsync } from '../hooks/useAsync.js';
+import FollowButton from '../components/social/FollowButton.jsx';
+import { getNewPeople } from '../services/followService.js';
 import { COMMUNITY_CATEGORIES } from '../services/communityService.js';
 import {
   KIND_LABEL, SEARCH_SCOPES, clearRecentSearches, globalSearch, listRecentSearches, recordSearch, removeRecentSearch, resultLink,
@@ -52,6 +54,7 @@ export default function Search() {
   const [text, setText] = useState(q);
   const [suggest, setSuggest] = useState([]);
   const [showSuggest, setShowSuggest] = useState(false);
+  const newPeople = useAsync(() => getNewPeople(), [user?.id], { enabled: isAuthed && scope === 'user' });
 
   useEffect(() => {
     setText(q);
@@ -186,6 +189,24 @@ export default function Search() {
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+          {scope === 'user' && isAuthed && newPeople.data?.length > 0 && (
+            <Card>
+              <h2 className="font-semibold mb-3 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-brand-purple" /> New on MINDVERSE
+              </h2>
+              <ul className="space-y-2">
+                {newPeople.data.map((p) => (
+                  <li key={p.user_id} className="flex items-center gap-2">
+                    <Link to={`/u/${p.username}`} className="flex items-center gap-2 min-w-0 flex-1">
+                      <Avatar name={p.username} src={p.avatar_url} size="sm" />
+                      <span className="text-sm font-medium truncate">@{p.username}</span>
+                    </Link>
+                    <FollowButton userId={p.user_id} size="sm" onChange={newPeople.reload} />
                   </li>
                 ))}
               </ul>

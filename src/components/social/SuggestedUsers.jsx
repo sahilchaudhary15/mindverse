@@ -35,7 +35,7 @@ export default function SuggestedUsers({ limit = 5 }) {
         rows={2}
         skeletonClass="h-10"
         isEmpty={(d) => d.filter((p) => !hidden.includes(p.user_id)).length === 0}
-        empty={{ title: 'No suggestions right now', text: 'Follow a few people or join a community and we will find others you may like.' }}
+        empty={{ title: 'No suggestions right now', text: 'Follow a few people and we will show their friends here.' }}
       >
         {(rows) => (
           <ul className="space-y-2">

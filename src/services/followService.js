@@ -93,3 +93,6 @@ export async function listFollowing(id, me) {
   ]);
   return rows.map((r) => r.profile).filter(Boolean).map((p) => ({ ...p, iFollow: mine.has(p.id) }));
 }
+
+/** Up to 2 recently joined people, shown in the People tab of Search. */
+export const getNewPeople = () => unwrap(supabase.rpc('new_people_to_follow', { p_limit: 2 }));
