@@ -7,11 +7,11 @@ const ITEMS = ['✨', '🎉', '⭐', '🎊', '✨', '🥳'];
 export default function NewYearSparkles() {
   const on = isNewYearEvent();
   const bits = useMemo(
-    () => Array.from({ length: 12 }, (_, i) => ({
-      left: `${(i * 83) % 100}%`,
-      delay: `${(i * 1.7) % 9}s`,
-      dur: `${9 + (i % 5) * 2}s`,
-      size: `${14 + (i % 3) * 4}px`,
+    () => Array.from({ length: 20 }, (_, i) => ({
+      left: `${(i * 53 + 7) % 96}%`,
+      delay: `${(i * 0.6) % 6}s`,
+      dur: `${8 + (i % 5) * 2}s`,
+      size: `${18 + (i % 3) * 5}px`,
       ch: ITEMS[i % ITEMS.length],
     })),
     [],
