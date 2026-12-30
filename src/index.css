@@ -91,12 +91,21 @@
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }
 
-/* New Year 2027 event: falling sparkles (mounted only while the event is on) */
+/* New Year 2027 event: scattered falling sparkles and confetti (mounted only while the event is on) */
 .ny-sparkles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 40; }
-.ny-sparkles span { position: absolute; top: -8%; opacity: 0; animation-name: ny-fall; animation-iteration-count: infinite; animation-timing-function: linear; }
-@keyframes ny-fall { 0% { transform: translateY(0) rotate(0deg); opacity: 0; } 10% { opacity: .9; } 90% { opacity: .8; } 100% { transform: translateY(115vh) rotate(240deg); opacity: 0; } }
+.ny-sparkles span { position: absolute; top: -6%; opacity: 0; animation-name: ny-fall; animation-iteration-count: infinite; animation-timing-function: linear; will-change: transform, opacity; }
+.ny-sparkles .ny-emoji { filter: drop-shadow(0 0 5px rgba(251,191,36,.7)); }
+@keyframes ny-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  8% { opacity: 1; }
+  25% { transform: translate3d(var(--sway), 28vh, 0) rotate(calc(var(--spin) * .25)); }
+  50% { transform: translate3d(calc(var(--sway) * -.6), 56vh, 0) rotate(calc(var(--spin) * .5)); }
+  75% { transform: translate3d(var(--sway), 84vh, 0) rotate(calc(var(--spin) * .75)); }
+  92% { opacity: 1; }
+  100% { transform: translate3d(0, 112vh, 0) rotate(var(--spin)); opacity: 0; }
+}
 /* Phones with animations turned off still get a few, slower ones */
-@media (prefers-reduced-motion: reduce) { .ny-sparkles span:nth-child(n+7) { display: none; } .ny-sparkles span { animation-duration: 28s !important; } }
+@media (prefers-reduced-motion: reduce) { .ny-sparkles span:nth-child(n+8) { display: none; } .ny-sparkles span { animation-duration: 30s !important; } }
 
 /* New Year 2027 festive theme: purple and gold. Only applied while the event runs (see lib/newYear.js). */
 html.ny {
