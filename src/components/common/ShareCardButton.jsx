@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Share2 } from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import Modal from '../ui/Modal.jsx';
@@ -55,10 +56,10 @@ export default function ShareCardButton({ card, text, label = 'Share', variant =
       <Button type="button" variant={variant} size={size} icon={Share2} onClick={open} disabled={busy} className={className}>
         {busy && !blob ? 'Preparing…' : label}
       </Button>
-      <Modal open={!!blob} onClose={() => setBlob(null)} title="Your share card">
+      {createPortal(<Modal open={!!blob} onClose={() => setBlob(null)} title="Your share card">
         {src && <img src={src} alt="Share card preview" draggable={false} onContextMenu={(e) => e.preventDefault()} className="block mx-auto max-w-full max-h-[58vh] w-auto h-auto rounded-2xl select-none" style={{ WebkitTouchCallout: 'none' }} />}
         <Button type="button" icon={Share2} onClick={send} disabled={busy} className="w-full mt-4">{busy ? 'Preparing…' : 'Share'}</Button>
-      </Modal>
+      </Modal>, document.body)}
     </>
   );
 }
