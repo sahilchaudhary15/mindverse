@@ -640,7 +640,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={send} className="border-t border-[color:var(--ct-theirs-border)] px-2.5 py-2 space-y-1.5">
+      <form onSubmit={send} className="border-t border-[color:var(--ct-theirs-border)] px-2.5 pt-2 space-y-1.5" style={{ paddingBottom: 'calc(0.5rem + var(--kbpad, 0px))' }}>
         {(replyTo || editing) && (
           <div className="flex items-center gap-2 rounded-xl bg-brand-purple/10 border-l-2 border-brand-purple px-3 py-1.5 text-xs">
             {editing ? <Pencil className="w-3.5 h-3.5 shrink-0" /> : <CornerUpLeft className="w-3.5 h-3.5 shrink-0" />}
@@ -757,13 +757,18 @@ function useVisibleHeight() {
       timers.forEach(clearTimeout);
       timers = [0, 80, 200, 400, 800].map((ms) => setTimeout(set, ms));
     };
+    // Samsung keyboards add a clipboard / suggestion bar that the browser does not count in the visible height,
+    // so the typing box slid under it. Keep the box clear of that bar while typing.
+    const samsung = /SamsungBrowser|Samsung|SM-[A-Z0-9]+/i.test(navigator.userAgent || '');
     const onFocusIn = (e) => {
       if (!/^(TEXTAREA|INPUT)$/.test(e.target?.tagName || '')) return;
+      root.style.setProperty('--kbpad', samsung ? '56px' : '0px');
       burst();
       clearInterval(poll);
       poll = setInterval(set, 350);
     };
     const onFocusOut = () => {
+      root.style.setProperty('--kbpad', '0px');
       burst();
       clearInterval(poll);
       poll = null;
