@@ -61,7 +61,7 @@ function Hero() {
           <p className="text-white/75 mb-4 max-w-xl">Games, mysteries, questions and quick polls, with friends to chat with. Jump in and play!</p>
           <div className="flex gap-2">
             <Button as={Link} to="/signup">Join MINDVERSE</Button>
-            <Button as={Link} to="/ask" variant="secondary">Start exploring</Button>
+            <Button as={Link} to="/ask" variant="ghost" className="!bg-white/15 !text-white border border-white/30 hover:!bg-white/25">Start exploring</Button>
           </div>
         </div>
       )}

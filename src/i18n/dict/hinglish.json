@@ -1007,7 +1007,8 @@
   "Reset forever": "Hamesha ke liye reset",
   "Resetting…": "Reset ho raha hai…",
   "Progress reset. Starting fresh…": "Progress reset ho gaya. Naye sire se shuru…",
-  "You can reset your progress once every 30 days.": "Tum apna progress 30 din me ek baar hi reset kar sakte ho."
+  "You can reset your progress once every 30 days.": "Tum apna progress 30 din me ek baar hi reset kar sakte ho.",
+  "Start again from Level 1. This clears your XP, level, badges, streak, quiz scores, solved mysteries, Today Challenge votes and all your posts. Your posts and polls are deleted too. Your comments on other posts, followers and messages stay. You can do this once every 30 days and it cannot be undone.": "Level 1 se dobara shuru karo. Isse tumhara XP, level, badges, streak, quiz scores, mysteries, Today Challenge votes aur tumhare saare posts aur polls delete ho jayenge. Dusron ki posts par tumhare comments, followers aur messages rahenge. Ye 30 din me ek baar hi ho sakta hai aur wapas nahi hoga."
  },
  "p": [
   [

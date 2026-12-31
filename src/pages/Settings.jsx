@@ -288,7 +288,7 @@ function ResetProgress() {
     <Card className="space-y-3" id="reset-progress">
       <h2 className="font-semibold flex items-center gap-2"><RotateCcw className="w-4 h-4 text-brand-purple" /> Reset progress</h2>
       <p className="text-sm mv-muted">
-        Start again from Level 1. This clears your XP, level, badges, streak, quiz scores, solved mysteries and Today Challenge votes. Your posts, comments, followers and messages stay. You can do this once every 30 days and it cannot be undone.
+        Start again from Level 1. This clears your XP, level, badges, streak, quiz scores, solved mysteries, Today Challenge votes and all your posts. Your posts and polls are deleted too. Your comments on other posts, followers and messages stay. You can do this once every 30 days and it cannot be undone.
       </p>
       {!open ? (
         <Button variant="secondary" onClick={() => setOpen(true)}>Reset my progress</Button>
