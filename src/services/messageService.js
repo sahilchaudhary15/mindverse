@@ -59,8 +59,16 @@ export async function getUnreadMessageCount() {
 /** Opens (or creates) the one conversation between me and `userId`. Returns the conversation id. */
 export const startConversation = (userId) => unwrap(supabase.rpc('start_conversation', { p_other: userId }));
 
-export const markConversationRead = (conversationId) =>
-  unwrap(supabase.rpc('mark_conversation_read', { p_conversation: conversationId }));
+export async function markConversationRead(conversationId) {
+  const n = await unwrap(supabase.rpc('mark_conversation_read', { p_conversation: conversationId }));
+  // Opening the chat also clears the "someone reacted to your message" alerts for it.
+  try {
+    await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('kind', 'message_reaction').eq('target_id', conversationId).is('read_at', null);
+  } catch {
+    /* not critical */
+  }
+  return n;
+}
 
 /** Hides the conversation and clears its history for me only. The other person keeps their copy. */
 export const hideConversation = (conversationId) =>

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAuth } from './AuthContext.jsx';
 import { useToast } from './ToastContext.jsx';
-import { getUnreadCount, subscribeToNotifications } from '../services/notificationService.js';
+import { getUnreadCount, getUnreadReactionCount, subscribeToNotifications } from '../services/notificationService.js';
 import { getUnreadMessageCount, subscribeToMessages } from '../services/messageService.js';
 
 const BadgeContext = createContext({ notifications: 0, messages: 0, refresh: () => {} });
@@ -16,8 +16,8 @@ export function BadgeProvider({ children }) {
   const refresh = useCallback(async () => {
     if (!user) return;
     try {
-      const [n, m] = await Promise.all([getUnreadCount(user.id), getUnreadMessageCount()]);
-      setCounts({ notifications: n, messages: m });
+      const [n, m, r] = await Promise.all([getUnreadCount(user.id), getUnreadMessageCount(), getUnreadReactionCount(user.id)]);
+      setCounts({ notifications: n, messages: m + r });
     } catch {
       /* badges are cosmetic; stay quiet */
     }
@@ -30,7 +30,8 @@ export function BadgeProvider({ children }) {
     }
     refresh();
     const offN = subscribeToNotifications(user.id, (payload) => {
-      if (payload.eventType === 'INSERT') toast('You have a new notification', 'info');
+      // Message reactions belong to the Messages section: no bell toast for them.
+      if (payload.eventType === 'INSERT' && payload.new?.kind !== 'message_reaction') toast('You have a new notification', 'info');
       refresh();
       window.dispatchEvent(new CustomEvent('mv:notifications'));
     });

@@ -6,18 +6,24 @@ const SELECT = '*, actor:profiles!notifications_actor_id_fkey(id, username, avat
 
 export const listNotifications = (userId, { unreadOnly = false, limit = 60 } = {}) => {
   let q = supabase.from('notifications').select(SELECT).eq('user_id', userId).order('created_at', { ascending: false }).limit(limit);
+  // Reactions on chat messages are shown in the Messages section, not here.
+  q = q.neq('kind', 'message_reaction');
   if (unreadOnly) q = q.is('read_at', null);
   return unwrap(q);
 };
 
 export const getUnreadCount = (userId) =>
-  unwrapCount(supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('user_id', userId).is('read_at', null));
+  unwrapCount(supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('user_id', userId).neq('kind', 'message_reaction').is('read_at', null));
+
+/** Unread reactions on my chat messages. They count towards the Messages badge, not the bell. */
+export const getUnreadReactionCount = (userId) =>
+  unwrapCount(supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('user_id', userId).eq('kind', 'message_reaction').is('read_at', null));
 
 export const markRead = (id) =>
   unwrap(supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', id));
 
 export const markAllRead = (userId) =>
-  unwrap(supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('user_id', userId).is('read_at', null));
+  unwrap(supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('user_id', userId).neq('kind', 'message_reaction').is('read_at', null));
 
 export const deleteNotification = (id) => unwrap(supabase.from('notifications').delete().eq('id', id));
 
