@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, ZoomIn, ZoomOut } from 'lucide-react';
 
 const MIN = 1;
@@ -6,8 +7,8 @@ const MAX = 5;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /**
- * Full-screen photo viewer. Pinch with two fingers to zoom, drag to move around when zoomed,
- * double-tap to zoom in and out, mouse wheel on a computer. Tap the dark area or X to close.
+ * Full-screen photo viewer. Tap the photo to zoom in, tap again to go back. Pinch with two fingers to zoom, drag to move
+ * around when zoomed, mouse wheel on a computer. Tap the dark area or X to close.
  */
 export default function ImageViewer({ src, onClose }) {
   const [t, setT] = useState({ s: 1, x: 0, y: 0 });
@@ -52,6 +53,7 @@ export default function ImageViewer({ src, onClose }) {
     pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const l = last.current;
     l.moved = false;
+    if (pts.current.size === 1) l.onImg = e.target.tagName === 'IMG';
     if (pts.current.size === 2) {
       const [a, b] = [...pts.current.values()];
       l.dist = Math.hypot(a.x - b.x, a.y - b.y);
@@ -81,13 +83,12 @@ export default function ImageViewer({ src, onClose }) {
     pts.current.delete(e.pointerId);
     const l = last.current;
     if (pts.current.size < 2) l.dist = 0;
-    if (wasPinch || l.moved) return;
-    const now = Date.now();
-    if (now - l.tap < 300) { // double tap
-      l.tap = 0;
+    if (wasPinch || l.moved || e.type === 'pointercancel') return;
+    // One tap on the photo: zoom in. Tap again: back to normal. Tap on the dark area: close.
+    if (l.onImg) {
       if (tRef.current.s > 1) reset(); else zoomAt(2.5, e.clientX, e.clientY);
-    } else {
-      l.tap = now;
+    } else if (tRef.current.s === 1) {
+      onClose?.();
     }
   };
   const onWheel = (e) => zoomAt(clamp(tRef.current.s * (e.deltaY < 0 ? 1.15 : 0.87), MIN, MAX), e.clientX, e.clientY);
@@ -97,10 +98,11 @@ export default function ImageViewer({ src, onClose }) {
     zoomAt(clamp(tRef.current.s + dir * 1, MIN, MAX), r.left + r.width / 2, r.top + r.height / 2);
   };
 
-  return (
+  // Portal: a parent with a CSS transform (like an animated card) would otherwise trap the fixed viewer inside it.
+  return createPortal(
     <div className="fixed inset-0 z-[80] bg-black/95 flex flex-col" role="dialog" aria-modal="true" aria-label="Photo viewer">
       <div className="flex items-center justify-between gap-2 p-3 text-white">
-        <span className="text-xs text-white/60">Pinch or double-tap to zoom</span>
+        <span className="text-xs text-white/60">Tap or pinch to zoom</span>
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => step(-1)} disabled={t.s <= MIN} aria-label="Zoom out" className="p-2 rounded-full bg-white/10 disabled:opacity-40">
             <ZoomOut className="w-5 h-5" />
@@ -122,8 +124,7 @@ export default function ImageViewer({ src, onClose }) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
         onWheel={onWheel}
-        onClick={(e) => { if (e.target === e.currentTarget && t.s === 1) onClose?.(); }}
-      >
+              >
         <img
           src={src}
           alt="Shared photo"
@@ -133,6 +134,7 @@ export default function ImageViewer({ src, onClose }) {
           style={{ WebkitTouchCallout: 'none', transform: `translate(${t.x}px, ${t.y}px) scale(${t.s})`, transition: pts.current.size ? 'none' : 'transform .15s ease-out' }}
         />
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
