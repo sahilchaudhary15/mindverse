@@ -154,6 +154,7 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   const [preview, setPreview] = useState('');
   const [sending, setSending] = useState(false);
   const sendLock = useRef(false);
+  const lastSent = useRef({ text: '', at: 0 });
   const [replyTo, setReplyTo] = useState(null);
   const [editing, setEditing] = useState(null);
   const [selected, setSelected] = useState(null);
@@ -261,6 +262,9 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
   const send = async (e) => {
     e.preventDefault();
     if (sendLock.current || sending || (!body.trim() && !file && !editing)) return;
+    // Some Samsung keyboards fire Enter twice or put the last word back: ignore the same text sent again within 4 seconds.
+    if (!editing && !file && body.trim() && lastSent.current.text === body.trim() && Date.now() - lastSent.current.at < 4000) { setBody(''); return; }
+    if (!editing && !file) lastSent.current = { text: body.trim(), at: Date.now() };
     sendLock.current = true;
     setSending(true);
     try {
@@ -672,9 +676,12 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
             value={body}
             onChange={(e) => { setBody(e.target.value); notify(e.target.value.length > 0); e.target.style.height = 'auto'; e.target.style.height = `${Math.min(e.target.scrollHeight, 128)}px`; }}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey && !e.repeat && !e.nativeEvent?.isComposing) send(e);
+              if (e.key === 'Enter' && !e.shiftKey && !e.repeat && !e.nativeEvent?.isComposing && e.keyCode !== 229) send(e);
             }}
             rows={1}
+            autoCorrect="off"
+            autoCapitalize="sentences"
+            spellCheck={false}
             maxLength={2000}
             placeholder="Message…"
             aria-label="Message"
