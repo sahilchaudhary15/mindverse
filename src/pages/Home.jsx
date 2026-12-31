@@ -47,7 +47,7 @@ function Hero() {
             <div className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-500" style={{ width: `${Math.max(pct, 4)}%` }} />
           </div>
           <div className="mt-3 flex justify-end">
-            <ShareCardButton label="Share my level" size="sm" variant="secondary" card={{ emoji: '⚡', kicker: `${xp.toLocaleString()} XP`, big: `Level ${level}`, title: 'I am levelling up on MINDVERSE', sub: 'Quizzes, mysteries and friends.' }} text={`I am Level ${level} on MINDVERSE with ${xp.toLocaleString()} XP!`} />
+            <ShareCardButton label="Share my level" size="sm" variant="ghost" className="!bg-white/15 !text-white border border-white/30 hover:!bg-white/25" card={{ emoji: '⚡', kicker: `${xp.toLocaleString()} XP`, big: `Level ${level}`, title: 'I am levelling up on MINDVERSE', sub: 'Quizzes, mysteries and friends.' }} text={`I am Level ${level} on MINDVERSE with ${xp.toLocaleString()} XP!`} />
           </div>
           <div className="flex justify-between mt-1.5 text-xs text-white/70 tabular-nums">
             <span>{floor} XP</span>
