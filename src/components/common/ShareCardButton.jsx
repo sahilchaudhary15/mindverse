@@ -56,7 +56,7 @@ export default function ShareCardButton({ card, text, label = 'Share', variant =
         {busy && !blob ? 'Preparing…' : label}
       </Button>
       <Modal open={!!blob} onClose={() => setBlob(null)} title="Your share card">
-        {src && <img src={src} alt="Share card preview" draggable={false} onContextMenu={(e) => e.preventDefault()} className="w-full rounded-2xl select-none" style={{ WebkitTouchCallout: 'none' }} />}
+        {src && <img src={src} alt="Share card preview" draggable={false} onContextMenu={(e) => e.preventDefault()} className="block mx-auto max-w-full max-h-[58vh] w-auto h-auto rounded-2xl select-none" style={{ WebkitTouchCallout: 'none' }} />}
         <Button type="button" icon={Share2} onClick={send} disabled={busy} className="w-full mt-4">{busy ? 'Preparing…' : 'Share'}</Button>
       </Modal>
     </>
