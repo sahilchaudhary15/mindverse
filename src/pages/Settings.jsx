@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, Lock, PartyPopper, Volume2, MessageSquare, Settings as SettingsIcon, ShieldOff } from 'lucide-react';
+import { Bell, RotateCcw, Lock, PartyPopper, Volume2, MessageSquare, Settings as SettingsIcon, ShieldOff } from 'lucide-react';
 import { isNewYearEvent, nyThemeWanted, setNyTheme } from '../lib/newYear.js';
 import PageHeader from '../components/ui/PageHeader.jsx';
 import Card from '../components/ui/Card.jsx';
@@ -237,6 +237,32 @@ function NewYearThemeCard() {
   );
 }
 
+function ResetSettings() {
+  const toast = useToast();
+  const [confirm, setConfirm] = useState(false);
+  const run = () => {
+    ['mv-theme', 'mv_lang', 'mv_fx_sound', 'mv_fx_haptic', 'mv_feed_tab', 'mv_sugg_hidden', 'mv_ny_theme', 'mv_tour_done', 'mv_splash_seen'].forEach((k) => {
+      try { localStorage.removeItem(k); } catch { /* ignore */ }
+    });
+    toast('Settings reset. Reloading…', 'success');
+    setTimeout(() => window.location.reload(), 700);
+  };
+  return (
+    <Card className="space-y-3" id="reset">
+      <h2 className="font-semibold flex items-center gap-2"><RotateCcw className="w-4 h-4 text-brand-purple" /> Reset</h2>
+      <p className="text-sm mv-muted">Put this phone's app settings back to normal: theme, language, sound and vibration, feed tab, hidden suggestions and the welcome tour. You stay logged in, and your account, posts and privacy settings are not changed.</p>
+      {!confirm ? (
+        <Button variant="secondary" icon={RotateCcw} onClick={() => setConfirm(true)}>Reset app settings</Button>
+      ) : (
+        <div className="flex gap-2">
+          <Button onClick={run}>Yes, reset</Button>
+          <Button variant="secondary" onClick={() => setConfirm(false)}>Cancel</Button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 export default function Settings() {
   const { hash } = useLocation();
   useEffect(() => {
@@ -255,6 +281,7 @@ export default function Settings() {
       <SoundAndVibration />
       <NotificationPrefs />
       <Blocked />
+      <ResetSettings />
       <DeleteAccount />
       <Card className="flex items-center gap-3 text-sm">
         <MessageSquare className="w-4 h-4 text-brand-purple shrink-0" />

@@ -994,7 +994,12 @@
   "Sharing is not available on this device.": "Is device par sharing available nahi hai.",
   "Could not share right now.": "Abhi share nahi ho paya.",
   "Could not copy. Long-press the link to copy it.": "Copy nahi hua. Link ko long-press karke copy karo.",
-  "Your share card": "Tumhara share card"
+  "Your share card": "Tumhara share card",
+  "Reset": "Reset",
+  "Put this phone's app settings back to normal: theme, language, sound and vibration, feed tab, hidden suggestions and the welcome tour. You stay logged in, and your account, posts and privacy settings are not changed.": "Is phone ki app settings normal par wapas karo: theme, language, sound aur vibration, feed tab, chhupaye hue suggestions aur welcome tour. Tum login rahoge, aur tumhara account, posts aur privacy settings nahi badlenge.",
+  "Reset app settings": "App settings reset karo",
+  "Yes, reset": "Haan, reset karo",
+  "Settings reset. Reloading…": "Settings reset ho gayi. Reload ho raha hai…"
  },
  "p": [
   [

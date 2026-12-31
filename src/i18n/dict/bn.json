@@ -994,7 +994,12 @@
   "Sharing is not available on this device.": "এই ডিভাইসে শেয়ার করা যাবে না।",
   "Could not share right now.": "এখন শেয়ার করা গেল না।",
   "Could not copy. Long-press the link to copy it.": "কপি হয়নি। লিঙ্কে চেপে ধরে কপি করুন।",
-  "Your share card": "আপনার শেয়ার কার্ড"
+  "Your share card": "আপনার শেয়ার কার্ড",
+  "Reset": "রিসেট",
+  "Put this phone's app settings back to normal: theme, language, sound and vibration, feed tab, hidden suggestions and the welcome tour. You stay logged in, and your account, posts and privacy settings are not changed.": "এই ফোনের অ্যাপ সেটিংস স্বাভাবিক করুন: থিম, ভাষা, সাউন্ড ও ভাইব্রেশন, ফিড ট্যাব, লুকানো পরামর্শ এবং ওয়েলকাম ট্যুর। আপনি লগইন থাকবেন, অ্যাকাউন্ট, পোস্ট ও প্রাইভেসি সেটিংস বদলাবে না।",
+  "Reset app settings": "অ্যাপ সেটিংস রিসেট করুন",
+  "Yes, reset": "হ্যাঁ, রিসেট করুন",
+  "Settings reset. Reloading…": "সেটিংস রিসেট হয়েছে। রিলোড হচ্ছে…"
  },
  "p": [
   [

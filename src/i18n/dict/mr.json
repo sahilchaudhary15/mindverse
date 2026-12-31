@@ -994,7 +994,12 @@
   "Sharing is not available on this device.": "या डिव्हाइसवर शेअरिंग उपलब्ध नाही.",
   "Could not share right now.": "आत्ता शेअर करता आले नाही.",
   "Could not copy. Long-press the link to copy it.": "कॉपी झाले नाही. लिंक दाबून धरून कॉपी करा.",
-  "Your share card": "तुमचे शेअर कार्ड"
+  "Your share card": "तुमचे शेअर कार्ड",
+  "Reset": "रीसेट",
+  "Put this phone's app settings back to normal: theme, language, sound and vibration, feed tab, hidden suggestions and the welcome tour. You stay logged in, and your account, posts and privacy settings are not changed.": "या फोनच्या अॅप सेटिंग्ज पूर्ववत करा: थीम, भाषा, आवाज व कंपन, फीड टॅब, लपवलेल्या सूचना आणि वेलकम टूर. तुम्ही लॉगिन राहाल; खाते, पोस्ट आणि प्रायव्हसी सेटिंग्ज बदलणार नाहीत.",
+  "Reset app settings": "अॅप सेटिंग्ज रीसेट करा",
+  "Yes, reset": "हो, रीसेट करा",
+  "Settings reset. Reloading…": "सेटिंग्ज रीसेट झाल्या. रीलोड होत आहे…"
  },
  "p": [
   [
