@@ -8,3 +8,9 @@ export async function deleteMyAccount({ email, password }) {
   if (error) throw error;
   await supabase.auth.signOut().catch(() => {});
 }
+
+// Asks the database to wipe the signed-in user's XP, level, badges and quiz/mystery progress (once per 30 days).
+export async function resetMyProgress() {
+  const { error } = await supabase.rpc('reset_my_progress');
+  if (error) throw error;
+}

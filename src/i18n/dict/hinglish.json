@@ -999,7 +999,15 @@
   "Put this phone's app settings back to normal: theme, language, sound and vibration, feed tab, hidden suggestions and the welcome tour. You stay logged in, and your account, posts and privacy settings are not changed.": "Is phone ki app settings normal par wapas karo: theme, language, sound aur vibration, feed tab, chhupaye hue suggestions aur welcome tour. Tum login rahoge, aur tumhara account, posts aur privacy settings nahi badlenge.",
   "Reset app settings": "App settings reset karo",
   "Yes, reset": "Haan, reset karo",
-  "Settings reset. Reloading…": "Settings reset ho gayi. Reload ho raha hai…"
+  "Settings reset. Reloading…": "Settings reset ho gayi. Reload ho raha hai…",
+  "Reset progress": "Progress reset",
+  "Start again from Level 1. This clears your XP, level, badges, streak, quiz scores, solved mysteries and Today Challenge votes. Your posts, comments, followers and messages stay. You can do this once every 30 days and it cannot be undone.": "Level 1 se dobara shuru karo. Isse tumhara XP, level, badges, streak, quiz scores, solve ki hui mysteries aur Today Challenge votes saaf ho jayenge. Posts, comments, followers aur messages rahenge. Ye 30 din me ek baar hi ho sakta hai aur wapas nahi hoga.",
+  "Reset my progress": "Mera progress reset karo",
+  "Type RESET to confirm": "Confirm karne ke liye RESET likho",
+  "Reset forever": "Hamesha ke liye reset",
+  "Resetting…": "Reset ho raha hai…",
+  "Progress reset. Starting fresh…": "Progress reset ho gaya. Naye sire se shuru…",
+  "You can reset your progress once every 30 days.": "Tum apna progress 30 din me ek baar hi reset kar sakte ho."
  },
  "p": [
   [

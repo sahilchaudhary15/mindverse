@@ -15,7 +15,8 @@ import { useAsync } from '../hooks/useAsync.js';
 import { friendlyError } from '../lib/api.js';
 import { fx, fxSettings } from '../lib/feedback.js';
 import { NOTIFICATION_PREF_FIELDS, getPreferences, savePreferences } from '../services/notificationService.js';
-import { deleteMyAccount } from '../services/accountService.js';
+import { supabase } from '../lib/supabaseClient.js';
+import { deleteMyAccount, resetMyProgress } from '../services/accountService.js';
 import { INTERACTION_POLICIES, MESSAGE_POLICIES, listBlocked, savePrivacy, unblockUser } from '../services/safetyService.js';
 
 function Toggle({ checked, onChange, label, hint }) {
@@ -263,6 +264,48 @@ function ResetSettings() {
   );
 }
 
+function ResetProgress() {
+  const { user, isAdmin } = useAuth();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [word, setWord] = useState('');
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    try {
+      const { error: authErr } = await supabase.auth.signInWithPassword({ email: user.email, password });
+      if (authErr) throw new Error('Wrong password.');
+      await resetMyProgress();
+      toast('Progress reset. Starting fresh…', 'success');
+      setTimeout(() => { window.location.href = '/'; }, 800);
+    } catch (e) {
+      toast(friendlyError(e), 'error');
+      setBusy(false);
+    }
+  };
+  return (
+    <Card className="space-y-3" id="reset-progress">
+      <h2 className="font-semibold flex items-center gap-2"><RotateCcw className="w-4 h-4 text-brand-purple" /> Reset progress</h2>
+      <p className="text-sm mv-muted">
+        Start again from Level 1. This clears your XP, level, badges, streak, quiz scores, solved mysteries and Today Challenge votes. Your posts, comments, followers and messages stay. You can do this once every 30 days and it cannot be undone.
+      </p>
+      {!open ? (
+        <Button variant="secondary" onClick={() => setOpen(true)}>Reset my progress</Button>
+      ) : (
+        <div className="space-y-3">
+          <Input type="password" placeholder="Your password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Input placeholder="Type RESET to confirm" value={word} onChange={(e) => setWord(e.target.value)} />
+          <div className="flex gap-2">
+            <Button variant="danger" onClick={run} disabled={busy || !password || word !== 'RESET'}>{busy ? 'Resetting…' : 'Reset forever'}</Button>
+            <Button variant="secondary" onClick={() => { setOpen(false); setPassword(''); setWord(''); }} disabled={busy}>Cancel</Button>
+          </div>
+        </div>
+      )}
+    </Card>
+  );
+}
+
 export default function Settings() {
   const { hash } = useLocation();
   useEffect(() => {
@@ -282,6 +325,7 @@ export default function Settings() {
       <NotificationPrefs />
       <Blocked />
       <ResetSettings />
+      <ResetProgress />
       <DeleteAccount />
       <Card className="flex items-center gap-3 text-sm">
         <MessageSquare className="w-4 h-4 text-brand-purple shrink-0" />

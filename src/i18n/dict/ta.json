@@ -999,7 +999,15 @@
   "Put this phone's app settings back to normal: theme, language, sound and vibration, feed tab, hidden suggestions and the welcome tour. You stay logged in, and your account, posts and privacy settings are not changed.": "இந்த போனின் ஆப் அமைப்புகளை இயல்புக்கு மாற்றவும்: தீம், மொழி, ஒலி, அதிர்வு, ஃபீடு டேப், மறைத்த பரிந்துரைகள், வரவேற்பு சுற்றுலா. நீங்கள் உள்நுழைந்தே இருப்பீர்கள்; கணக்கு, பதிவுகள், தனியுரிமை அமைப்புகள் மாறாது.",
   "Reset app settings": "ஆப் அமைப்புகளை மீட்டமை",
   "Yes, reset": "ஆம், மீட்டமை",
-  "Settings reset. Reloading…": "அமைப்புகள் மீட்டமைக்கப்பட்டன. மீண்டும் ஏற்றுகிறது…"
+  "Settings reset. Reloading…": "அமைப்புகள் மீட்டமைக்கப்பட்டன. மீண்டும் ஏற்றுகிறது…",
+  "Reset progress": "முன்னேற்றத்தை மீட்டமை",
+  "Start again from Level 1. This clears your XP, level, badges, streak, quiz scores, solved mysteries and Today Challenge votes. Your posts, comments, followers and messages stay. You can do this once every 30 days and it cannot be undone.": "நிலை 1-ல் இருந்து மீண்டும் தொடங்குங்கள். XP, நிலை, பேட்ஜ்கள், ஸ்ட்ரீக், வினா மதிப்பெண்கள், தீர்த்த மர்மங்கள், இன்றைய சவால் வாக்குகள் அழிக்கப்படும். பதிவுகள், கருத்துகள், பின்தொடர்பவர்கள், செய்திகள் இருக்கும். 30 நாளுக்கு ஒருமுறை மட்டும்; திரும்பப் பெற முடியாது.",
+  "Reset my progress": "என் முன்னேற்றத்தை மீட்டமை",
+  "Type RESET to confirm": "உறுதிப்படுத்த RESET என தட்டச்சு செய்க",
+  "Reset forever": "நிரந்தரமாக மீட்டமை",
+  "Resetting…": "மீட்டமைக்கிறது…",
+  "Progress reset. Starting fresh…": "முன்னேற்றம் மீட்டமைக்கப்பட்டது. புதிதாகத் தொடங்குகிறது…",
+  "You can reset your progress once every 30 days.": "30 நாளுக்கு ஒருமுறை மட்டுமே மீட்டமைக்கலாம்."
  },
  "p": [
   [

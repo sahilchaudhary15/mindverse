@@ -999,7 +999,15 @@
   "Put this phone's app settings back to normal: theme, language, sound and vibration, feed tab, hidden suggestions and the welcome tour. You stay logged in, and your account, posts and privacy settings are not changed.": "इस फोन की ऐप सेटिंग्स सामान्य करें: थीम, भाषा, साउंड और वाइब्रेशन, फीड टैब, छिपे सुझाव और वेलकम टूर। आप लॉगिन रहेंगे, और आपका अकाउंट, पोस्ट और प्राइवेसी सेटिंग्स नहीं बदलेंगी।",
   "Reset app settings": "ऐप सेटिंग्स रीसेट करें",
   "Yes, reset": "हाँ, रीसेट करें",
-  "Settings reset. Reloading…": "सेटिंग्स रीसेट हो गईं। रीलोड हो रहा है…"
+  "Settings reset. Reloading…": "सेटिंग्स रीसेट हो गईं। रीलोड हो रहा है…",
+  "Reset progress": "प्रोग्रेस रीसेट",
+  "Start again from Level 1. This clears your XP, level, badges, streak, quiz scores, solved mysteries and Today Challenge votes. Your posts, comments, followers and messages stay. You can do this once every 30 days and it cannot be undone.": "लेवल 1 से फिर शुरू करें। इससे आपका XP, लेवल, बैज, स्ट्रीक, क्विज़ स्कोर, सुलझे रहस्य और आज की चुनौती के वोट साफ हो जाएँगे। पोस्ट, कमेंट, फॉलोअर और मैसेज रहेंगे। यह 30 दिन में एक बार हो सकता है और वापस नहीं होगा।",
+  "Reset my progress": "मेरा प्रोग्रेस रीसेट करें",
+  "Type RESET to confirm": "पुष्टि के लिए RESET लिखें",
+  "Reset forever": "हमेशा के लिए रीसेट",
+  "Resetting…": "रीसेट हो रहा है…",
+  "Progress reset. Starting fresh…": "प्रोग्रेस रीसेट हो गया। नई शुरुआत…",
+  "You can reset your progress once every 30 days.": "आप 30 दिन में एक बार ही प्रोग्रेस रीसेट कर सकते हैं।"
  },
  "p": [
   [
