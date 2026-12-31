@@ -8,7 +8,7 @@ import { cn } from '../../lib/utils.js';
 import { REACTIONS, getReactionState, setReaction } from '../../services/safetyService.js';
 
 /** One reaction per person per post. Click your reaction again to remove it. */
-export default function ReactionBar({ postId }) {
+export default function ReactionBar({ postId, compact = false }) {
   const { user } = useAuth();
   const guard = useRequireAuth();
   const toast = useToast();
@@ -50,7 +50,7 @@ export default function ReactionBar({ postId }) {
   };
 
   return (
-    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Reactions">
+    <div className={cn('flex gap-1.5', compact ? 'flex-nowrap overflow-x-auto no-scrollbar -mx-0.5 px-0.5' : 'flex-wrap')} role="group" aria-label="Reactions">
       {REACTIONS.map((r) => (
         <button
           key={r.id}
@@ -59,7 +59,7 @@ export default function ReactionBar({ postId }) {
           aria-pressed={state[r.id].mine}
           title={r.label}
           className={cn(
-            'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs transition-all active:scale-95',
+            'inline-flex items-center gap-1 rounded-full text-xs transition-all active:scale-95 shrink-0', compact ? 'px-2 py-0.5' : 'px-2.5 py-1',
             state[r.id].mine ? 'bg-brand-purple/20 border border-brand-purple text-brand-purple' : 'mv-surface mv-muted hover:border-brand-purple'
           )}
         >

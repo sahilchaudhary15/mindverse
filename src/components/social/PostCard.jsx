@@ -31,14 +31,16 @@ export default function PostCard({ post, canDelete = false, canEdit = false, onD
   const anon = !!post.is_anonymous;
   const mineAnon = anon && user?.id === post.author_id;
   const author = anon ? null : post.author;
-  const titleEl = <h3 className="text-lg font-bold mb-1 leading-snug">{post.title}</h3>;
+  const compact = !detail && !preview;
+  const longBody = (bodyParts.text || '').length > 150 || (bodyParts.text || '').split('\n').length > 3;
+  const titleEl = <h3 className={compact ? 'text-base font-bold mb-0.5 leading-snug' : 'text-lg font-bold mb-1 leading-snug'}>{post.title}</h3>;
   return (
-    <Card className="animate-fade-up !rounded-[28px] !p-4">
-      <div className="flex items-center gap-3 mb-3">
+    <Card className={compact ? 'animate-fade-up !rounded-[24px] !p-3' : 'animate-fade-up !rounded-[28px] !p-4'}>
+      <div className={compact ? 'flex items-center gap-2.5 mb-2' : 'flex items-center gap-3 mb-3'}>
         {anon ? (
-          <span className="w-11 h-11 rounded-full mv-surface-2 grid place-items-center text-xl shrink-0" aria-hidden="true">🕶️</span>
+          <span className={compact ? 'w-9 h-9 rounded-full mv-surface-2 grid place-items-center text-lg shrink-0' : 'w-11 h-11 rounded-full mv-surface-2 grid place-items-center text-xl shrink-0'} aria-hidden="true">🕶️</span>
         ) : (
-          <Avatar name={author?.username || '?'} src={author?.avatar_url} size="md" />
+          <Avatar name={author?.username || '?'} src={author?.avatar_url} size={compact ? 'sm' : 'md'} />
         )}
         <div className="min-w-0 flex-1">
           {anon ? (
@@ -75,21 +77,24 @@ export default function PostCard({ post, canDelete = false, canEdit = false, onD
       </div>
       {preview || detail ? titleEl : <Link to={`/post/${post.id}`}>{titleEl}</Link>}
       {bodyParts.text && (
-        <p className={`text-sm mv-muted whitespace-pre-wrap break-words ${detail || preview ? '' : 'line-clamp-6'}`}>
+        <p className={`text-sm mv-muted whitespace-pre-wrap break-words ${detail || preview ? '' : 'line-clamp-3'}`}>
           <RichText text={bodyParts.text} />
+          {compact && longBody && (
+            <Link to={`/post/${post.id}`} className="ml-1 font-semibold text-brand-purple whitespace-nowrap">See more</Link>
+          )}
         </p>
       )}
-      {bodyParts.sticker && <Sticker sticker={bodyParts.sticker} size={150} className="mt-2" />}
+      {bodyParts.sticker && <Sticker sticker={bodyParts.sticker} size={compact ? 96 : 150} className="mt-1" />}
       {post.image_url && (
-        <button type="button" onClick={() => setViewer(post.image_url)} aria-label="Open photo" className="block w-full mt-3">
-          <img src={post.image_url} alt="" loading="lazy" draggable={false} onContextMenu={(e) => e.preventDefault()} style={{ WebkitTouchCallout: 'none' }} className="rounded-2xl max-h-[28rem] w-full object-cover" />
+        <button type="button" onClick={() => setViewer(post.image_url)} aria-label="Open photo" className={compact ? 'block w-full mt-2' : 'block w-full mt-3'}>
+          <img src={post.image_url} alt="" loading="lazy" draggable={false} onContextMenu={(e) => e.preventDefault()} style={{ WebkitTouchCallout: 'none' }} className={compact ? 'rounded-2xl max-h-52 w-full object-cover' : 'rounded-2xl max-h-[28rem] w-full object-cover'} />
         </button>
       )}
       <ImageViewer src={viewer} onClose={() => setViewer('')} />
       {post.type === 'poll' && (preview ? <PollView previewOptions={post.poll_options || []} /> : <PollView postId={post.id} />)}
-      {post.category && <p className="text-xs mv-muted mt-3">#{post.category}</p>}
+      {post.category && <p className={compact ? 'text-[11px] mv-muted mt-1.5' : 'text-xs mv-muted mt-3'}>#{post.category}</p>}
       {!preview && (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className={compact ? 'mt-2 flex flex-wrap items-center gap-1.5' : 'mt-3 flex flex-wrap items-center gap-2'}>
           <LikeButton type="post" id={post.id} />
           {!detail && (
             <Link
@@ -97,18 +102,18 @@ export default function PostCard({ post, canDelete = false, canEdit = false, onD
               className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm mv-surface mv-muted hover:border-brand-purple"
               aria-label="Open comments"
             >
-              <MessageCircle className="w-4 h-4" /> Comments
+              <MessageCircle className="w-4 h-4" /> {compact ? <span className="sr-only">Comments</span> : 'Comments'}
             </Link>
           )}
           <BookmarkButton type="post" id={post.id} />
-          <ShareButton title={post.title} text="Check this out on MINDVERSE" path={`/post/${post.id}`} label />
-          <SendToChatButton title={post.title} path={`/post/${post.id}`} label />
+          <ShareButton title={post.title} text="Check this out on MINDVERSE" path={`/post/${post.id}`} label={!compact} />
+          <SendToChatButton title={post.title} path={`/post/${post.id}`} label={!compact} />
           {user?.id !== post.author_id && <ReportButton targetType="post" targetId={post.id} className="ml-auto" />}
         </div>
       )}
       {!preview && (
-        <div className="mt-3">
-          <ReactionBar postId={post.id} />
+        <div className={compact ? 'mt-2' : 'mt-3'}>
+          <ReactionBar postId={post.id} compact={compact} />
         </div>
       )}
     </Card>
