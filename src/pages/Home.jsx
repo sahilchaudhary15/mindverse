@@ -7,6 +7,7 @@ import TodayChallenge from '../components/home/TodayChallenge.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useAsync } from '../hooks/useAsync.js';
 import { levelFromXp, xpForLevel } from '../lib/constants.js';
+import ShareCardButton from '../components/common/ShareCardButton.jsx';
 import { fetchXp } from '../services/profileService.js';
 
 const HEX = 'polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%)';
@@ -44,6 +45,9 @@ function Hero() {
           </div>
           <div className="h-3 rounded-full bg-white/20 overflow-hidden" role="progressbar" aria-label="Progress to next level" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
             <div className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-500" style={{ width: `${Math.max(pct, 4)}%` }} />
+          </div>
+          <div className="mt-3 flex justify-end">
+            <ShareCardButton label="Share my level" size="sm" variant="secondary" card={{ emoji: '⚡', kicker: `${xp.toLocaleString()} XP`, big: `Level ${level}`, title: 'I am levelling up on MINDVERSE', sub: 'Quizzes, mysteries and friends.' }} text={`I am Level ${level} on MINDVERSE with ${xp.toLocaleString()} XP!`} />
           </div>
           <div className="flex justify-between mt-1.5 text-xs text-white/70 tabular-nums">
             <span>{floor} XP</span>

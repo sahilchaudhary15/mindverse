@@ -981,7 +981,19 @@
   "Post anonymously": "அநாமதேயமாக பதிவிடு",
   "Others will see \"Anonymous\" instead of your name. You can still delete it.": "மற்றவர்கள் உங்கள் பெயருக்கு பதிலாக \"Anonymous\" பார்ப்பார்கள். நீங்கள் இதை நீக்கலாம்.",
   "Your name and photo are shown on this post.": "இந்த பதிவில் உங்கள் பெயரும் புகைப்படமும் காட்டப்படும்.",
-  "Anonymous": "அநாமதேயர்"
+  "Anonymous": "அநாமதேயர்",
+  "Invite friends": "நண்பர்களை அழையுங்கள்",
+  "Share your link. When a friend joins with it, you get 30 XP and they get 15 XP.": "உங்கள் லிங்கைப் பகிருங்கள். நண்பர் இதன் மூலம் சேர்ந்தால் உங்களுக்கு 30 XP, அவருக்கு 15 XP கிடைக்கும்.",
+  "Share invite": "அழைப்பைப் பகிர்",
+  "Copy link": "லிங்கை நகலெடு",
+  "Copied!": "நகலெடுக்கப்பட்டது!",
+  "Share score": "ஸ்கோரைப் பகிர்",
+  "Share my level": "என் நிலையைப் பகிர்",
+  "Preparing…": "தயாராகிறது…",
+  "Link copied. Paste it in WhatsApp or anywhere.": "லிங்க் நகலெடுக்கப்பட்டது. WhatsApp-ல் ஒட்டுங்கள்.",
+  "Sharing is not available on this device.": "இந்தச் சாதனத்தில் பகிர முடியாது.",
+  "Could not share right now.": "இப்போது பகிர முடியவில்லை.",
+  "Could not copy. Long-press the link to copy it.": "நகலெடுக்க முடியவில்லை. லிங்கை நீண்ட நேரம் அழுத்தவும்."
  },
  "p": [
   [
@@ -1255,6 +1267,14 @@
   [
    "{0} · only you know this is yours",
    "{0} · sirf aap jaante ho ki ye aapki hai"
+  ],
+  [
+   "Friends joined: {0}",
+   "சேர்ந்த நண்பர்கள்: {0}"
+  ],
+  [
+   "Welcome! You got {0} bonus XP for joining with an invite.",
+   "வரவேற்கிறோம்! அழைப்பின் மூலம் சேர்ந்ததற்கு {0} போனஸ் XP கிடைத்தது."
   ]
  ]
 }

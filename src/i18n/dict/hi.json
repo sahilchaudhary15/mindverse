@@ -981,7 +981,19 @@
   "Post anonymously": "गुमनाम रूप से पोस्ट करें",
   "Others will see \"Anonymous\" instead of your name. You can still delete it.": "दूसरे आपके नाम की जगह \"Anonymous\" देखेंगे। आप इसे हटा सकते हैं।",
   "Your name and photo are shown on this post.": "इस पोस्ट पर आपका नाम और फोटो दिखेगा।",
-  "Anonymous": "अनाम"
+  "Anonymous": "अनाम",
+  "Invite friends": "दोस्तों को इनवाइट करें",
+  "Share your link. When a friend joins with it, you get 30 XP and they get 15 XP.": "अपना लिंक शेयर करें। जब कोई दोस्त इससे जुड़ेगा, आपको 30 XP और उसे 15 XP मिलेंगे।",
+  "Share invite": "इनवाइट शेयर करें",
+  "Copy link": "लिंक कॉपी करें",
+  "Copied!": "कॉपी हो गया!",
+  "Share score": "स्कोर शेयर करें",
+  "Share my level": "मेरा लेवल शेयर करें",
+  "Preparing…": "तैयार हो रहा है…",
+  "Link copied. Paste it in WhatsApp or anywhere.": "लिंक कॉपी हो गया। WhatsApp या कहीं भी पेस्ट करें।",
+  "Sharing is not available on this device.": "इस डिवाइस पर शेयरिंग उपलब्ध नहीं है।",
+  "Could not share right now.": "अभी शेयर नहीं हो पाया।",
+  "Could not copy. Long-press the link to copy it.": "कॉपी नहीं हुआ। लिंक को देर तक दबाकर कॉपी करें।"
  },
  "p": [
   [
@@ -1255,6 +1267,14 @@
   [
    "{0} · only you know this is yours",
    "{0} · sirf aap jaante ho ki ye aapki hai"
+  ],
+  [
+   "Friends joined: {0}",
+   "जुड़े दोस्त: {0}"
+  ],
+  [
+   "Welcome! You got {0} bonus XP for joining with an invite.",
+   "स्वागत है! इनवाइट से जुड़ने पर आपको {0} बोनस XP मिले।"
   ]
  ]
 }

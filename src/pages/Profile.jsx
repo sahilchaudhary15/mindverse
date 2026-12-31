@@ -9,6 +9,7 @@ import EmptyState from '../components/ui/EmptyState.jsx';
 import Skeleton from '../components/ui/Skeleton.jsx';
 import Tabs from '../components/ui/Tabs.jsx';
 import XPBar from '../components/brain/XPBar.jsx';
+import InviteCard from '../components/social/InviteCard.jsx';
 import SuggestedUsers from '../components/social/SuggestedUsers.jsx';
 import AchievementsPanel from '../components/brain/AchievementsPanel.jsx';
 import XpHistory from '../components/brain/XpHistory.jsx';
@@ -189,6 +190,7 @@ export default function Profile() {
           <XPBar xp={xp.data?.total_xp ?? 0} />
         </div>
       </Card>
+      {isOwn && <InviteCard />}
       {isOwn && <SuggestedUsers />}
 
       <Tabs tabs={tabs} value={tab} onChange={setTab} />

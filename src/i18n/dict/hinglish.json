@@ -981,7 +981,19 @@
   "Post anonymously": "Anonymous post karo",
   "Others will see \"Anonymous\" instead of your name. You can still delete it.": "Doosre aapke naam ki jagah \"Anonymous\" dekhenge. Aap ise delete kar sakte ho.",
   "Your name and photo are shown on this post.": "Is post par aapka naam aur photo dikhega.",
-  "Anonymous": "Anonymous"
+  "Anonymous": "Anonymous",
+  "Invite friends": "Dosto ko invite karo",
+  "Share your link. When a friend joins with it, you get 30 XP and they get 15 XP.": "Apna link share karo. Jab koi dost isse join karega, tumhe 30 XP aur usse 15 XP milenge.",
+  "Share invite": "Invite share karo",
+  "Copy link": "Link copy karo",
+  "Copied!": "Copy ho gaya!",
+  "Share score": "Score share karo",
+  "Share my level": "Mera level share karo",
+  "Preparing…": "Taiyaar ho raha hai…",
+  "Link copied. Paste it in WhatsApp or anywhere.": "Link copy ho gaya. WhatsApp ya kahin bhi paste karo.",
+  "Sharing is not available on this device.": "Is device par sharing available nahi hai.",
+  "Could not share right now.": "Abhi share nahi ho paya.",
+  "Could not copy. Long-press the link to copy it.": "Copy nahi hua. Link ko long-press karke copy karo."
  },
  "p": [
   [
@@ -1255,6 +1267,14 @@
   [
    "{0} · only you know this is yours",
    "{0} · sirf aap jaante ho ki ye aapki hai"
+  ],
+  [
+   "Friends joined: {0}",
+   "Dost jude: {0}"
+  ],
+  [
+   "Welcome! You got {0} bonus XP for joining with an invite.",
+   "Welcome! Invite se join karne par tumhe {0} bonus XP mile."
   ]
  ]
 }

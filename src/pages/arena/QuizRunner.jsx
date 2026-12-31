@@ -6,6 +6,7 @@ import Button from '../../components/ui/Button.jsx';
 import Card from '../../components/ui/Card.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
 import Skeleton from '../../components/ui/Skeleton.jsx';
+import ShareCardButton from '../../components/common/ShareCardButton.jsx';
 import LoadState from '../../components/common/LoadState.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -44,6 +45,13 @@ function Result({ quiz, answers, result, onRetry }) {
           <Button as={Link} to="/brain-arena" variant="secondary">
             More challenges
           </Button>
+          {!result.timedOut && (
+            <ShareCardButton
+              label="Share score"
+              card={{ emoji: pct === 100 ? '🏆' : '🧠', kicker: 'Brain Arena', big: `${result.score}/${result.total}`, title: quiz?.title || 'I just finished a quiz', sub: pct === 100 ? 'Perfect score!' : `${pct}% correct. Can you beat me?` }}
+              text={`I scored ${result.score}/${result.total} on a MINDVERSE quiz. Can you beat me?`}
+            />
+          )}
         </div>
       </Card>
 
