@@ -60,8 +60,12 @@ export async function renderShareCard(c) {
   x.fillText(c.from ? `${c.from} invites you!` : 'Think, play and have fun!', W / 2, 1085);
   x.fillStyle = '#f59e0b';
   x.beginPath(); x.roundRect(W / 2 - 330, 1130, 660, 96, 48); x.fill();
-  x.fillStyle = '#1d1916'; x.font = '800 36px Nunito, sans-serif';
-  x.fillText((c.link || APP_URL).replace(/^https?:\/\//, ''), W / 2, 1192);
+  x.fillStyle = '#1d1916';
+  const shown = (c.link || APP_URL).replace(/^https?:\/\//, '').replace(/\?ref=.*$/, '').replace(/\/$/, '');
+  let fs = 36;
+  x.font = `800 ${fs}px Nunito, sans-serif`;
+  while (x.measureText(shown).width > 600 && fs > 20) { fs -= 2; x.font = `800 ${fs}px Nunito, sans-serif`; }
+  x.fillText(shown, W / 2, 1192);
   return new Promise((res) => cv.toBlob((b) => res(b), 'image/png'));
 }
 

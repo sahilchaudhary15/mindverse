@@ -137,3 +137,6 @@ html.ny.dark {
   --grad-1: 168 85 247; --grad-2: 217 70 180; --grad-3: 251 146 60;
   --wm-1: 246 238 252; --wm-2: 192 132 252;
 }
+
+/* hide falling sparkles while a dialog (like the share preview) is open */
+body:has([role='dialog']) .ny-sparkles { display: none; }
