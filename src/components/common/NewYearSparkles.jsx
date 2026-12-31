@@ -15,8 +15,11 @@ function rng(seed) {
 }
 
 /** Slow, scattered falling sparkles and confetti for the New Year event. Never blocks taps. */
+// Master switch: the falling sparkles are OFF until this is set to true (the owner will say when to start).
+export const SPARKLES_ENABLED = false;
+
 export default function NewYearSparkles() {
-  const on = isNewYearEvent();
+  const on = SPARKLES_ENABLED && isNewYearEvent();
   const bits = useMemo(() => {
     const r = rng(2027);
     return Array.from({ length: 26 }, (_, i) => {
