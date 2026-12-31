@@ -188,3 +188,28 @@ export function subscribeToMessages(userId, onChange) {
     }
   };
 }
+
+/** Unread "someone reacted to your message" alerts, newest per chat: { [conversationId]: { who, emoji, at } }. */
+export async function listReactionAlerts() {
+  const { data } = await supabase
+    .from('notifications')
+    .select('target_id, created_at, dedupe_key, actor:profiles!notifications_actor_id_fkey(username)')
+    .eq('kind', 'message_reaction')
+    .is('read_at', null)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  const rows = data || [];
+  const ids = [...new Set(rows.map((r) => String(r.dedupe_key || '').split(':')[1]).filter(Boolean))];
+  let emojiBy = new Map();
+  if (ids.length) {
+    const { data: rs } = await supabase.from('message_reactions').select('message_id, user_id, emoji').in('message_id', ids);
+    emojiBy = new Map((rs || []).map((r) => [`${r.message_id}:${r.user_id}`, r.emoji]));
+  }
+  const out = {};
+  for (const r of rows) {
+    if (out[r.target_id]) continue;
+    const parts = String(r.dedupe_key || '').split(':');
+    out[r.target_id] = { who: r.actor?.username || 'Someone', emoji: emojiBy.get(`${parts[1]}:${parts[2]}`) || '', at: r.created_at };
+  }
+  return out;
+}

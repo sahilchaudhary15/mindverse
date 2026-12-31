@@ -33,7 +33,7 @@ import { fetchProfileByUsername } from '../services/profileService.js';
 import { globalSearch } from '../services/searchService.js';
 import { validateImage } from '../services/storageService.js';
 import {
-  REACTIONS, editMessage, deleteMessage, groupMembers, hideConversation, listConversations, listMessages, markConversationRead, reactToMessage, searchMessages, sendMessage, setConversationPref, startConversation,
+  REACTIONS, editMessage, deleteMessage, groupMembers, hideConversation, listConversations, listMessages, listReactionAlerts, markConversationRead, reactToMessage, searchMessages, sendMessage, setConversationPref, startConversation,
 } from '../services/messageService.js';
 
 const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -807,11 +807,15 @@ export default function Messages() {
   const active = params.get('c');
   const to = params.get('to');
   const convs = useAsync(listConversations, []);
+  const alertsState = useAsync(() => listReactionAlerts().catch(() => ({})), []);
+  const alerts = alertsState.data || {};
   const [newChat, setNewChat] = useState(false);
   const [newGroup, setNewGroup] = useState(false);
 
   const reload = convs.reload;
-  useLiveEvent('messages', useCallback(() => reload(), [reload]));
+  const reloadAlerts = alertsState.reload;
+  useLiveEvent('messages', useCallback(() => { reload(); reloadAlerts(); }, [reload, reloadAlerts]));
+  useLiveEvent('notifications', useCallback(() => reloadAlerts(), [reloadAlerts]));
 
   // /messages?to=username opens (or creates) a conversation.
   useEffect(() => {
@@ -893,16 +897,24 @@ export default function Messages() {
                         </span>
                         <span className="text-[11px] mv-muted shrink-0">{c.last_at ? timeAgo(c.last_at) : ''}</span>
                       </span>
-                      <span className={cn('block text-xs truncate', c.unread > 0 ? '' : 'mv-muted')}>
-                        {c.last_sender === user.id ? 'You: ' : ''}
-                        {c.last_has_image && !c.last_body ? '📷 Photo' : plainText(c.last_body) || 'No messages yet'}
-                      </span>
+                      {alerts[c.conversation_id] && c.conversation_id !== active ? (
+                        <span className="block text-xs truncate font-semibold">
+                          {`${alerts[c.conversation_id].emoji} @${alerts[c.conversation_id].who} reacted to your message`.trim()}
+                        </span>
+                      ) : (
+                        <span className={cn('block text-xs truncate', c.unread > 0 ? '' : 'mv-muted')}>
+                          {c.last_sender === user.id ? 'You: ' : ''}
+                          {c.last_has_image && !c.last_body ? '📷 Photo' : plainText(c.last_body) || 'No messages yet'}
+                        </span>
+                      )}
                     </span>
-                    {c.unread > 0 && (
+                    {c.unread > 0 ? (
                       <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-brand-purple text-white text-[11px] font-semibold inline-flex items-center justify-center">
                         {c.unread}
                       </span>
-                    )}
+                    ) : alerts[c.conversation_id] && c.conversation_id !== active ? (
+                      <span className="w-2.5 h-2.5 rounded-full bg-brand-purple shrink-0" aria-label="New reaction" />
+                    ) : null}
                   </button>
                 </li>
               ))}
