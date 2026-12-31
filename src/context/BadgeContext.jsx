@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAuth } from './AuthContext.jsx';
 import { useToast } from './ToastContext.jsx';
-import { getUnreadCount, getUnreadReactionCount, subscribeToNotifications } from '../services/notificationService.js';
-import { getUnreadMessageCount, subscribeToMessages } from '../services/messageService.js';
+import { getUnreadCount, subscribeToNotifications } from '../services/notificationService.js';
+import { getUnreadChatCount, subscribeToMessages } from '../services/messageService.js';
 
 const BadgeContext = createContext({ notifications: 0, messages: 0, refresh: () => {} });
 export const useBadges = () => useContext(BadgeContext);
@@ -16,8 +16,8 @@ export function BadgeProvider({ children }) {
   const refresh = useCallback(async () => {
     if (!user) return;
     try {
-      const [n, m, r] = await Promise.all([getUnreadCount(user.id), getUnreadMessageCount(), getUnreadReactionCount(user.id)]);
-      setCounts({ notifications: n, messages: m + r });
+      const [n, m] = await Promise.all([getUnreadCount(user.id), getUnreadChatCount()]);
+      setCounts({ notifications: n, messages: m });
     } catch {
       /* badges are cosmetic; stay quiet */
     }

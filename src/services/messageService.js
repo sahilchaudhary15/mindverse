@@ -213,3 +213,14 @@ export async function listReactionAlerts() {
   }
   return out;
 }
+
+/** Number of CHATS that need attention (like Instagram): a chat with 4 new messages counts as 1. Muted chats are left out. */
+export async function getUnreadChatCount() {
+  const [convs, alerts] = await Promise.all([listConversations().catch(() => []), listReactionAlerts().catch(() => ({}))]);
+  const ids = new Set();
+  for (const c of convs || []) {
+    if (c.muted) continue;
+    if (Number(c.unread) > 0 || alerts[c.conversation_id]) ids.add(c.conversation_id);
+  }
+  return ids.size;
+}
