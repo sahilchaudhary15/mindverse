@@ -5,7 +5,7 @@ import { removeImage, uploadImage } from './storageService.js';
 
 const SELECT = '*, author:profiles!posts_author_id_fkey(id, username, avatar_url)';
 
-export async function createPost(userId, { type = 'post', title, body, category, imageFile, communityId = null }) {
+export async function createPost(userId, { type = 'post', title, body, category, imageFile, communityId = null, anonymous = false }) {
   const cleanTitle = sanitize(title, 150);
   if (cleanTitle.length < 3) throw new AppError('Title must be at least 3 characters.');
   const cleanBody = sanitize(body, 5000);
@@ -23,6 +23,7 @@ export async function createPost(userId, { type = 'post', title, body, category,
       category: category || null,
       image_url: imageUrl,
       community_id: communityId,
+      is_anonymous: !!anonymous,
     })
     .select(SELECT)
     .single();
@@ -33,9 +34,13 @@ export async function createPost(userId, { type = 'post', title, body, category,
   return data;
 }
 
-export const listPostsByAuthor = (authorId, limit = 30) =>
+export const listPostsByAuthor = (authorId, limit = 30, includeAnonymous = false) =>
   unwrap(
-    supabase.from('posts').select(SELECT).eq('author_id', authorId).order('created_at', { ascending: false }).limit(limit)
+    (() => {
+      let q = supabase.from('posts').select(SELECT).eq('author_id', authorId);
+      if (!includeAnonymous) q = q.eq('is_anonymous', false);
+      return q.order('created_at', { ascending: false }).limit(limit);
+    })()
   );
 
 export async function deletePost(post) {
@@ -72,7 +77,7 @@ export async function updatePost(post, { title, body, category, imageFile, remov
 }
 
 /** Create a poll post. Options are validated again by a database trigger. */
-export async function createPoll(userId, { title, body, options, category, communityId = null }) {
+export async function createPoll(userId, { title, body, options, category, communityId = null, anonymous = false }) {
   const cleanTitle = sanitize(title, 150);
   if (cleanTitle.length < 3) throw new AppError('Ask your poll question (at least 3 characters).');
   const opts = (options || []).map((o) => sanitize(o, 80)).filter(Boolean);
@@ -90,6 +95,7 @@ export async function createPoll(userId, { title, body, options, category, commu
         category: category || null,
         poll_options: opts,
         community_id: communityId,
+        is_anonymous: !!anonymous,
       })
       .select(SELECT)
       .single()
@@ -125,7 +131,7 @@ export async function followingFeed(userId, limit = 10) {
   const follows = await unwrap(supabase.from('follows').select('following_id').eq('follower_id', userId).limit(1000));
   const ids = follows.map((f) => f.following_id);
   if (!ids.length) return { ids, posts: [] };
-  const posts = await unwrap(supabase.from('posts').select(SELECT).in('author_id', ids).order('created_at', { ascending: false }).limit(limit));
+  const posts = await unwrap(supabase.from('posts').select(SELECT).in('author_id', ids).eq('is_anonymous', false).order('created_at', { ascending: false }).limit(limit));
   return { ids, posts };
 }
 

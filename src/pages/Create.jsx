@@ -79,6 +79,7 @@ export default function Create() {
   const notYours = !!editId && original && original.author_id !== user?.id;
   const [sticker, setSticker] = useState(null);
   const [showStickers, setShowStickers] = useState(false);
+  const [anonymous, setAnonymous] = useState(false);
   const withSticker = (text) => (sticker && (type === 'post' || type === 'discovery') ? `${text.trimEnd()}\n${stickerToken(sticker.id)}`.trim() : text);
   const scenarios = useAsync(() => listScenarios({ limit: 100 }), [], { enabled: type === 'theory' });
 
@@ -204,11 +205,11 @@ export default function Create() {
         toast('Theory shared', 'success');
         navigate(s ? `/what-if/${s.slug}` : '/what-if');
       } else if (type === 'poll') {
-        const p = await createPoll(user.id, { title: form.title, body: form.body, options: form.options, category: form.category, communityId: community?.id || null });
+        const p = await createPoll(user.id, { title: form.title, body: form.body, options: form.options, category: form.category, communityId: community?.id || null, anonymous });
         toast('Poll published', 'success');
         navigate(`/post/${p.id}`);
       } else {
-        const p = await createPost(user.id, { type, title: form.title, body: withSticker(form.body), category: form.category, imageFile: file, communityId: community?.id || null });
+        const p = await createPost(user.id, { type, title: form.title, body: withSticker(form.body), category: form.category, imageFile: file, communityId: community?.id || null, anonymous });
         toast('Published', 'success');
         navigate(`/post/${p.id}`);
       }
@@ -428,6 +429,16 @@ export default function Create() {
                 <PostCard post={previewPost} preview />
               )}
             </div>
+          )}
+
+          {!editId && (type === 'post' || type === 'poll' || type === 'discovery') && (
+            <label className="mv-surface rounded-2xl px-4 py-3 flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} className="w-5 h-5 accent-[rgb(var(--brand-1))]" />
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">Post anonymously</span>
+                <span className="block text-xs mv-muted">{anonymous ? 'Others will see "Anonymous" instead of your name. You can still delete it.' : 'Your name and photo are shown on this post.'}</span>
+              </span>
+            </label>
           )}
 
           <div className="flex flex-wrap gap-2">

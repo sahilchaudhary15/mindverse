@@ -44,7 +44,7 @@ export async function updateProfile(id, { username, bio, avatarFile, currentAvat
 export async function fetchCounts(id) {
   const [rows, posts] = await Promise.all([
     unwrap(supabase.rpc('follow_counts', { p_user: id })),
-    unwrapCount(supabase.from('posts').select('*', { count: 'exact', head: true }).eq('author_id', id)),
+    unwrapCount(supabase.from('posts').select('*', { count: 'exact', head: true }).eq('author_id', id).eq('is_anonymous', false)),
   ]);
   const c = rows?.[0] || {};
   return { followers: Number(c.followers || 0), following: Number(c.following || 0), posts };

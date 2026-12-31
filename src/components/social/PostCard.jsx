@@ -27,22 +27,34 @@ const TONE = { discovery: 'blue', poll: 'amber', theory: 'fuchsia', post: 'purpl
 export default function PostCard({ post, canDelete = false, canEdit = false, onDelete, onEdit, preview = false, detail = false }) {
   const [viewer, setViewer] = useState('');
   const bodyParts = splitSticker(post.body);
-  const { user } = useAuth();
-  const author = post.author;
+  const { user, isStaff } = useAuth();
+  const anon = !!post.is_anonymous;
+  const mineAnon = anon && user?.id === post.author_id;
+  const author = anon ? null : post.author;
   const titleEl = <h3 className="text-lg font-bold mb-1 leading-snug">{post.title}</h3>;
   return (
     <Card className="animate-fade-up !rounded-[28px] !p-4">
       <div className="flex items-center gap-3 mb-3">
-        <Avatar name={author?.username || '?'} src={author?.avatar_url} size="md" />
+        {anon ? (
+          <span className="w-11 h-11 rounded-full mv-surface-2 grid place-items-center text-xl shrink-0" aria-hidden="true">🕶️</span>
+        ) : (
+          <Avatar name={author?.username || '?'} src={author?.avatar_url} size="md" />
+        )}
         <div className="min-w-0 flex-1">
-          {preview ? (
+          {anon ? (
+            <span className="text-base font-bold">Anonymous</span>
+          ) : preview ? (
             <span className="text-base font-bold">@{author?.username}</span>
           ) : (
             <Link to={`/u/${author?.username}`} className="text-base font-bold hover:text-brand-purple">
               @{author?.username}
             </Link>
           )}
-          <p className="text-xs mv-muted">{preview ? 'Preview' : timeAgo(post.created_at)}</p>
+          <p className="text-xs mv-muted">
+            {preview ? 'Preview' : timeAgo(post.created_at)}
+            {mineAnon && ' · only you know this is yours'}
+            {anon && isStaff && !mineAnon && post.author?.username && ` · by @${post.author.username} (staff only)`}
+          </p>
         </div>
         {post.community_id && !preview && (
           <Link to={`/communities/id/${post.community_id}`} aria-label="Community post">

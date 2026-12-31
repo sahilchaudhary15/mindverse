@@ -977,7 +977,11 @@
   "Festive purple and gold colours": "त्योहारी बैंगनी और सुनहरा रंग",
   "A limited-time New Year 2027 look. It goes away by itself on 7 January.": "सीमित समय के लिए नए साल 2027 का लुक। यह 7 जनवरी को अपने आप हट जाएगा।",
   "Pinch or double-tap to zoom": "ज़ूम के लिए पिंच या डबल-टैप करें",
-  "Tap or pinch to zoom": "ज़ूम के लिए टैप या पिंच करें"
+  "Tap or pinch to zoom": "ज़ूम के लिए टैप या पिंच करें",
+  "Post anonymously": "गुमनाम रूप से पोस्ट करें",
+  "Others will see \"Anonymous\" instead of your name. You can still delete it.": "दूसरे आपके नाम की जगह \"Anonymous\" देखेंगे। आप इसे हटा सकते हैं।",
+  "Your name and photo are shown on this post.": "इस पोस्ट पर आपका नाम और फोटो दिखेगा।",
+  "Anonymous": "अनाम"
  },
  "p": [
   [
@@ -1247,6 +1251,10 @@
   [
    "@{0} reacted to your message",
    "@{0} ने आपके मैसेज पर रिएक्शन दिया"
+  ],
+  [
+   "{0} · only you know this is yours",
+   "{0} · sirf aap jaante ho ki ye aapki hai"
   ]
  ]
 }
