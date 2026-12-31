@@ -32,7 +32,7 @@ export default function PostCard({ post, canDelete = false, canEdit = false, onD
   const mineAnon = anon && user?.id === post.author_id;
   const author = anon ? null : post.author;
   const compact = !detail && !preview;
-  const longBody = (bodyParts.text || '').length > 150 || (bodyParts.text || '').split('\n').length > 3;
+  const longBody = (bodyParts.text || '').length > 110 || (bodyParts.text || '').split('\n').length > 3;
   const titleEl = <h3 className={compact ? 'text-base font-bold mb-0.5 leading-snug' : 'text-lg font-bold mb-1 leading-snug'}>{post.title}</h3>;
   return (
     <Card className={compact ? 'animate-fade-up !rounded-[24px] !p-3' : 'animate-fade-up !rounded-[28px] !p-4'}>
@@ -79,10 +79,10 @@ export default function PostCard({ post, canDelete = false, canEdit = false, onD
       {bodyParts.text && (
         <p className={`text-sm mv-muted whitespace-pre-wrap break-words ${detail || preview ? '' : 'line-clamp-3'}`}>
           <RichText text={bodyParts.text} />
-          {compact && longBody && (
-            <Link to={`/post/${post.id}`} className="ml-1 font-semibold text-brand-purple whitespace-nowrap">See more</Link>
-          )}
         </p>
+      )}
+      {compact && bodyParts.text && longBody && (
+        <Link to={`/post/${post.id}`} className="inline-block mt-0.5 text-sm font-semibold text-brand-purple">See more</Link>
       )}
       {bodyParts.sticker && <Sticker sticker={bodyParts.sticker} size={compact ? 96 : 150} className="mt-1" />}
       {post.image_url && (
