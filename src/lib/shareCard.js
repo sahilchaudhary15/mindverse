@@ -66,8 +66,8 @@ export async function renderShareCard(c) {
 }
 
 /** Opens the phone's share sheet with the image. Returns 'shared', 'text' (link only) or 'none'. */
-export async function shareCard(card, { text, url }) {
-  const blob = await renderShareCard(card);
+export async function shareCard(card, { text, url, blob: ready }) {
+  const blob = ready || (await renderShareCard(card));
   const file = blob ? new File([blob], 'mindverse.png', { type: 'image/png' }) : null;
   try {
     if (file && navigator.canShare?.({ files: [file] })) {
