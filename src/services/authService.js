@@ -33,7 +33,13 @@ export async function signUp({ email, password, username }) {
 }
 
 export async function signIn({ email, password }) {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  // Phone keyboards often add a space after autocomplete or a pasted value. Clean the email, and if the
+  // password fails only because of leading/trailing spaces, try it once more without them.
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  let { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+  if (error && /invalid login credentials/i.test(error.message || '') && password !== String(password).trim()) {
+    ({ error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password: String(password).trim() }));
+  }
   if (error) throw error;
 }
 
