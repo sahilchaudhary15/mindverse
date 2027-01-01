@@ -129,13 +129,33 @@ export async function sendMessage(userId, conversationId, { body = '', imageFile
   if (!text && !imageFile) throw new AppError('Write a message or attach an image.');
   let path = null;
   if (imageFile) path = await uploadMessageImage(userId, conversationId, imageFile);
+  // Same text to the same chat within 3 seconds is a double tap or a keyboard glitch, not a new message.
+  const key = `${conversationId}|${replyTo || ''}|${text}`;
+  const now = Date.now();
+  if (!path && text) {
+    const seen = RECENT_SENDS.get(key);
+    if (seen && now - seen < 3000) return null;
+    RECENT_SENDS.set(key, now);
+    if (RECENT_SENDS.size > 50) RECENT_SENDS.clear();
+  }
   try {
     return await unwrap(supabase.rpc('send_message', { p_conversation: conversationId, p_body: text, p_image: path, p_reply: replyTo }));
   } catch (err) {
     if (path) await supabase.storage.from(BUCKET).remove([path]).catch(() => {});
+    // On a slow network the message can reach the server even though the phone saw an error.
+    // If it is already there, treat it as sent so the person does not send it a second time.
+    if (!path && text && /fetch|network|timeout|timed out|failed to load/i.test(String(err?.message || err))) {
+      try {
+        const since = new Date(Date.now() - 60000).toISOString();
+        const { data } = await supabase.from('messages').select('id').eq('conversation_id', conversationId).eq('sender_id', userId).eq('body', text).gte('created_at', since).limit(1);
+        if (data && data.length) return data[0].id;
+      } catch { /* fall through to the original error */ }
+    }
+    RECENT_SENDS.delete(key);
     throw err;
   }
 }
+const RECENT_SENDS = new Map();
 
 /** Changes the text of one of my own messages (allowed for 24 hours). */
 export const deleteMessage = (messageId) => unwrap(supabase.rpc('delete_message', { p_message: messageId }));
