@@ -138,7 +138,16 @@ export default function Login({ mode = 'login' }) {
             </div>
           )}
           <Input label="Email" name="email" type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
+          {isSignup && (
+            <p className="text-xs mv-muted -mt-2">We only send a verification link to this email. Use any email you can open.</p>
+          )}
           <Input label="Password" name="password" type="password" value={form.password} onChange={set('password')} error={errors.password} autoComplete={isSignup ? 'new-password' : 'current-password'} />
+          {isSignup && (
+            <div className="rounded-2xl border border-brand-purple/40 bg-brand-purple/10 px-3 py-2.5 text-xs -mt-2">
+              <p className="font-bold">This is NOT your Gmail password</p>
+              <p className="mv-muted mt-0.5">Make up a new password just for MINDVERSE and remember it. Never type your email's own password here.</p>
+            </div>
+          )}
           {!isSignup && (
             <div className="text-right -mt-2">
               <Link to="/forgot-password" className="text-sm text-brand-blue font-bold">

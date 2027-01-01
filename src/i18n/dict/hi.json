@@ -1008,7 +1008,10 @@
   "Resetting…": "रीसेट हो रहा है…",
   "Progress reset. Starting fresh…": "प्रोग्रेस रीसेट हो गया। नई शुरुआत…",
   "You can reset your progress once every 30 days.": "आप 30 दिन में एक बार ही प्रोग्रेस रीसेट कर सकते हैं।",
-  "Start again from Level 1. This clears your XP, level, badges, streak, quiz scores, solved mysteries, Today Challenge votes and all your posts. Your posts and polls are deleted too. Your comments on other posts, followers and messages stay. You can do this once every 30 days and it cannot be undone.": "लेवल 1 से फिर शुरू करें। XP, लेवल, बैज, स्ट्रीक, क्विज़ स्कोर, रहस्य, आज की चुनौती के वोट और आपकी सभी पोस्ट व पोल हटा दिए जाएँगे। दूसरों की पोस्ट पर आपके कमेंट, फॉलोअर और मैसेज रहेंगे। यह 30 दिन में एक बार होता है और वापस नहीं होगा।"
+  "Start again from Level 1. This clears your XP, level, badges, streak, quiz scores, solved mysteries, Today Challenge votes and all your posts. Your posts and polls are deleted too. Your comments on other posts, followers and messages stay. You can do this once every 30 days and it cannot be undone.": "लेवल 1 से फिर शुरू करें। XP, लेवल, बैज, स्ट्रीक, क्विज़ स्कोर, रहस्य, आज की चुनौती के वोट और आपकी सभी पोस्ट व पोल हटा दिए जाएँगे। दूसरों की पोस्ट पर आपके कमेंट, फॉलोअर और मैसेज रहेंगे। यह 30 दिन में एक बार होता है और वापस नहीं होगा।",
+  "We only send a verification link to this email. Use any email you can open.": "हम इस ईमेल पर सिर्फ़ वेरिफिकेशन लिंक भेजते हैं। ऐसा ईमेल दें जिसे आप खोल सकें।",
+  "This is NOT your Gmail password": "यह आपके Gmail का पासवर्ड नहीं है",
+  "Make up a new password just for MINDVERSE and remember it. Never type your email's own password here.": "MINDVERSE के लिए एक नया पासवर्ड खुद बनाएँ और उसे याद रखें। अपने ईमेल का पासवर्ड यहाँ कभी न लिखें।"
  },
  "p": [
   [
