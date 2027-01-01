@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useRef, createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAuth } from './AuthContext.jsx';
 import { useToast } from './ToastContext.jsx';
 import { getUnreadCount, subscribeToNotifications } from '../services/notificationService.js';
@@ -13,8 +13,18 @@ export function BadgeProvider({ children }) {
   const toast = useToast();
   const [counts, setCounts] = useState({ notifications: 0, messages: 0 });
 
+  const lastRun = useRef(0);
+  const pending = useRef(null);
+  const refreshRef = useRef(() => {});
   const refresh = useCallback(async () => {
     if (!user) return;
+    // Many events can arrive together: do the work at most once every 2 seconds.
+    const now = Date.now();
+    if (now - lastRun.current < 2000) {
+      if (!pending.current) pending.current = setTimeout(() => { pending.current = null; refreshRef.current(); }, 2000 - (now - lastRun.current));
+      return;
+    }
+    lastRun.current = now;
     try {
       const [n, m] = await Promise.all([getUnreadCount(user.id), getUnreadChatCount()]);
       setCounts({ notifications: n, messages: m });
@@ -22,6 +32,8 @@ export function BadgeProvider({ children }) {
       /* badges are cosmetic; stay quiet */
     }
   }, [user]);
+
+  refreshRef.current = refresh;
 
   useEffect(() => {
     if (!isAuthed) {

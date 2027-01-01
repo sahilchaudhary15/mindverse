@@ -33,7 +33,7 @@ import { fetchProfileByUsername } from '../services/profileService.js';
 import { globalSearch } from '../services/searchService.js';
 import { validateImage } from '../services/storageService.js';
 import {
-  REACTIONS, editMessage, deleteMessage, groupMembers, hideConversation, listConversations, listMessages, listReactionAlerts, markConversationRead, reactToMessage, searchMessages, sendMessage, setConversationPref, startConversation,
+  REACTIONS, editMessage, deleteMessage, groupMembers, hideConversation, listConversations, listMessages, listReactionAlerts, subscribeToConversation, markConversationRead, reactToMessage, searchMessages, sendMessage, setConversationPref, startConversation,
 } from '../services/messageService.js';
 
 const EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -183,6 +183,10 @@ function Thread({ conv, me, onBack, onHidden, onActivity }) {
     }).catch(() => {});
   }, [conv.conversation_id]); // eslint-disable-line react-hooks/exhaustive-deps
   useLiveEvent('messages', sync);
+  // Only the chat that is open listens in real time.
+  const syncRef = useRef(sync);
+  syncRef.current = sync;
+  useEffect(() => subscribeToConversation(conv.conversation_id, () => syncRef.current()), [conv.conversation_id]);
 
   useEffect(() => {
     // Loading older messages must not jump the view to the bottom.

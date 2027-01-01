@@ -190,17 +190,32 @@ export const reactToMessage = (messageId, emoji) =>
  * Returns an unsubscribe function.
  */
 export function subscribeToMessages(userId, onChange) {
+  // An unfiltered realtime subscription on the whole messages table makes the database check every new
+  // message against every signed-in user, which gets slow as users grow. The badge only needs a gentle
+  // refresh, so it checks every 30 seconds while the app is visible and again when the app comes back.
+  const tick = () => { if (document.visibilityState === 'visible') onChange({ eventType: 'POLL' }); };
+  const timer = setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', tick);
+  return () => {
+    clearInterval(timer);
+    document.removeEventListener('visibilitychange', tick);
+  };
+}
+
+/** Live updates for ONE open chat: a filtered realtime channel plus a short check as a safety net. */
+export function subscribeToConversation(conversationId, onChange) {
   let channel = null;
   try {
     channel = supabase
-      .channel(`messages:${userId}:${Math.random().toString(36).slice(2, 10)}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, (payload) => onChange(payload))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions' }, (payload) => onChange(payload))
+      .channel(`conv:${conversationId}:${Math.random().toString(36).slice(2, 8)}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` }, () => onChange())
       .subscribe();
   } catch {
-    /* realtime is an enhancement; the page still works without it */
+    /* the timer below still keeps the chat fresh */
   }
+  const timer = setInterval(() => { if (document.visibilityState === 'visible') onChange(); }, 8000);
   return () => {
+    clearInterval(timer);
     try {
       if (channel) supabase.removeChannel(channel);
     } catch {
