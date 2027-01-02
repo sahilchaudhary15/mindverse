@@ -763,8 +763,13 @@ function useVisibleHeight() {
     };
     // Samsung keyboards add a clipboard / suggestion bar that the browser does not count in the visible height,
     // so the typing box slid under it. Keep the box clear of that bar while typing.
-    // Chrome hides the phone model in its user agent, so we cannot tell Samsung apart: do it on every Android phone.
-    const samsung = /Android/i.test(navigator.userAgent || '');
+    // Chrome hides the phone model in its user agent, so ask the browser for it. Only Samsung phones get the extra space.
+    let samsung = /SamsungBrowser|Samsung|SM-[A-Z0-9]+/i.test(navigator.userAgent || '');
+    try {
+      navigator.userAgentData?.getHighEntropyValues?.(['model']).then((v) => {
+        if (/^(SM-|GT-|SC-|SCG|SCV)/i.test(v?.model || '')) samsung = true;
+      }).catch(() => {});
+    } catch { /* keep the user agent guess */ }
     const onFocusIn = (e) => {
       if (!/^(TEXTAREA|INPUT)$/.test(e.target?.tagName || '')) return;
       root.style.setProperty('--kbpad', samsung ? '80px' : '0px');
