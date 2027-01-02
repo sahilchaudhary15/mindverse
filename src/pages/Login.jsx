@@ -13,8 +13,6 @@ import { sanitize } from '../lib/utils.js';
 import { MIN_PASSWORD, USERNAME_RE, resendVerification } from '../services/authService.js';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// People without an email can use just a username. Behind the scenes it becomes a private made-up address.
-const nameEmail = (u) => `${String(u).trim().toLowerCase()}@mindverse.user`;
 
 export default function Login({ mode = 'login' }) {
   const isSignup = mode === 'signup';
@@ -30,7 +28,6 @@ export default function Login({ mode = 'login' }) {
   const [busy, setBusy] = useState(false);
   const [pendingEmail, setPendingEmail] = useState('');
   const [unverified, setUnverified] = useState(false);
-  const [useName, setUseName] = useState(false);
 
   // Moving from /login to /signup keeps this component, so fill in a suggested name then.
   useEffect(() => {
@@ -43,8 +40,7 @@ export default function Login({ mode = 'login' }) {
 
   const validate = () => {
     const err = {};
-    if (!useName && !EMAIL_RE.test(sanitize(form.email, 254))) err.email = 'Enter a valid email address.';
-    if (useName && !isSignup && !USERNAME_RE.test(form.username.trim())) err.username = '3 to 20 letters, numbers or underscores.';
+    if (!EMAIL_RE.test(sanitize(form.email, 254))) err.email = 'Enter a valid email address.';
     if (form.password.length < MIN_PASSWORD) err.password = `Use at least ${MIN_PASSWORD} characters.`;
     if (isSignup && !USERNAME_RE.test(form.username)) err.username = '3 to 20 letters, numbers or underscores.';
     if (isSignup && !agree) err.agree = 'Please accept the Terms and Privacy Policy to continue.';
@@ -57,14 +53,11 @@ export default function Login({ mode = 'login' }) {
     setFormError('');
     setUnverified(false);
     if (!validate()) return;
-    const email = useName ? nameEmail(form.username) : sanitize(form.email, 254).toLowerCase();
+    const email = sanitize(form.email, 254).toLowerCase();
     setBusy(true);
     try {
       if (isSignup) {
         const { needsVerification } = await signUp({ email, password: form.password, username: form.username });
-        if (needsVerification && useName) {
-          throw new Error('Username signup is not switched on yet. Please sign up with an email.');
-        }
         if (needsVerification) {
           setPendingEmail(email);
         } else {
@@ -132,14 +125,7 @@ export default function Login({ mode = 'login' }) {
         <p className="text-sm mv-muted mb-5">
           {isSignup ? 'Join the community of curious minds.' : 'Sign in to continue exploring.'}
         </p>
-        <div className="flex gap-2 mb-4" role="tablist" aria-label="Sign in method">
-          <button type="button" role="tab" aria-selected={!useName} onClick={() => { setUseName(false); setFormError(''); }} className={`flex-1 rounded-full px-3 py-2 text-sm font-bold border ${!useName ? 'bg-brand-purple text-white border-brand-purple' : 'mv-surface mv-muted'}`}>With email</button>
-          <button type="button" role="tab" aria-selected={useName} onClick={() => { setUseName(true); setFormError(''); }} className={`flex-1 rounded-full px-3 py-2 text-sm font-bold border ${useName ? 'bg-brand-purple text-white border-brand-purple' : 'mv-surface mv-muted'}`}>With username only</button>
-        </div>
         <form onSubmit={submit} className="space-y-4" noValidate>
-          {!isSignup && useName && (
-            <Input label="Username" name="username" value={form.username} onChange={set('username')} error={errors.username} autoComplete="username" maxLength={20} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
-          )}
           {isSignup && (
             <div>
               <Input label="Username" name="username" value={form.username} onChange={set('username')} error={errors.username} autoComplete="off" maxLength={20} />
@@ -151,24 +137,18 @@ export default function Login({ mode = 'login' }) {
               </div>
             </div>
           )}
-          {!useName && <Input label="Email" name="email" type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />}
-          {isSignup && !useName && (
+          <Input label="Email" name="email" type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
+          {isSignup && (
             <p className="text-xs mv-muted -mt-2">We only send a verification link to this email. Use any email you can open.</p>
           )}
           <Input label="Password" name="password" type="password" value={form.password} onChange={set('password')} error={errors.password} autoComplete={isSignup ? 'new-password' : 'current-password'} />
-          {isSignup && useName && (
-            <div className="rounded-2xl border border-amber-400/60 bg-amber-400/10 px-3 py-2.5 text-xs -mt-2">
-              <p className="font-bold">No email means no password recovery</p>
-              <p className="mv-muted mt-0.5">If you forget this password, the account cannot be opened again. Write it down somewhere safe.</p>
-            </div>
-          )}
-          {isSignup && !useName && (
+          {isSignup && (
             <div className="rounded-2xl border border-brand-purple/40 bg-brand-purple/10 px-3 py-2.5 text-xs -mt-2">
               <p className="font-bold">This is NOT your Gmail password</p>
               <p className="mv-muted mt-0.5">Make up a new password just for MINDVERSE and remember it. Never type your email's own password here.</p>
             </div>
           )}
-          {!isSignup && !useName && (
+          {!isSignup && (
             <div className="text-right -mt-2">
               <Link to="/forgot-password" className="text-sm text-brand-blue font-bold">
                 Forgot password?
