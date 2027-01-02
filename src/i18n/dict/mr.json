@@ -1011,7 +1011,12 @@
   "Start again from Level 1. This clears your XP, level, badges, streak, quiz scores, solved mysteries, Today Challenge votes and all your posts. Your posts and polls are deleted too. Your comments on other posts, followers and messages stay. You can do this once every 30 days and it cannot be undone.": "लेव्हल 1 पासून सुरू करा. XP, लेव्हल, बॅज, स्ट्रीक, क्विझ गुण, रहस्ये, आव्हानाची मते आणि तुमच्या सर्व पोस्ट व पोल हटवले जातील. इतरांच्या पोस्टवरील तुमच्या कमेंट, फॉलोअर आणि मेसेज राहतील. 30 दिवसांत एकदा; परत येत नाही.",
   "We only send a verification link to this email. Use any email you can open.": "आम्ही या ईमेलवर फक्त व्हेरिफिकेशन लिंक पाठवतो. तुम्ही उघडू शकता असा ईमेल वापरा.",
   "This is NOT your Gmail password": "हा तुमचा Gmail पासवर्ड नाही",
-  "Make up a new password just for MINDVERSE and remember it. Never type your email's own password here.": "MINDVERSE साठी स्वतः नवीन पासवर्ड तयार करा आणि तो लक्षात ठेवा. तुमच्या ईमेलचा पासवर्ड इथे कधीही टाकू नका."
+  "Make up a new password just for MINDVERSE and remember it. Never type your email's own password here.": "MINDVERSE साठी स्वतः नवीन पासवर्ड तयार करा आणि तो लक्षात ठेवा. तुमच्या ईमेलचा पासवर्ड इथे कधीही टाकू नका.",
+  "With email": "ईमेलने",
+  "With username only": "फक्त युजरनेमने",
+  "No email means no password recovery": "ईमेल नाही तर पासवर्ड रिकव्हरी नाही",
+  "If you forget this password, the account cannot be opened again. Write it down somewhere safe.": "हा पासवर्ड विसरलात तर खाते पुन्हा उघडता येणार नाही. सुरक्षित ठिकाणी लिहून ठेवा.",
+  "Username signup is not switched on yet. Please sign up with an email.": "युजरनेम साइनअप अजून सुरू नाही. कृपया ईमेलने साइनअप करा."
  },
  "p": [
   [
